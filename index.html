@@ -574,12 +574,14 @@
       overflow: auto;
       max-height: calc(100vh - 160px);
     }
-    .study-row { display: grid; grid-template-columns: 50px 1fr 1fr 40px; align-items: stretch; border-bottom: 1px solid var(--panel-light); }
+    #study-page #study-list { scrollbar-gutter: stable; }
+    .study-row { display: grid; grid-template-columns: 50px minmax(0, 1fr) minmax(0, 1fr) 40px; align-items: stretch; border-bottom: 1px solid var(--panel-light); }
+    .study-row > * { min-width: 0; }
     .study-row:last-child, .preview-row:last-child { border-bottom: none; }
     .study-row span, .study-row div, .preview-row div { padding: 10px; word-break: break-word; width: 100%; }
     .study-index { text-align: center; color: var(--muted); }
     .study-prompt, .study-answer, .preview-en, .preview-zh { background: var(--panel-dark); }
-    .study-prompt, .study-answer { border-radius: 10px; min-height: 46px; }
+    .study-prompt, .study-answer { border-radius: 10px; min-height: 46px; white-space: pre-wrap; overflow-wrap: anywhere; }
     .study-answer { cursor: pointer; color: var(--muted); }
     .study-answer.show { color: var(--text); }
     .ghost-btn { text-align: center; font-size: 20px; cursor: pointer; color: var(--muted); transition: color 0.2s ease; }
@@ -683,7 +685,7 @@
       .ai-report-pair, .lists-container { grid-template-columns: 1fr; flex-direction: column; }
       .ai-report-card, .ai-import-card { min-height: 520px; }
       .list-column { width: 100%; }
-      .study-row { grid-template-columns: 40px 1fr 1fr 30px; }
+      .study-row { grid-template-columns: 40px minmax(0, 1fr) minmax(0, 1fr) 30px; }
       .ai-progress-wrap { max-width: none; flex-basis: 100%; }
       .dashboard-feature { grid-template-columns: 1fr; }
       .wordbook-section-header { align-items: stretch; flex-direction: column; }
@@ -1042,7 +1044,7 @@
       <div class="overview-heading">
         <p id="overview-date" class="eyebrow" data-user-content></p>
         <h1>总览</h1>
-        <span id="main-app-version" class="app-version">v2026.11.11.0107</span>
+        <span id="main-app-version" class="app-version">v2026.11.28.0029</span>
       </div>
       <span class="profile-mark" aria-label="个人空间">J</span>
       <div class="dashboard-header-actions">
@@ -1216,7 +1218,7 @@
     <header style="display:flex; align-items:center;">
       <button id="ai-back" class="back-btn">← 返回</button>
       <h2>AI 单词整理</h2>
-      <span id="app-version" class="app-version">v2026.11.11.0107</span>
+      <span id="app-version" class="app-version">v2026.11.28.0029</span>
     </header>
     <div class="ai-workspace">
       <div class="ai-card ai-generate-card">
