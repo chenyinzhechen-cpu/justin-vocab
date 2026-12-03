@@ -1683,7 +1683,7 @@
       writeBatch,
       deleteDoc,
       onSnapshot,
-      arrayUnion
+      arrayUnion, query, where, getDocFromServer, getDocsFromServer
     } from "https://www.gstatic.com/firebasejs/12.11.0/firebase-firestore.js";
 
     const firebaseConfig = {
@@ -2073,6 +2073,7 @@
       const version = ++authNavigationVersion;
       aiReportsRequest = null;
       aiSourceDraft.setUser(user?.uid || null);
+      startSpeakingCapture(user?.uid || null);
       document.getElementById('app-startup').hidden = true;
       if (user) {
         overviewMonthOffset = 0;
@@ -5123,6 +5124,70 @@ NO`;
       }
     };
 
+// Imports used: query, where, collection, getDocsFromServer, onSnapshot, runTransaction, doc.
+let speakingCaptureUnsubscribe = null;
+let speakingCaptureWork = Promise.resolve();
+let speakingCaptureActiveUid = null;
+let speakingCaptureGeneration = 0;
+let speakingCaptureStartup = Promise.resolve();
+window.addEventListener('online', () => {
+  if (auth.currentUser?.uid && !speakingCaptureUnsubscribe) startSpeakingCapture(auth.currentUser.uid);
+});
+
+function startSpeakingCapture(uid) {
+  if (speakingCaptureUnsubscribe) speakingCaptureUnsubscribe();
+  speakingCaptureUnsubscribe = null;
+  const generation = ++speakingCaptureGeneration;
+  speakingCaptureActiveUid = null;
+  speakingCaptureStartup = (async () => {
+    if (!uid) return;
+    const flag = await getDocFromServer(doc(db,'speakingCaptureEnabled',uid));
+    if (generation !== speakingCaptureGeneration || auth.currentUser?.uid !== uid || flag.data()?.enabled !== true) return;
+    speakingCaptureActiveUid = uid;
+    speakingCaptureUnsubscribe = onSnapshot(speakingCaptureQuery(uid), {includeMetadataChanges:true}, snapshot => {
+      if (snapshot.metadata.fromCache || snapshot.empty) return;
+      void queueSpeakingCaptures(uid, snapshot.docs).catch(() => {
+        // Failed items remain pending and can be retried by reopening the page.
+        if (auth.currentUser?.uid === uid) document.getElementById('ai-draft-status').textContent =
+          '微信收件箱尚未同步；请检查草稿长度和网络，打开页面后会重试。';
+      });
+    });
+  })().catch(() => {});
+}
+function speakingCaptureQuery(uid) {
+  return query(collection(db,'speakingCapture',uid,'items'),where('pending','==',true));
+}
+function queueSpeakingCaptures(uid, docs) {
+  const sorted = docs.slice().sort((a,b) =>
+    (a.get('receivedAt')?.toMillis() ?? 0) - (b.get('receivedAt')?.toMillis() ?? 0) || a.id.localeCompare(b.id));
+  const run = speakingCaptureWork.catch(() => {}).then(async () => {
+    for (const item of sorted) {
+      if (auth.currentUser?.uid !== uid) return;
+      const draft = doc(db,'users',uid,'preferences','aiSourceDraft');
+      await runTransaction(db, async tx => {
+        if (auth.currentUser?.uid !== uid) throw Error('auth changed');
+        const pending = await tx.get(item.ref);
+        if (!pending.exists() || pending.get('pending') !== true) return;
+        const prior = getAiDraftRecord(await tx.get(draft));
+        const capture = pending.get('text');
+        if (typeof capture !== 'string' || !capture.trim()) throw Error('invalid inbound text');
+        const text = (prior?.text ?? '') + (prior?.text && !prior.text.endsWith('\n') ? '\n' : '') + capture;
+        if (new TextEncoder().encode(text).length > 750*1024) throw Error('draft too long');
+        tx.set(draft,{text,revision:(prior?.revision ?? 0)+1,updatedAt:new Date().toISOString()});
+        tx.set(item.ref,{receivedAt:pending.get('receivedAt'),pending:false});
+      });
+    }
+  });
+  speakingCaptureWork = run;
+  return run;
+}
+async function syncSpeakingCaptureBeforeClear(uid) {
+  await speakingCaptureStartup;
+  if (!uid || uid !== speakingCaptureActiveUid) return;
+  const snapshot = await getDocsFromServer(speakingCaptureQuery(uid));
+  await queueSpeakingCaptures(uid,snapshot.docs);
+}
+
     const aiSourceDraft = createAiSourceDraft(
       document.getElementById('ai-source-input'), document.getElementById('ai-draft-status'), () => localStorage,
       aiDraftCloud, { panel: document.getElementById('ai-draft-backups'), content: document.getElementById('ai-draft-backup-text') }
@@ -5136,8 +5201,14 @@ NO`;
     });
 
     document.getElementById('clear-ai-source').addEventListener('click', () => {
-      showModal('只清空上方输入内容，并同步到同一账号的其他设备。已生成的报告和单词本保持不变。确定清空输入吗？', () => {
-        if (!aiSourceDraft.clear()) return;
+      showModal('只清空上方输入内容，并同步到同一账号的其他设备。已生成的报告和单词本保持不变。确定清空输入吗？', async () => {
+        const uid = auth.currentUser?.uid;
+        try { await syncSpeakingCaptureBeforeClear(uid); }
+        catch {
+          showModal('暂时无法确认微信收件箱是否已同步，请联网后再清空。');
+          return;
+        }
+        if (auth.currentUser?.uid !== uid || !aiSourceDraft.clear()) return;
         void aiSourceDraft.save();
         resetAiProgress();
         setAiStatus('ai-generate-status', '');
