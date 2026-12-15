@@ -930,6 +930,9 @@
     .view > header h2 { font-size:28px; line-height:1.3; }
     #checkin-title,.continue-card h2,.overview-calendar h2 { font-family:var(--font-display); font-weight:600; }
     .mode-select h3,.ai-card h3 { font-family:inherit; font-size:17px; font-weight:650; }
+    .ai-source-heading { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; margin-bottom:12px; }
+    .ai-source-heading h3 { margin:0; }
+    .ai-source-count { display:inline-flex; align-items:center; gap:7px; padding:4px 10px; border-radius:99px; background:var(--panel-light); font-size:13px; font-variant-numeric:tabular-nums; }
     .mode-btn,.order-btn,.study-layout-btn { font-size:17px; }
     .mode-btn.active,.order-btn.active,.study-layout-btn.active { font-weight:600; }
     #study-title { font-family:var(--font-display); font-size:28px; }
@@ -1044,7 +1047,7 @@
       <div class="overview-heading">
         <p id="overview-date" class="eyebrow" data-user-content></p>
         <h1>总览</h1>
-        <span id="main-app-version" class="app-version">v2026.11.28.0029</span>
+        <span id="main-app-version" class="app-version">v2026.12.15.1225</span>
       </div>
       <span class="profile-mark" aria-label="个人空间">J</span>
       <div class="dashboard-header-actions">
@@ -1218,11 +1221,14 @@
     <header style="display:flex; align-items:center;">
       <button id="ai-back" class="back-btn">← 返回</button>
       <h2>AI 单词整理</h2>
-      <span id="app-version" class="app-version">v2026.11.28.0029</span>
+      <span id="app-version" class="app-version">v2026.12.15.1225</span>
     </header>
     <div class="ai-workspace">
       <div class="ai-card ai-generate-card">
-        <h3>生成口语整理报告</h3>
+        <div class="ai-source-heading">
+          <h3>生成口语整理报告</h3>
+          <output class="ai-source-count" for="ai-source-input" aria-atomic="true"><span>待整理</span><strong id="ai-source-count">0</strong></output>
+        </div>
         <p class="ai-note">粘贴单词、词组、句子或段落。中文会生成英文表达，英文会翻译并润色，中英混合会检查是否正确、自然。输入较多时会自动分批整理。</p>
         <textarea id="ai-source-input" class="ai-textarea" placeholder="例如：&#10;我需要出去逛逛 I need to touch grass&#10;look up&#10;这周末我只想在家休息"></textarea>
         <div class="ai-actions">
@@ -1421,6 +1427,8 @@
         '直接粘贴内容（每行：英文,中文）': 'Paste words (one English,Chinese pair per line)', '导入粘贴内容并分组': 'Import and group pasted words',
         '导入单词到指定 List': 'Add words to an existing list', '格式同样是每行：英文,中文。会直接追加到你选择的具体 List 末尾。': 'Use one English,Chinese pair per line. Words will be appended to the selected list.',
         '选择列表类型': 'List type', '选择具体 List': 'Choose a list', '导入指定list': 'Import into selected list',
+        '待整理': 'Pending',
+        '暂时无法确认微信收件箱是否已同步，请联网后再清空。': 'Could not verify WeChat inbox sync. Reconnect before clearing the input.',
         '生成口语整理报告': 'Generate a Speaking Report', '粘贴单词、词组、句子或段落。中文会生成英文表达，英文会翻译并润色，中英混合会检查是否正确、自然。输入较多时会自动分批整理。': 'Paste words, phrases, sentences or paragraphs. Chinese is translated into English; English is translated and polished. Mixed input is checked for accuracy and naturalness. Larger inputs are processed in batches.',
         '例如：\n我需要出去逛逛 I need to touch grass\nlook up\n这周末我只想在家休息': 'Examples:\nI need to touch grass\nlook up\nI just want to relax at home this weekend',
         '生成报告': 'Generate report', '一键清空': 'Clear input', '报告生成进度': 'Report generation progress', '结构化单词报告': 'Vocabulary Report',
@@ -4857,7 +4865,7 @@ NO`;
       return local;
     }
 
-    function createAiSourceDraft(input, status, getStorage, cloud, backupUI, schedule = setTimeout, cancel = clearTimeout) {
+    function createAiSourceDraft(input, status, getStorage, cloud, draftUI, schedule = setTimeout, cancel = clearTimeout) {
       let uid = null;
       let dirty = false;
       let session = 0;
@@ -4873,6 +4881,11 @@ NO`;
       let loadFailed = false;
       let subscriptionVersion = 0;
       const key = () => `vocabAiSourceDraft:v3:${uid}`;
+      function trackInput() {
+        lastText = input.value;
+        const count = String(lastText.split(/\r?\n/).filter(line => line.trim()).length);
+        if (draftUI.count.textContent !== count) draftUI.count.textContent = count;
+      }
       function show(message, failed = false) {
         status.textContent = message;
         status.style.color = failed ? 'var(--danger, #c62828)' : '';
@@ -4885,8 +4898,8 @@ NO`;
         } catch { return false; }
       }
       function renderBackups() {
-        backupUI.panel.hidden = backups.length === 0;
-        backupUI.content.textContent = backups.map(item => `${item.time}\n${item.text}`).join('\n\n---\n\n');
+        draftUI.panel.hidden = backups.length === 0;
+        draftUI.content.textContent = backups.map(item => `${item.time}\n${item.text}`).join('\n\n---\n\n');
       }
       function backup(text) {
         if (!text || backups.some(item => item.text === text)) return;
@@ -4946,14 +4959,14 @@ NO`;
             const additions = input.value.split(/\r?\n/).filter(line => line.trim() && !existing.has(line.trim()));
             input.value = [remote.text, ...additions].filter(Boolean).join('\n');
           }
-          lastText = input.value;
+          trackInput();
           baseRevision = remote.revision;
           baseText = remote.text;
           dirty = input.value !== remote.text;
           if (dirty) queueSave();
         } else {
           input.value = remote.text;
-          lastText = input.value;
+          trackInput();
           baseRevision = remote.revision;
           baseText = remote.text;
           dirty = false;
@@ -4964,7 +4977,7 @@ NO`;
       async function save() {
         if (!uid) { show('请先登录后保存草稿', true); return false; }
         cancel(timer);
-        if (input.value !== lastText) { dirty = true; lastText = input.value; cache(); }
+        if (input.value !== lastText) { dirty = true; trackInput(); cache(); }
         if (!ready) {
           if (loadFailed) connect();
           if (!ready) {
@@ -5025,7 +5038,7 @@ NO`;
       function changed() {
         if (!uid) { show('请先登录后保存草稿', true); return false; }
         dirty = true;
-        lastText = input.value;
+        trackInput();
         const backedUp = cache();
         show(ready ? '草稿待同步到账号，请保持页面打开' : '正在读取账号草稿，当前输入尚未同步');
         if (ready) queueSave();
@@ -5050,7 +5063,7 @@ NO`;
           inFlight = null;
           renderBackups();
           input.value = '';
-          lastText = '';
+          trackInput();
           show('');
           if (!uid) return;
           try {
@@ -5071,7 +5084,7 @@ NO`;
               dirty = !!legacy;
             }
           } catch { show('本机草稿读取失败，正在读取账号草稿', true); }
-          lastText = input.value;
+          trackInput();
           show('正在读取账号草稿，当前输入尚未同步');
           connect();
         },
@@ -5190,7 +5203,7 @@ async function syncSpeakingCaptureBeforeClear(uid) {
 
     const aiSourceDraft = createAiSourceDraft(
       document.getElementById('ai-source-input'), document.getElementById('ai-draft-status'), () => localStorage,
-      aiDraftCloud, { panel: document.getElementById('ai-draft-backups'), content: document.getElementById('ai-draft-backup-text') }
+      aiDraftCloud, { panel: document.getElementById('ai-draft-backups'), content: document.getElementById('ai-draft-backup-text'), count: document.getElementById('ai-source-count') }
     );
     document.getElementById('ai-source-input').addEventListener('input', () => aiSourceDraft.changed());
     document.getElementById('save-ai-source').addEventListener('click', () => aiSourceDraft.save());
