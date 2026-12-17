@@ -933,6 +933,10 @@
     .ai-source-heading { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; margin-bottom:12px; }
     .ai-source-heading h3 { margin:0; }
     .ai-source-count { display:inline-flex; align-items:center; gap:7px; padding:4px 10px; border-radius:99px; background:var(--panel-light); font-size:13px; font-variant-numeric:tabular-nums; }
+    .ai-batch-tools { display:flex; flex-wrap:wrap; gap:6px; align-items:center; }
+    .ai-batch-tools .ai-btn { font-size:13px; min-height:34px; padding:6px 10px; }
+    .ai-generate-card:has(#ai-generated-preview:not([hidden])) > .ai-note:first-of-type { display:none; }
+    .ai-source-count.is-generated { background:transparent; border:1px solid var(--panel-light); }
     .mode-btn,.order-btn,.study-layout-btn { font-size:17px; }
     .mode-btn.active,.order-btn.active,.study-layout-btn.active { font-weight:600; }
     #study-title { font-family:var(--font-display); font-size:28px; }
@@ -1047,7 +1051,7 @@
       <div class="overview-heading">
         <p id="overview-date" class="eyebrow" data-user-content></p>
         <h1>总览</h1>
-        <span id="main-app-version" class="app-version">v2026.12.15.1225</span>
+        <span id="main-app-version" class="app-version">v2026.12.17.0055</span>
       </div>
       <span class="profile-mark" aria-label="个人空间">J</span>
       <div class="dashboard-header-actions">
@@ -1221,15 +1225,21 @@
     <header style="display:flex; align-items:center;">
       <button id="ai-back" class="back-btn">← 返回</button>
       <h2>AI 单词整理</h2>
-      <span id="app-version" class="app-version">v2026.12.15.1225</span>
+      <span id="app-version" class="app-version">v2026.12.17.0055</span>
     </header>
     <div class="ai-workspace">
       <div class="ai-card ai-generate-card">
         <div class="ai-source-heading">
           <h3>生成口语整理报告</h3>
-          <output class="ai-source-count" for="ai-source-input" aria-atomic="true"><span>待整理</span><strong id="ai-source-count">0</strong></output>
+          <div class="ai-batch-tools">
+            <output class="ai-source-count is-generated" aria-atomic="true"><span>已生成</span><strong id="ai-generated-count">0</strong></output>
+            <output class="ai-source-count" for="ai-source-input" aria-atomic="true"><span>待整理</span><strong id="ai-source-count">0</strong></output>
+            <button id="load-ai-pending" type="button" class="ai-btn" hidden>载入待整理</button>
+          </div>
         </div>
         <p class="ai-note">粘贴单词、词组、句子或段落。中文会生成英文表达，英文会翻译并润色，中英混合会检查是否正确、自然。输入较多时会自动分批整理。</p>
+        <p class="ai-note" id="ai-generated-note" hidden>下方是已生成报告的原文。新收到的词会留在待整理中，不会混入这一批。</p>
+        <textarea id="ai-generated-preview" class="ai-textarea" readonly hidden aria-label="已生成的原文"></textarea>
         <textarea id="ai-source-input" class="ai-textarea" placeholder="例如：&#10;我需要出去逛逛 I need to touch grass&#10;look up&#10;这周末我只想在家休息"></textarea>
         <div class="ai-actions">
           <button id="generate-ai-report" class="ai-btn">生成报告</button>
@@ -1428,6 +1438,11 @@
         '导入单词到指定 List': 'Add words to an existing list', '格式同样是每行：英文,中文。会直接追加到你选择的具体 List 末尾。': 'Use one English,Chinese pair per line. Words will be appended to the selected list.',
         '选择列表类型': 'List type', '选择具体 List': 'Choose a list', '导入指定list': 'Import into selected list',
         '待整理': 'Pending',
+        '已生成': 'Generated', '载入待整理': 'Load pending', '已生成的原文': 'Generated source text',
+        '下方是已生成报告的原文。新收到的词会留在待整理中，不会混入这一批。': 'This input has already been processed. New words stay pending until you start the next batch.',
+        '开始下一批': 'Start next batch',
+        '草稿已变更或尚未同步，请联网后核对数量再试。': 'The draft changed or is not synced. Check the counts and try again online.',
+        '清空已生成的输入，开始下一批？已保存的报告和单词本不变。': 'Clear the generated input and start a new batch? Saved reports and workbooks will not change.',
         '暂时无法确认微信收件箱是否已同步，请联网后再清空。': 'Could not verify WeChat inbox sync. Reconnect before clearing the input.',
         '生成口语整理报告': 'Generate a Speaking Report', '粘贴单词、词组、句子或段落。中文会生成英文表达，英文会翻译并润色，中英混合会检查是否正确、自然。输入较多时会自动分批整理。': 'Paste words, phrases, sentences or paragraphs. Chinese is translated into English; English is translated and polished. Mixed input is checked for accuracy and naturalness. Larger inputs are processed in batches.',
         '例如：\n我需要出去逛逛 I need to touch grass\nlook up\n这周末我只想在家休息': 'Examples:\nI need to touch grass\nlook up\nI just want to relax at home this weekend',
@@ -1562,6 +1577,7 @@
           [/^AI 返回不完整：应有 (\d+) 条，报告 (\d+) 条，导入 (\d+) 条$/, (_, expected, reports, rows) => `Incomplete AI output: expected ${expected} entries; received ${reports} report entries and ${rows} import rows`],
           [/^已完成 (\d+)\/(\d+)$/, (_, n, total) => `Completed ${n}/${total}`],
           [/^已生成 (\d+) 条$/, (_, n) => `Generated ${n} items`],
+          [/^清空已生成的 (\d+) 条输入，载入 (\d+) 条待整理内容？已保存的报告和单词本不变。$/, (_, n, m) => `Clear the ${n} generated lines from the input and load ${m} pending? Saved reports and workbooks will not change.`],
           [/^第 (\d+)\/(\d+) 批失败：([\s\S]*)$/, (_, n, total, error) => `Batch ${n}/${total} failed: ${translateEnglish(error)}`],
           [/^第 (\d+) 条（([\s\S]*)）(中英内容不完整|英文与报告标题不一致|没有完整对应原始输入|中文有英文没有的内容|短语缺少对应例句)$/, (_, n, input, issue) => `Item ${n} (${input}): ${{ '中英内容不完整': 'incomplete translation', '英文与报告标题不一致': 'English does not match the report title', '没有完整对应原始输入': 'translation does not fully match the input', '中文有英文没有的内容': 'Chinese contains extra content', '短语缺少对应例句': 'missing example translation' }[issue]}`],
           [/^DeepSeek 请求失败（(\d+)）$/, (_, n) => `DeepSeek request failed (${n})`],
@@ -4494,13 +4510,16 @@ NO`;
       const reportsRef = getAiReportsRef(uid);
       if (aiReportsUnsubscribe) aiReportsUnsubscribe();
       aiReportsLoaded = false;
-      aiReportsUnsubscribe = onSnapshot(reportsRef, (snapshot) => {
+      aiReportsUnsubscribe = onSnapshot(reportsRef, { includeMetadataChanges: true }, (snapshot) => {
         if (!active()) return;
         const nextHistory = snapshot.docs
           .map(docSnap => normalizeAiHistoryEntry({ id: docSnap.id, ...docSnap.data() }))
           .filter(Boolean);
         const selectedId = aiHistory[activeAiHistoryIndex]?.id;
         aiHistory = sortAiHistoryEntries(nextHistory).slice(0, AI_HISTORY_LIMIT);
+        if (!snapshot.metadata.fromCache && !snapshot.metadata.hasPendingWrites) {
+          aiSourceDraft.setReport(aiHistory.find(entry => entry.importVerified && entry.sourceItems.length));
+        }
         aiReportsLoaded = true;
         if (aiGenerating) { updateAiHistoryControls(); return; }
         if (selectedId) activeAiHistoryIndex = aiHistory.findIndex(entry => entry.id === selectedId);
@@ -4865,6 +4884,28 @@ NO`;
       return local;
     }
 
+    // A saved report can split one physical line into multiple expressions.
+    // Only a complete, ordered prefix ending on a line boundary is safe to remove.
+    function matchGeneratedBatch(text, report) {
+      if (!report?.sourceItems?.length) return null;
+      const lines = text.split('\n');
+      let matched = 0, generated = 0;
+      for (let i = 0; i < lines.length; i++) {
+        if (!lines[i].trim()) continue;
+        for (const item of splitAiSourceItems(lines[i])) {
+          if (item !== report.sourceItems[matched++]) return null;
+        }
+        generated++;
+        if (matched === report.sourceItems.length) {
+          const remaining = lines.slice(i + 1).join('\n');
+          const pending = remaining.split('\n').filter(line => line.trim()).length;
+          return { id: report.id, generated, pending, preview: lines.slice(0, i + 1).join('\n'),
+            remaining: pending ? remaining : '' };
+        }
+      }
+      return null;
+    }
+
     function createAiSourceDraft(input, status, getStorage, cloud, draftUI, schedule = setTimeout, cancel = clearTimeout) {
       let uid = null;
       let dirty = false;
@@ -4880,11 +4921,25 @@ NO`;
       let lastText = '';
       let loadFailed = false;
       let subscriptionVersion = 0;
+      let report = null, batch = null, switching = false, ignoredReportId = null;
       const key = () => `vocabAiSourceDraft:v3:${uid}`;
       function trackInput() {
         lastText = input.value;
-        const count = String(lastText.split(/\r?\n/).filter(line => line.trim()).length);
+        const previous = batch;
+        batch = ready && report && remote?.releasedReportId !== report.id && ignoredReportId !== report.id
+          ? matchGeneratedBatch(lastText, report) : null;
+        if (previous && !batch && remote?.releasedReportId === previous.id) draftUI.onAdvance();
+        const count = String(batch?.pending ?? lastText.split(/\r?\n/).filter(line => line.trim()).length);
         if (draftUI.count.textContent !== count) draftUI.count.textContent = count;
+        draftUI.generated.textContent = String(batch?.generated ?? 0);
+        input.hidden = !!batch;
+        draftUI.preview.hidden = !batch;
+        draftUI.note.hidden = !batch;
+        if (draftUI.preview.value !== (batch?.preview ?? '')) draftUI.preview.value = batch?.preview ?? '';
+        draftUI.next.hidden = !batch;
+        draftUI.next.disabled = switching;
+        draftUI.next.textContent = batch?.pending ? '载入待整理' : '开始下一批';
+        draftUI.generate.hidden = draftUI.clear.hidden = draftUI.save.hidden = !!batch;
       }
       function show(message, failed = false) {
         status.textContent = message;
@@ -4938,6 +4993,7 @@ NO`;
           baseRevision = remote.revision;
           baseText = remote.text;
           if (input.value === inFlight.text) dirty = false;
+          trackInput();
         } else if (dirty && input.value !== remote.text) {
           if (baseRevision === remote.revision || (baseRevision === null && remote.revision === 0)) {
             baseRevision = remote.revision;
@@ -5037,6 +5093,8 @@ NO`;
       }
       function changed() {
         if (!uid) { show('请先登录后保存草稿', true); return false; }
+        // Typing the same phrase again is not evidence of a newly saved report.
+        if (report && !batch) ignoredReportId = report.id;
         dirty = true;
         trackInput();
         const backedUp = cache();
@@ -5054,6 +5112,9 @@ NO`;
           if (unsubscribe) unsubscribe();
           unsubscribe = null;
           uid = nextUid;
+          report = null;
+          ignoredReportId = null;
+          switching = false;
           dirty = false;
           ready = false;
           baseRevision = null;
@@ -5090,11 +5151,40 @@ NO`;
         },
         changed,
         save,
+        setReport(entry) {
+          report = entry || null;
+          trackInput();
+        },
+        get batch() { return batch; },
+        async advance(expected) {
+          if (!uid || !ready || !expected || switching || dirty || inFlight ||
+              batch?.id !== expected.id || batch.preview !== expected.preview ||
+              batch.remaining !== expected.remaining || input.value !== remote?.text) return false;
+          const token = session;
+          switching = true;
+          draftUI.next.disabled = true;
+          try {
+            // Compare revisions in the transaction; never replay a removal on newer input.
+            const saved = await cloud.save(uid, batch.remaining, remote.revision, batch.id);
+            if (token !== session) return false;
+            receive(saved);
+            return true;
+          } catch (error) {
+            if (token === session && error.code === 'draft-conflict') receive(error.current);
+            return false;
+          } finally {
+            if (token === session) {
+              switching = false;
+              draftUI.next.disabled = false;
+            }
+          }
+        },
         flush() {
           if (dirty) { cache(); return save(); }
           if (loadFailed) connect();
         },
         clear() {
+          if (batch) return false;
           if (!uid) { show('请先登录后保存草稿', true); return false; }
           input.value = '';
           changed();
@@ -5109,7 +5199,9 @@ NO`;
       if (typeof data.text !== 'string' || !Number.isSafeInteger(data.revision) || data.revision < 1) {
         throw new Error('账号草稿格式无效，请勿覆盖；请稍后重试');
       }
-      return { text: data.text, revision: data.revision };
+      const record = { text: data.text, revision: data.revision };
+      if (typeof data.releasedReportId === 'string') record.releasedReportId = data.releasedReportId;
+      return record;
     }
 
     const aiDraftCloud = {
@@ -5119,7 +5211,7 @@ NO`;
           try { receive(getAiDraftRecord(snapshot)); } catch (error) { fail(error); }
         }, fail);
       },
-      async save(uid, text, expectedRevision) {
+      async save(uid, text, expectedRevision, releasedReportId) {
         if (auth.currentUser?.uid !== uid) throw new Error('请先登录后保存草稿');
         const ref = doc(db, 'users', uid, 'preferences', 'aiSourceDraft');
         return runTransaction(db, async transaction => {
@@ -5131,6 +5223,8 @@ NO`;
             throw error;
           }
           const record = { text, revision: expectedRevision + 1 };
+          const released = releasedReportId ?? current?.releasedReportId;
+          if (released) record.releasedReportId = released;
           transaction.set(ref, { ...record, updatedAt: new Date().toISOString() });
           return record;
         });
@@ -5186,7 +5280,7 @@ function queueSpeakingCaptures(uid, docs) {
         if (typeof capture !== 'string' || !capture.trim()) throw Error('invalid inbound text');
         const text = (prior?.text ?? '') + (prior?.text && !prior.text.endsWith('\n') ? '\n' : '') + capture;
         if (new TextEncoder().encode(text).length > 750*1024) throw Error('draft too long');
-        tx.set(draft,{text,revision:(prior?.revision ?? 0)+1,updatedAt:new Date().toISOString()});
+        tx.set(draft,{text,revision:(prior?.revision ?? 0)+1,updatedAt:new Date().toISOString()}, {merge:true});
         tx.set(item.ref,{receivedAt:pending.get('receivedAt'),pending:false});
       });
     }
@@ -5203,8 +5297,38 @@ async function syncSpeakingCaptureBeforeClear(uid) {
 
     const aiSourceDraft = createAiSourceDraft(
       document.getElementById('ai-source-input'), document.getElementById('ai-draft-status'), () => localStorage,
-      aiDraftCloud, { panel: document.getElementById('ai-draft-backups'), content: document.getElementById('ai-draft-backup-text'), count: document.getElementById('ai-source-count') }
+      aiDraftCloud, {
+        panel: document.getElementById('ai-draft-backups'), content: document.getElementById('ai-draft-backup-text'),
+        count: document.getElementById('ai-source-count'), generated: document.getElementById('ai-generated-count'),
+        preview: document.getElementById('ai-generated-preview'), next: document.getElementById('load-ai-pending'),
+        generate: document.getElementById('generate-ai-report'), clear: document.getElementById('clear-ai-source'),
+        save: document.getElementById('save-ai-source'), note: document.getElementById('ai-generated-note'),
+        onAdvance() {
+          resetAiProgress();
+          setAiStatus('ai-generate-status', '');
+        }
+      }
     );
+    document.getElementById('load-ai-pending').addEventListener('click', () => {
+      const batch = aiSourceDraft.batch;
+      if (!batch || aiGenerating) return;
+      const uid = auth.currentUser?.uid;
+      const message = batch.pending
+        ? `清空已生成的 ${batch.generated} 条输入，载入 ${batch.pending} 条待整理内容？已保存的报告和单词本不变。`
+        : '清空已生成的输入，开始下一批？已保存的报告和单词本不变。';
+      showModal(message, async () => {
+        if (!uid || auth.currentUser?.uid !== uid || aiGenerating) return;
+        try {
+          await syncSpeakingCaptureBeforeClear(uid);
+          if (auth.currentUser?.uid !== uid) return;
+          if (await aiSourceDraft.advance(batch)) {
+            document.getElementById('ai-source-input').focus();
+            return;
+          }
+        } catch (error) { console.error(error); }
+        if (auth.currentUser?.uid === uid) showModal('草稿已变更或尚未同步，请联网后核对数量再试。');
+      });
+    });
     document.getElementById('ai-source-input').addEventListener('input', () => aiSourceDraft.changed());
     document.getElementById('save-ai-source').addEventListener('click', () => aiSourceDraft.save());
     window.addEventListener('online', () => aiSourceDraft.flush());
@@ -5278,7 +5402,7 @@ async function syncSpeakingCaptureBeforeClear(uid) {
     }
 
     document.getElementById('generate-ai-report').addEventListener('click', async () => {
-      if (aiGenerating) return;
+      if (aiGenerating || aiSourceDraft.batch) return;
       const source = document.getElementById('ai-source-input').value.trim();
       if (!source) return showModal('请先输入需要整理的内容');
       const uid = auth.currentUser?.uid;
