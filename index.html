@@ -1015,6 +1015,96 @@
       #import-page .import-section button { width:100%; }
     }
   </style>
+  <style>
+    .list-column-heading .rebalance-btn { display:inline-flex; align-items:center; justify-content:center; margin:0; padding:9px 13px; border-radius:7px; font-size:14px; }
+    .list-column-heading .date-toggle { background:transparent; border-color:var(--panel-light); }
+    .list-column-heading .date-toggle[aria-pressed=true] { color:var(--list-accent); background:var(--list-tint); border-color:var(--list-accent); }
+    .list-column-heading svg { width:18px; height:18px; fill:none; stroke:currentColor; stroke-width:1.65; stroke-linejoin:round; stroke-linecap:round; margin-right:8px; }
+    .list-created { color:var(--muted); font-size:13px; font-variant-numeric:tabular-nums; line-height:1.35; }
+    #wordbook-page .list-item.just-moved { background:var(--list-tint); }
+    :root { --list-accent:#275f4b; --list-tint:#eaf2ec; }
+    :root[data-theme="dark"] { --list-accent:#aad7bd; --list-tint:#263d33; }
+    body:has(#list-dialog[open]) { overflow:hidden; }
+    #list-dialog { background:var(--panel); color:var(--text); border:1px solid var(--report-border); border-radius:17px; padding:0; width:min(470px,94vw); max-height:94dvh; box-shadow:0 25px 100px #0002; overscroll-behavior:contain; margin:auto; }
+    #list-dialog::backdrop { background:#211f1b63; backdrop-filter:blur(2px); }
+    #list-dialog.wide { width:min(950px,95vw); }
+    #list-dialog :is(.ld-top,.ld-footer,.ld-line) { display:flex; align-items:center; gap:10px; flex-wrap:wrap; justify-content:space-between; }
+    #list-dialog .ld-top { border-bottom:1px solid var(--report-border); padding:19px 24px; flex-wrap:nowrap; }
+    #list-dialog h2 { margin:0; font:700 26px/1.25 Georgia,'Songti SC',serif; letter-spacing:-.5px; }
+    #list-dialog button,#list-dialog select { cursor:pointer; color:var(--text); background:var(--panel); border:1px solid var(--muted); padding:10px 15px; min-height:41px; border-radius:7px; line-height:1.35; font-size:14px; font-weight:500; margin:0; }
+    #list-dialog button:hover:not(:disabled) { background:var(--panel-dark); }
+    #list-dialog button:disabled { cursor:default; }
+    #list-dialog :focus-visible { outline:2px solid var(--list-accent); outline-offset:2px; }
+    #list-dialog button.ld-close { border:none; padding:0; min-height:32px; min-width:32px; color:var(--muted); font-size:21px; }
+    .ld-body { padding:21px 24px; font-size:15px; }
+    .ld-body p,.ld-target p { margin:16px 0; color:var(--muted); font-size:14px; }
+    #list-dialog .ld-footer { border-top:1px solid var(--report-border); background:var(--panel); padding:19px 24px; justify-content:flex-end; position:sticky; bottom:0; }
+    #list-dialog .ld-ok,#list-dialog .ld-ok:hover:not(:disabled),#list-dialog .ld-filters [aria-pressed=true] { background:var(--text); color:var(--panel); border-color:var(--text); }
+    .ld-chosen { margin-right:auto; font-size:14px; }
+    .ld-field { display:block; font-size:14px; font-weight:600; margin:16px 0 7px; }
+    .ld-target .ld-field:first-child { margin-top:0; }
+    #list-dialog select { width:100%; font-size:15px; border-color:var(--report-border); appearance:auto; }
+    .ld-split { display:grid; grid-template-columns:1.23fr 1fr; }
+    .ld-source { padding:18px 22px 0; min-width:0; border-right:1px solid var(--report-border); }
+    .ld-source strong,.ld-body { overflow-wrap:anywhere; }
+    .ld-target { padding:20px 24px; background:var(--bg); min-width:0; }
+    .ld-filters { display:flex; gap:4px; flex-wrap:wrap; margin:12px 0; }
+    #list-dialog .ld-filters button { padding:5px 9px; min-height:32px; border:none; font-size:13px; color:var(--muted); }
+    #list-dialog small { color:var(--muted); font-size:13px; }
+    .ld-all { padding:9px 8px; border-block:1px solid var(--report-border); font-size:13px; }
+    .ld-all label,.ld-pick { display:flex; gap:11px; align-items:center; cursor:pointer; }
+    .ld-pick { border-bottom:1px solid var(--report-border); padding:11px 8px; font-size:15px; }
+    .ld-pick:hover { background:var(--bg); }
+    .ld-pick:has(:checked) { background:var(--list-tint); }
+    .ld-pick small { display:block; font-variant-numeric:tabular-nums; }
+    .ld-pick>span:last-child { margin-left:auto; font-size:13px; white-space:nowrap; }
+    #list-dialog input[type=checkbox] { appearance:auto; accent-color:var(--list-accent); width:17px; height:17px; flex-shrink:0; margin:0; padding:0; cursor:pointer; }
+    .ld-rows { overflow:auto; height:clamp(200px,44vh,420px); overscroll-behavior:contain; scrollbar-gutter:stable; }
+    .ld-options { display:grid; grid-template-columns:1fr 1fr; gap:9px; }
+    #list-dialog .ld-options button { display:flex; align-items:center; justify-content:center; gap:10px; border-color:var(--report-border); padding:10px 4px; }
+    #list-dialog .ld-options [aria-pressed=true] { background:var(--list-tint)!important; color:var(--list-accent); border-color:currentColor; }
+    .ld-stack { display:grid; width:22px; gap:3px; }
+    .ld-stack i { height:4px; background:var(--panel-light); border-radius:2px; }
+    .ld-stack.first i:first-child,.ld-stack.last i:last-child { background:var(--list-accent); }
+    .ld-note { padding:14px 16px; border-radius:9px; margin-top:16px; background:var(--panel-dark); font-size:14px; }
+    .ld-note b { display:block; font-size:16px; margin:3px 0; }
+    .ld-target .ld-note { border:1px solid var(--report-border); background:var(--panel); }
+    .ld-seq { display:flex; align-items:center; gap:8px; flex-wrap:wrap; font-size:13px; margin:9px 0; }
+    .ld-seq span { padding:4px 8px; border-radius:5px; background:var(--panel-dark); }
+    .ld-seq .fresh { color:var(--list-accent); background:var(--list-tint); font-weight:600; }
+    @media(max-width:1050px) {
+      .list-column-heading .rebalance-btn { padding:8px; font-size:13px; }
+    }
+    @media(max-width:1080px) {
+      #wordbook-page .list-column-heading { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.35fr) minmax(0,1fr); gap:8px; }
+      #wordbook-page .rebalance-btn { white-space:normal; min-width:0; align-self:stretch; }
+      .list-column-heading .date-toggle { grid-column:2/4; justify-self:end; }
+      .list-column-heading .toolbar-spacer { display:none; }
+    }
+    @media(max-width:790px) {
+      .ld-split { display:block; }
+      .ld-source { padding:14px 15px 0; border:0; }
+      .ld-target { padding:15px; border-top:1px solid var(--report-border); }
+      .ld-rows { height:25vh; }
+      #list-dialog .ld-top,#list-dialog .ld-footer,.ld-body { padding:14px 16px; }
+      #list-dialog h2 { font-size:22px; }
+      .wide .ld-chosen { width:100%; }
+      #list-dialog .ld-filters button { padding:5px; font-size:12px; }
+      .ld-pick { padding:9px 3px; font-size:14px; }
+      .list-created { font-size:11px; }
+    }
+    @media(max-width:590px) {
+      #wordbook-page .rebalance-btn:not(.date-toggle) { flex-direction:column; gap:5px; padding:7px 3px; font-size:12px; }
+      #wordbook-page .rebalance-btn:not(.date-toggle):before,#wordbook-page .move-lists svg { margin:0; }
+    }
+    @media(max-width:380px) {
+      #wordbook-page .list-item { flex-wrap:wrap; }
+      #wordbook-page .list-actions { margin-left:auto; }
+      #wordbook-page .list-copy { min-width:100%; }
+      #wordbook-page .list-column-heading { gap:5px; }
+      #wordbook-page .word-section-tabs button { padding-inline:4px; }
+    }
+  </style>
 </head>
 <body>
 
@@ -1051,7 +1141,7 @@
       <div class="overview-heading">
         <p id="overview-date" class="eyebrow" data-user-content></p>
         <h1>总览</h1>
-        <span id="main-app-version" class="app-version">v2026.12.17.0055</span>
+        <span id="main-app-version" class="app-version">v2026.12.20.1939</span>
       </div>
       <span class="profile-mark" aria-label="个人空间">J</span>
       <div class="dashboard-header-actions">
@@ -1128,8 +1218,10 @@
       <div id="column-new" class="list-column" role="tabpanel" aria-labelledby="section-new">
         <div class="list-column-heading">
           <h2>新单词</h2>
-          <select id="capacity-new" class="capacity-select" aria-label="新单词每组容量"></select>
+          <span class="toolbar-total" id="section-total-new" data-user-content></span>
+          <button id="dates-new" class="rebalance-btn date-toggle" type="button" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v16H4zM4 10h16M8 3v4m8-4v4M8 14h2m4 0h2m-8 3h2"/></svg><span>显示创建时间</span></button>
           <span class="toolbar-spacer"></span>
+          <button id="move-new" class="rebalance-btn move-lists" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7V4h7l3 3h8v13H3V7ZM8 13h8m-3-3 3 3-3 3"/></svg>移动列表</button>
           <button id="clear-study-new" class="rebalance-btn" type="button">清空背诵记录</button>
           <button id="rebalance-new" class="rebalance-btn" type="button">重新排列单词</button>
         </div>
@@ -1138,8 +1230,10 @@
       <div id="column-review" class="list-column" role="tabpanel" aria-labelledby="section-review" hidden>
         <div class="list-column-heading">
           <h2>需巩固单词</h2>
-          <select id="capacity-review" class="capacity-select" aria-label="需巩固单词每组容量"></select>
+          <span class="toolbar-total" id="section-total-review" data-user-content></span>
+          <button id="dates-review" class="rebalance-btn date-toggle" type="button" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v16H4zM4 10h16M8 3v4m8-4v4M8 14h2m4 0h2m-8 3h2"/></svg><span>显示创建时间</span></button>
           <span class="toolbar-spacer"></span>
+          <button id="move-review" class="rebalance-btn move-lists" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7V4h7l3 3h8v13H3V7ZM8 13h8m-3-3 3 3-3 3"/></svg>移动列表</button>
           <button id="clear-study-review" class="rebalance-btn" type="button">清空背诵记录</button>
           <button id="rebalance-review" class="rebalance-btn" type="button">重新排列单词</button>
         </div>
@@ -1148,8 +1242,10 @@
       <div id="column-final" class="list-column" role="tabpanel" aria-labelledby="section-final" hidden>
         <div class="list-column-heading">
           <h2>Final巩固单词</h2>
-          <select id="capacity-final" class="capacity-select" aria-label="Final巩固单词每组容量"></select>
+          <span class="toolbar-total" id="section-total-final" data-user-content></span>
+          <button id="dates-final" class="rebalance-btn date-toggle" type="button" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v16H4zM4 10h16M8 3v4m8-4v4M8 14h2m4 0h2m-8 3h2"/></svg><span>显示创建时间</span></button>
           <span class="toolbar-spacer"></span>
+          <button id="move-final" class="rebalance-btn move-lists" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7V4h7l3 3h8v13H3V7ZM8 13h8m-3-3 3 3-3 3"/></svg>移动列表</button>
           <button id="clear-study-final" class="rebalance-btn" type="button">清空背诵记录</button>
           <button id="rebalance-final" class="rebalance-btn" type="button">重新排列单词</button>
         </div>
@@ -1225,7 +1321,7 @@
     <header style="display:flex; align-items:center;">
       <button id="ai-back" class="back-btn">← 返回</button>
       <h2>AI 单词整理</h2>
-      <span id="app-version" class="app-version">v2026.12.17.0055</span>
+      <span id="app-version" class="app-version">v2026.12.20.1939</span>
     </header>
     <div class="ai-workspace">
       <div class="ai-card ai-generate-card">
@@ -1394,6 +1490,11 @@
     </div>
   </div>
 
+  <dialog id="list-dialog" aria-labelledby="ld-title" data-user-content>
+    <div class="ld-top"><h2 id="ld-title"></h2><button class="ld-close" type="button">×</button></div>
+    <div class="ld-content"></div>
+    <div class="ld-footer"><span class="ld-chosen" role="status"></span><button type="button" class="ld-cancel"></button><button type="button" class="ld-ok"></button></div>
+  </dialog>
   <div id="modal" class="modal hidden">
     <div class="modal-content">
       <p id="modal-message"></p>
@@ -1437,6 +1538,10 @@
         '直接粘贴内容（每行：英文,中文）': 'Paste words (one English,Chinese pair per line)', '导入粘贴内容并分组': 'Import and group pasted words',
         '导入单词到指定 List': 'Add words to an existing list', '格式同样是每行：英文,中文。会直接追加到你选择的具体 List 末尾。': 'Use one English,Chinese pair per line. Words will be appended to the selected list.',
         '选择列表类型': 'List type', '选择具体 List': 'Choose a list', '导入指定list': 'Import into selected list',
+        '显示创建时间':'Show dates', '隐藏创建时间':'Hide dates', '移动列表':'Move lists',
+        '列表已变化，请重新选择。':'Lists have changed. Please select them again.',
+        '一次处理的列表过多，请减少选择。':'Too many lists in this operation. Select fewer lists.',
+        '请先新建另一个单词本。':'Create another wordbook first.',
         '待整理': 'Pending',
         '已生成': 'Generated', '载入待整理': 'Load pending', '已生成的原文': 'Generated source text',
         '下方是已生成报告的原文。新收到的词会留在待整理中，不会混入这一批。': 'This input has already been processed. New words stay pending until you start the next batch.',
@@ -1704,10 +1809,9 @@
       setDoc,
       updateDoc,
       runTransaction,
-      writeBatch,
       deleteDoc,
       onSnapshot,
-      arrayUnion, query, where, getDocFromServer, getDocsFromServer
+      serverTimestamp, arrayUnion, query, where, getDocFromServer, getDocsFromServer
     } from "https://www.gstatic.com/firebasejs/12.11.0/firebase-firestore.js";
 
     const firebaseConfig = {
@@ -2095,6 +2199,7 @@
 
     onAuthStateChanged(auth, async (user) => {
       const version = ++authNavigationVersion;
+      resetListTools();
       aiReportsRequest = null;
       aiSourceDraft.setUser(user?.uid || null);
       startSpeakingCapture(user?.uid || null);
@@ -2540,17 +2645,25 @@
       }
     }
 
-    async function clearStudyChecks(type, bookId) {
+    async function clearStudyChecks(type, bookId, confirmedLists) {
       const user = auth.currentUser;
-      if (!user || studySaving || rebalancing) return;
-      const lists = getBookLists(bookId).filter(list => list.type === type && list.studyCompletedAt);
+      if (!user || studySaving) return;
+      const lists = confirmedLists || getBookLists(bookId).filter(list => list.type === type && list.studyCompletedAt);
       if (!lists.length) return showModal('这个区暂无需要清空的对勾。');
       if (lists.length > 500) return showModal('列表过多，暂不能一次清空，请联系维护者。');
       studySaving = true;
       try {
-        const batch = writeBatch(db);
-        for (const list of lists) batch.update(doc(db, 'users', user.uid, 'lists', list.docId), { studyCompletedAt: null });
-        await batch.commit();
+        const refs = lists.map(list => doc(db, 'users', user.uid, 'lists', list.docId));
+        await runTransaction(db, async tx => {
+          const snapshots = await Promise.all(refs.map(ref => tx.get(ref)));
+          for (const [i,snapshot] of snapshots.entries()) {
+            const data = snapshot.data();
+            if (!data || getListBookId(data)!==bookId || data.type!==type || data.studyCompletedAt!==lists[i].studyCompletedAt) {
+              throw new Error('列表已变化，请重新选择。');
+            }
+          }
+          for (const ref of refs) tx.update(ref, { studyCompletedAt:null });
+        });
         showModal('本区背诵对勾已清空，历史打卡记录仍保留。');
       } catch (error) {
         showModal(`清空失败，请重试。${error.message || ''}`);
@@ -2636,12 +2749,6 @@
 
     document.getElementById('complete-study').addEventListener('click', completeCurrentStudy);
     document.getElementById('cancel-list-completion').addEventListener('click', cancelCurrentListCompletion);
-    ['new', 'review', 'final'].forEach(type => {
-      document.getElementById(`clear-study-${type}`).addEventListener('click', () => {
-        const bookId = activeWordbookId;
-        showModal(`确定清空当前单词本“${getTypeLabel(type)}”区的背诵对勾吗？不会删除单词，也不会删除历史打卡。`, () => clearStudyChecks(type, bookId));
-      });
-    });
     setInterval(() => { if (auth.currentUser) renderStudyDashboard(); }, 60000);
     document.addEventListener('visibilitychange', () => { if (auth.currentUser) renderStudyDashboard(); });
 
@@ -2854,15 +2961,18 @@
       const target = getBookLists(getManualBookId()).find(list => list.docId === listDocId);
       if (!target) throw new Error('请选择有效的目标 List');
       const currentWords = Array.isArray(target.words) ? target.words : [];
-      await updateDoc(doc(db, 'users', user.uid, 'lists', target.docId), {
-        words: [...currentWords, ...words]
+      const book = wordbooks.find(item => item.id === getListBookId(target));
+      await changeLayout([book],[target],1,(tx,ref) => {
+        tx.update(ref(target), { words: [...currentWords, ...words] });
       });
     }
 
     function openWordbook(bookId) {
       if (!wordbooks.some(book => book.id === bookId)) return;
+      movedListIds.clear();
       rememberRecentWordbook(bookId);
       activeWordbookId = bookId;
+      if (showListDates) void readListDates(getBookLists(bookId));
       currentList = null;
       refreshActiveLists();
       updateWordbookPage();
@@ -2870,81 +2980,56 @@
     }
 
     async function appendNewLists(words, groupSize, bookId = activeWordbookId) {
-      const user = auth.currentUser;
-      if (!user) return;
-      if (!wordbooks.some(book => book.id === bookId)) throw new Error('目标单词本不存在');
+      const book = wordbooks.find(item => item.id === bookId);
+      if (!book || !Number.isInteger(groupSize) || groupSize <= 0) throw new Error('目标单词本不存在');
       const bookLists = getBookLists(bookId);
-      const usedIds = bookLists.filter(list => list.type === 'new').map(list => Number(list.id)).filter(Number.isFinite);
-      const openLists = bookLists
-        .filter(list => list.type === 'new' && Array.isArray(list.words) && list.words.length < groupSize)
-        .sort((a, b) => Number(a.id) - Number(b.id));
-      let remainingWords = words.slice();
-
+      const openLists = bookLists.filter(list => list.type === 'new' && Array.isArray(list.words) && list.words.length < groupSize).sort(listOrder);
+      const fills = [], additions = [];
+      let offset = 0;
       for (const list of openLists) {
-        if (remainingWords.length === 0) break;
-        const availableSlots = groupSize - list.words.length;
-        if (availableSlots <= 0) continue;
-        const slice = remainingWords.slice(0, availableSlots);
-        remainingWords = remainingWords.slice(availableSlots);
-        await updateDoc(doc(db, 'users', user.uid, 'lists', list.docId), {
-          words: [...list.words, ...slice]
-        });
+        if (offset >= words.length) break;
+        const slice = words.slice(offset, offset + groupSize - list.words.length);
+        fills.push({ list, slice });
+        offset += slice.length;
       }
+      for (; offset < words.length; offset += groupSize) {
+        const slice = words.slice(offset,offset+groupSize);
+        additions.push({ id:nextListId([...bookLists,...additions],'new'), type:'new', bookId,
+          words: slice });
+      }
+      await changeLayout([book],fills.map(fill => fill.list),fills.length+additions.length,(tx,ref,uid) => {
+        for (const {list,slice} of fills) tx.update(ref(list), { words: [...list.words, ...slice] });
+        for (const data of additions) writeNewList(tx,uid,data);
+      });
+    }
 
-      for (let i = 0; i < remainingWords.length; i += groupSize) {
-        let newId = nextListId(bookLists, 'new');
-        while (usedIds.includes(newId)) newId++;
-        usedIds.push(newId);
-        const slice = remainingWords.slice(i, i + groupSize);
-        await setDoc(doc(db, 'users', user.uid, 'lists', `${bookId}_new_${newId}`), {
-          id: newId,
-          type: 'new',
-          bookId,
-          words: slice
-        });
-      }
+    async function appendStudyWord(word, bookId, type) {
+      const book = wordbooks.find(item => item.id === bookId);
+      const lists = getBookLists(bookId);
+      const target = lists.filter(item => item.type === type && item.words.length < getListGroupSize(type, bookId)).sort(listOrder)[0];
+      await changeLayout([book],target ? [target] : [],1,(tx,ref,uid) => {
+        if (target) tx.update(ref(target), { words:arrayUnion(word) });
+        else writeNewList(tx,uid,{ id:nextListId(lists,type), type, bookId, words:[word] });
+      });
     }
 
     async function addToReviewBuffer(word, bookId = activeWordbookId) {
-      const user = auth.currentUser;
-      if (!user) return;
-      const bookLists = getBookLists(bookId);
-      const target = bookLists.find(item => item.type === 'review' && item.words && item.words.length < getListGroupSize('review', bookId));
-      if (target) {
-        await updateDoc(doc(db, 'users', user.uid, 'lists', target.docId), { words: arrayUnion(word) });
-      } else {
-        const newId = nextListId(bookLists, 'review');
-        await setDoc(doc(db, 'users', user.uid, 'lists', `${bookId}_review_${newId}`), {
-          id: newId,
-          type: 'review',
-          bookId,
-          words: [word]
-        });
-      }
+      await appendStudyWord(word, bookId, 'review');
     }
 
     async function addToFinalBuffer(word, bookId = activeWordbookId) {
-      const user = auth.currentUser;
-      if (!user) return;
-      const bookLists = getBookLists(bookId);
-      const target = bookLists.find(item => item.type === 'final' && item.words && item.words.length < getListGroupSize('final', bookId));
-      if (target) {
-        await updateDoc(doc(db, 'users', user.uid, 'lists', target.docId), { words: arrayUnion(word) });
-      } else {
-        const newId = nextListId(bookLists, 'final');
-        await setDoc(doc(db, 'users', user.uid, 'lists', `${bookId}_final_${newId}`), {
-          id: newId,
-          type: 'final',
-          bookId,
-          words: [word]
-        });
-      }
+      await appendStudyWord(word, bookId, 'final');
     }
 
     async function deleteList(list) {
       const user = auth.currentUser;
       if (!user) return;
-      await deleteDoc(doc(db, 'users', user.uid, 'lists', list.docId));
+      const book = wordbooks.find(item => item.id === getListBookId(list));
+      try {
+        await changeLayout([book],[list],1,(tx,ref) => tx.delete(ref(list)));
+      } catch (error) {
+        if (auth.currentUser === user) showModal(error.message);
+      }
     }
 
     function getListGroupSize(type, bookId = activeWordbookId) {
@@ -2953,19 +3038,10 @@
       return Number.isInteger(value) && value >= 10 && value <= 100 ? value : (LIST_GROUP_SIZES[type] || 50);
     }
 
-    function renderCapacitySettings() {
-      for (const type of ['new', 'review', 'final']) {
-        const select = document.getElementById(`capacity-${type}`);
-        if (!select.options.length) {
-          for (let size = 10; size <= 100; size += 10) {
-            const option = document.createElement('option');
-            option.value = size;
-            option.textContent = `${size}${size === LIST_GROUP_SIZES[type] ? '（默认）' : ''}`;
-            select.appendChild(option);
-          }
-        }
-        select.value = getListGroupSize(type);
-      }
+    function renderCapacitySettings(select) {
+      select.replaceChildren();
+      for (let size=10; size<=100; size+=10) select.add(new Option(String(size),String(size)));
+      select.value = '30';
     }
 
     function getManualBookId() {
@@ -3002,56 +3078,319 @@
     }
 
     let rebalancing = false;
-    async function rebalanceLists(type) {
-      const user = auth.currentUser;
-      if (!user || rebalancing) return;
-      const bookId = activeWordbookId;
-      const typeLists = getActiveBookLists()
-        .filter(list => list.type === type)
-        .sort((a, b) => Number(a.id) - Number(b.id));
-      if (typeLists.length === 0) return showModal(`${getTypeLabel(type)}里还没有列表`);
-      const groupSize = getListGroupSize(type);
-      const words = typeLists.flatMap(list => Array.isArray(list.words) ? list.words : []);
-      const chunks = [];
-      for (let index = 0; index < words.length; index += groupSize) {
-        chunks.push(words.slice(index, index + groupSize));
-      }
-      const usedIds = typeLists.map(list => Number(list.id)).filter(Number.isFinite);
-      if (Math.max(typeLists.length, chunks.length) > 500) return showModal('列表过多，无法安全地一次重新分组，请先联系维护者');
-      const batch = writeBatch(db);
-      for (let index = 0; index < typeLists.length; index++) {
-        const list = typeLists[index];
-        if (index < chunks.length) {
-          batch.update(doc(db, 'users', user.uid, 'lists', list.docId), { words: chunks[index], studyCompletedAt: null });
-        } else {
-          batch.delete(doc(db, 'users', user.uid, 'lists', list.docId));
-        }
-      }
-      for (let index = typeLists.length; index < chunks.length; index++) {
-        let newId = nextListId(getActiveBookLists(), type);
-        while (usedIds.includes(newId)) newId++;
-        usedIds.push(newId);
-        batch.set(doc(db, 'users', user.uid, 'lists', `${bookId}_${type}_${newId}`), {
-          id: newId,
-          type,
-          bookId,
-          words: chunks[index]
+    const listTypes = ['new', 'review', 'final'];
+    const listOrder = (a,b) => listTypes.indexOf(a.type)-listTypes.indexOf(b.type) || a.id-b.id || a.docId.localeCompare(b.docId);
+    const listWordCount = lists => lists.reduce((sum, list) => sum + list.words.length, 0);
+
+    function planListMove(source, destination, selected, bookId, type, first) {
+      const incoming = source.filter(list => selected.has(list.docId)).sort(listOrder);
+      if (!incoming.length || incoming.length !== selected.size || !listTypes.includes(type) ||
+          incoming.some(list => getListBookId(list) === bookId)) throw new Error('列表已变化，请重新选择。');
+      const existing = destination.filter(list => list.type === type).sort(listOrder);
+      const target = first ? [...incoming,...existing] : [...existing,...incoming];
+      const affected = new Set(incoming.map(list => list.type));
+      const watched = [...source.filter(list => affected.has(list.type)), ...existing];
+      const updates = [];
+      function number(lists, nextBook, nextType) {
+        lists.forEach((list,index) => {
+          const id = index + 1;
+          if (getListBookId(list) !== nextBook || list.type !== nextType || list.id !== id) {
+            updates.push({ list, data: { bookId:nextBook, type:nextType, id } });
+          }
         });
       }
-      rebalancing = true;
+      for (const kind of affected) {
+        number(source.filter(list => list.type === kind && !selected.has(list.docId)).sort(listOrder), getListBookId(incoming[0]), kind);
+      }
+      number(target, bookId, type);
+      return { watched, updates, start:first ? 1 : existing.length+1, count:incoming.length };
+    }
+
+    // Keep document keys stable across moves. Display numbers are never storage keys.
+    function writeNewList(tx, uid, data) {
+      tx.set(doc(collection(db, 'users', uid, 'lists')), { ...data, createdAt:serverTimestamp() });
+    }
+
+    async function changeLayout(books, lists, writes, commit) {
+      const uid = auth.currentUser?.uid;
+      if (!uid || books.some(book => !book)) throw new Error('列表已变化，请重新选择。');
+      if (writes + books.length > 500) throw new Error('一次处理的列表过多，请减少选择。');
+      const ref = list => doc(db, 'users', uid, 'lists', list.docId);
+      // The book revision also catches new lists not present in the open dialog.
+      const refs = books.map(book => doc(db, 'users', uid, 'wordbooks', book.id));
+      await runTransaction(db, async tx => {
+        const snapshots = await Promise.all([...refs, ...lists.map(ref)].map(path => tx.get(path)));
+        const changed = snapshots.some((snap,i) => {
+          if (!snap.exists()) return true;
+          const data = snap.data();
+          if (i < books.length) return (data.layoutRevision || 0) !== (books[i].layoutRevision || 0);
+          const old = lists[i-books.length];
+          return data.id !== old.id || data.type !== old.type || getListBookId(data) !== getListBookId(old)
+            || !equalWordData(data.words, old.words) || (data.studyCompletedAt || null) !== (old.studyCompletedAt || null);
+        });
+        if (changed || auth.currentUser?.uid !== uid) throw new Error('列表已变化，请重新选择。');
+        refs.forEach((path,i) => tx.update(path, { layoutRevision:(books[i].layoutRevision || 0)+1 }));
+        commit(tx,ref,uid);
+      });
+    }
+
+    async function rebalanceLists(type, book, typeLists, groupSize) {
+      const words = typeLists.flatMap(list => list.words);
+      const count = Math.ceil(words.length / groupSize);
+      await changeLayout([book], typeLists, Math.max(count,typeLists.length)+1, (tx,ref,uid) => {
+        tx.update(doc(db,'users',uid,'wordbooks',book.id), { ['groupSizes.'+type]:groupSize, updatedAt:Date.now() });
+        for (let i=0; i<Math.max(count,typeLists.length); i++) {
+          const list = typeLists[i];
+          const chunk = words.slice(i*groupSize,(i+1)*groupSize);
+          if (!chunk.length) tx.delete(ref(list));
+          else if (list) tx.update(ref(list), { id:i+1, words:chunk, studyCompletedAt:null });
+          else writeNewList(tx,uid,{ id:i+1, type, bookId:book.id, words:chunk });
+        }
+      });
+    }
+
+    const listDialog = document.getElementById('list-dialog');
+    const ld = selector => listDialog.querySelector(selector);
+    const listText = (zh,en) => window.vocabI18n.language === 'en' ? en : zh;
+    const sectionName = type => window.vocabI18n.translate(getTypeLabel(type));
+    const listQty = n => listText(n+' 组', n+(n===1?' list':' lists'));
+    const wordQty = n => listText(n+' 个单词', n+(n===1?' word':' words'));
+    const listStats = lists => listQty(lists.length)+' · '+wordQty(listWordCount(lists));
+    let showListDates = false;
+    let movedListIds = new Set();
+    const legacyDates = new Map();
+
+    function listDateText(list) {
+      const stamp = list.createdAt?.toMillis?.() ?? list.createdAt ?? legacyDates.get(list.docId);
+      if (stamp === 'loading') return listText('正在读取…','Loading…');
+      const date = new Date(stamp ?? NaN);
+      if (!Number.isFinite(date.getTime())) return listText('创建时间未知','Date unknown');
+      const pad = n => String(n).padStart(2,'0');
+      return date.getFullYear()+'-'+pad(date.getMonth()+1)+'-'+pad(date.getDate())+' '+pad(date.getHours())+':'+pad(date.getMinutes());
+    }
+
+    async function readListDates(lists) {
+      const user = auth.currentUser;
+      if (!user) return;
+      const missing = lists.filter(list => !list.createdAt && !legacyDates.has(list.docId));
+      if (!missing.length) return;
+      // Legacy lists have no timestamp field. Read document creation metadata only on demand.
+      const root = 'projects/'+firebaseConfig.projectId+'/databases/(default)/documents';
+      const prefix = root+'/users/'+user.uid+'/lists/';
+      for (const list of missing) legacyDates.set(list.docId,'loading');
       try {
-        await batch.commit();
-        showModal(`${getTypeLabel(type)}已按每组 ${groupSize} 个重新排列`);
-      } catch (error) {
-        showModal(error.message || '重新排列失败，原列表未修改');
-      } finally {
-        rebalancing = false;
+        const token = await user.getIdToken();
+        for (let i=0; i<missing.length; i+=100) {
+          if (auth.currentUser !== user) return;
+          const documents = missing.slice(i,i+100).map(list => prefix+list.docId);
+          const response = await fetch('https://firestore.googleapis.com/v1/'+root+':batchGet', {
+            method:'POST', headers:{ Authorization:'Bearer '+token, 'Content-Type':'application/json' },
+            body:JSON.stringify({ documents, mask:{ fieldPaths:['id'] } })
+          });
+          if (!response.ok) throw new Error('Date lookup failed');
+          const results = await response.json();
+          if (auth.currentUser !== user) return;
+          for (const {found} of results) {
+            if (found?.createTime && documents.includes(found.name)) legacyDates.set(found.name.slice(prefix.length),found.createTime);
+          }
+        }
+      } catch { /* Missing permissions or offline: never guess from import or completion time. */ }
+      finally {
+        if (auth.currentUser === user) {
+          for (const list of missing) if (legacyDates.get(list.docId)==='loading') legacyDates.delete(list.docId);
+          const byId = new Map(lists.map(list=>[list.docId,list]));
+          for (const node of document.querySelectorAll('[data-list-date]')) {
+            const list = byId.get(node.dataset.listDate);
+            if (list) node.textContent = listDateText(list);
+          }
+        }
+      }
+    }
+
+    function showListDialog(title, body, label, onConfirm, wide=false) {
+      const user = auth.currentUser;
+      listDialog.classList.toggle('wide',wide);
+      ld('h2').textContent = title;
+      ld('.ld-content').innerHTML = body;
+      ld('.ld-chosen').textContent = '';
+      ld('.ld-cancel').textContent = listText('取消','Cancel');
+      ld('.ld-close').setAttribute('aria-label',listText('关闭','Close'));
+      const ok = ld('.ld-ok');
+      ok.disabled = false;
+      ok.textContent = label;
+      ok.onclick = async () => {
+        if (rebalancing || studySaving || !user || auth.currentUser !== user) return;
+        listDialog.close();
+        rebalancing = true;
+        try { await onConfirm(); }
+        catch (error) {
+          if (auth.currentUser === user) showModal(error.message || listText('未能保存，请重试。','Could not save. Please retry.'));
+        } finally { rebalancing = false; }
+      };
+      listDialog.showModal();
+      listDialog.scrollTop = 0;
+    }
+
+    function showClearMarksDialog(type) {
+      const bookId = activeWordbookId;
+      const lists = getBookLists(bookId).filter(list => list.type===type && list.studyCompletedAt);
+      const count = lists.length;
+      showListDialog(listText('清除完成标记','Clear completion marks'),
+        '<div class="ld-body">'+sectionName(type)+' · '+listQty(count)+'<p>'+
+        listText('只清除当前分区的完成标记。单词、创建时间和打卡记录保持不变。',
+        'Clear marks in this section only. Words, creation dates and check-in history stay unchanged.')+'</p></div>',
+        listText('确认清除','Clear marks'), () => clearStudyChecks(type,bookId,lists));
+      ld('.ld-ok').disabled = !count;
+    }
+
+    function showRegroupDialog(type) {
+      const book = wordbooks.find(item => item.id===activeWordbookId);
+      const lists = getActiveBookLists().filter(list => list.type===type).sort(listOrder);
+      if (!book || !lists.length) return;
+      const n = listWordCount(lists);
+      showListDialog(listText('重新分组','Regroup words'),
+        '<div class="ld-body"><strong></strong><label class="ld-field" for="ld-size">'+listText('每组单词数','Words per list')+
+        '</label><select id="ld-size"></select><div class="ld-note"></div><p>'+
+        listText('只重排当前分区。保留单词顺序，清除本区完成标记，并将所选数量设为本区容量。',
+        'Only this section changes. Word order stays the same. Completion marks are cleared and the new list size is saved.')+'</p></div>',
+        listText('确认重新分组','Confirm regroup'), async () => {
+          const size = Number(ld('#ld-size').value);
+          await rebalanceLists(type,book,lists,size);
+          movedListIds.clear();
+          if (activeWordbookId===book.id) updateWordbookPage();
+        });
+      ld('strong').textContent = book.name+' / '+sectionName(type);
+      const select = ld('#ld-size');
+      renderCapacitySettings(select);
+      select.onchange = () => {
+        const size = Number(select.value);
+        ld('.ld-note').innerHTML = '<b>'+listQty(lists.length)+' → '+listQty(Math.ceil(n/size))+'</b>'+
+          wordQty(n)+' · '+listText('最后一组 ','Last list: ')+wordQty(n ? n%size || size : 0);
+      };
+      select.onchange();
+    }
+
+    function showMoveDialog() {
+      const user = auth.currentUser;
+      const source = wordbooks.find(book => book.id===activeWordbookId);
+      const targets = wordbooks.filter(book => book!==source);
+      if (!source || !user) return;
+      if (!targets.length) return showModal('请先新建另一个单词本。');
+      const lists = getActiveBookLists().sort(listOrder);
+      const destinations = new Map(targets.map(book => [book.id,getBookLists(book.id)]));
+      const selected = new Set();
+      let filter = 'all', first = false;
+      const visible = () => lists.filter(list => filter==='all' || list.type===filter);
+      const position = (key,text) => '<button data-position="'+key+'"><span class="ld-stack '+key+'"><i></i><i></i><i></i></span>'+text+'</button>';
+      const field = (id,text) => '<label class="ld-field" for="'+id+'">'+text+'</label><select id="'+id+'"></select>';
+      const body = '<div class="ld-split"><div class="ld-source"><div class="ld-line"><strong></strong><small>'+listStats(lists)+'</small></div>'+
+        '<div class="ld-filters"></div><div class="ld-line ld-all"><label><input type="checkbox">'+listText('全选当前范围','Select all shown')+
+        '</label><small>'+listText('创建时间 · 词数','Created · Words')+'</small></div><div class="ld-rows"></div></div>'+
+        '<div class="ld-target">'+field('ld-book',listText('目标单词本','Move to'))+field('ld-type',listText('目标分区','Destination section'))+
+        '<span class="ld-field">'+listText('插入位置','Insert at')+'</span><div class="ld-options">'+position('first',listText('最前面','Beginning'))+
+        position('last',listText('最后面','End'))+'</div><div class="ld-note" aria-live="polite"></div><p>'+
+        listText('整组移出原单词本，保留词数、顺序、完成标记和创建时间。不会自动合并或重排。',
+        'Lists leave the source book. Sizes, order, completion marks and creation dates stay intact. No merging or regrouping.')+'</p></div></div>';
+      showListDialog(listText('移动列表','Move lists'),body,listText('确认移动','Confirm move'), async () => {
+        if (!selected.size) return;
+        const target = targets.find(item=>item.id===book.value);
+        const type = section.value;
+        const plan = planListMove(lists,destinations.get(target.id),selected,target.id,type,first);
+        await changeLayout([source,target],plan.watched,plan.updates.length,(tx,ref) => {
+          for (const {list,data} of plan.updates) tx.update(ref(list),data);
+        });
+        if (auth.currentUser !== user || activeWordbookId!==source.id || !wordbookPage.classList.contains('active')) return;
+        openWordbook(target.id);
+        movedListIds = new Set(selected);
+        selectWordSection(type);
+        updateWordbookPage();
+        document.querySelector('#wordbook-page .just-moved')?.scrollIntoView({ block:'center' });
+      },true);
+      ld('strong').textContent = source.name;
+      const book = ld('#ld-book'), section = ld('#ld-type'), all = ld('.ld-all input'), rows = ld('.ld-rows');
+      for (const target of targets) book.add(new Option(target.name,target.id));
+      for (const kind of listTypes) section.add(new Option(sectionName(kind),kind));
+      const buttons = [...listDialog.querySelectorAll('[data-position]')];
+      function update() {
+        const chosen = lists.filter(list => selected.has(list.docId));
+        const range = visible(), checked = range.filter(list => selected.has(list.docId)).length;
+        all.disabled = !range.length;
+        all.checked = !!checked && checked===range.length;
+        all.indeterminate = checked>0 && checked<range.length;
+        ld('.ld-ok').disabled = !chosen.length;
+        ld('.ld-chosen').textContent = listText('已选 ','Selected: ')+listStats(chosen);
+        for (const btn of buttons) btn.setAttribute('aria-pressed',String((btn.dataset.position==='first')===first));
+        const n = chosen.length, old = destinations.get(book.value).filter(list=>list.type===section.value).length;
+        const incoming = '<span class="fresh">'+listText('移入 ','Incoming ')+n+'</span>';
+        const existing = '<span>'+listText('原有 ','Existing ')+old+'</span>';
+        const start = first ? 1 : old+1;
+        ld('.ld-note').innerHTML = '<small>'+listText('移动后预览','Destination preview')+'</small><b>'+listQty(old)+' → '+listQty(old+n)+'</b>'+
+          (n ? '<div class="ld-seq">'+(!old?incoming:first?incoming+' → '+existing:existing+' → '+incoming)+'</div>'+
+          sectionName(section.value)+' List '+start+(n>1?'–'+(start+n-1):'')+'<br><small>'+
+          chosen.slice(0,4).map(list=>wordQty(list.words.length)).join(' / ')+(n>4?' …':'')+'</small>'
+          : '<small>'+listText('勾选列表，预览移入后的编号。','Select lists to preview their new positions.')+'</small>');
+      }
+      function draw() {
+        for (const btn of ld('.ld-filters').children) btn.setAttribute('aria-pressed',String(btn.dataset.filter===filter));
+        rows.replaceChildren();
+        for (const list of visible()) {
+          const label = document.createElement('label');
+          label.className = 'ld-pick';
+          label.innerHTML = '<input type="checkbox"><span><b></b><small></small></span><span>'+wordQty(list.words.length)+'</span>';
+          const date = label.querySelector('small');
+          date.dataset.listDate = list.docId;
+          date.textContent = listDateText(list);
+          label.querySelector('b').textContent = window.vocabI18n.translate(getListDisplayName(list,list.type));
+          const box = label.querySelector('input');
+          box.checked = selected.has(list.docId);
+          box.onchange = () => { if (box.checked) selected.add(list.docId); else selected.delete(list.docId); update(); };
+          rows.appendChild(label);
+        }
+        if (!rows.children.length) rows.textContent = listText('此分区暂无列表','No lists in this section');
+        update();
+      }
+      for (const kind of ['all',...listTypes]) {
+        const btn = document.createElement('button');
+        btn.dataset.filter = kind;
+        btn.textContent = kind==='all' ? listText('全部 ','All ')+lists.length : sectionName(kind)+' '+lists.filter(list=>list.type===kind).length;
+        btn.onclick = () => { filter=kind; draw(); rows.scrollTop=0; };
+        ld('.ld-filters').appendChild(btn);
+      }
+      all.onchange = () => {
+        for (const list of visible()) if (all.checked) selected.add(list.docId); else selected.delete(list.docId);
+        draw();
+      };
+      for (const btn of buttons) btn.onclick = () => { first=btn.dataset.position==='first'; update(); };
+      book.onchange = section.onchange = update;
+      void readListDates(lists);
+      draw();
+    }
+
+    function resetListTools() {
+      if (listDialog.open) listDialog.close();
+      ld('.ld-content').replaceChildren();
+      ld('.ld-ok').onclick = null;
+      movedListIds.clear();
+      legacyDates.clear();
+      showListDates = false;
+    }
+
+    function bindListTools() {
+      ld('.ld-close').onclick = ld('.ld-cancel').onclick = () => listDialog.close();
+      for (const type of listTypes) {
+        document.getElementById('dates-'+type).onclick = () => {
+          showListDates = !showListDates;
+          if (showListDates) void readListDates(getActiveBookLists());
+          updateWordbookPage();
+        };
+        document.getElementById('move-'+type).onclick = showMoveDialog;
+        document.getElementById('clear-study-'+type).onclick = () => showClearMarksDialog(type);
+        document.getElementById('rebalance-'+type).onclick = () => showRegroupDialog(type);
       }
     }
 
     function updateWordbookPage() {
       refreshActiveLists();
-      renderCapacitySettings();
       const activeBook = wordbooks.find(book => book.id === activeWordbookId);
       const title = document.getElementById('active-wordbook-title');
       if (title) title.textContent = activeBook?.name || '单词本';
@@ -3069,18 +3408,26 @@
       for (const [container,values,type] of [[newContainer,newLists,'new'],[reviewContainer,reviewLists,'review'],[finalContainer,finalLists,'final']]) {
         const sorted = [...values].sort((a,b) => a.id-b.id);
         document.getElementById(`section-count-${type}`).textContent = String(sorted.length);
-        let total = document.getElementById(`section-total-${type}`);
-        if (!total) {
-          total = document.createElement('span'); total.id = `section-total-${type}`; total.className = 'toolbar-total'; total.setAttribute('data-user-content','');
-          const select = document.getElementById(`capacity-${type}`);
-          select.parentNode.insertBefore(total,select);
-        }
+        const total = document.getElementById('section-total-'+type);
+        const toggle = document.getElementById('dates-'+type);
+        toggle.setAttribute('aria-pressed',String(showListDates));
+        toggle.querySelector('span').textContent = showListDates ? '隐藏创建时间' : '显示创建时间';
+        document.getElementById('move-'+type).disabled = !lists.length;
+        document.getElementById('rebalance-'+type).disabled = !sorted.length;
         total.textContent = window.vocabI18n.language === 'en' ? `${sorted.length} lists` : `${sorted.length} 组`;
         const completed = sorted.filter(list => list.studyCompletedAt).length;
         document.getElementById(`section-stats-${type}`).textContent = window.vocabI18n.language === 'en' ? `${completed} of ${sorted.length} lists marked complete` : `${sorted.length} 组中，${completed} 组已完成`;
         const half = Math.ceil(sorted.length / 2);
         sorted.forEach((list,index) => {
           const row = createListRow(list, type, list === lastCompleted);
+          if (showListDates) {
+            const date = document.createElement('span');
+            date.className = 'list-created';
+            date.dataset.listDate = list.docId;
+            date.textContent = listDateText(list);
+            row.querySelector('.list-copy').appendChild(date);
+          }
+          if (movedListIds.has(list.docId)) row.classList.add('just-moved');
           row.style.gridColumn = String(index < half ? 1 : 2);
           row.style.gridRow = String(index < half ? index+1 : index-half+1);
           container.appendChild(row);
@@ -3548,36 +3895,11 @@
         showPage(wordbookPage);
       }
     });
-    for (const type of ['new', 'review', 'final']) {
-      document.getElementById(`capacity-${type}`).addEventListener('change', async event => {
-        const select = event.target;
-        const bookId = activeWordbookId;
-        select.disabled = true;
-        try {
-          await updateDoc(doc(db, 'users', auth.currentUser.uid, 'wordbooks', bookId), {
-            [`groupSizes.${type}`]: Number(select.value), updatedAt: Date.now()
-          });
-        } catch (error) {
-          select.value = getListGroupSize(type, bookId);
-          showModal(error.message || '容量设置保存失败');
-        } finally {
-          select.disabled = false;
-        }
-      });
-    }
+    bindListTools();
     document.getElementById('manual-target-wordbook').addEventListener('change', () => {
       const size = getListGroupSize('new', getManualBookId());
       document.getElementById('csv-group-size').value = size;
       document.getElementById('paste-group-size').value = size;
-    });
-    document.getElementById('rebalance-new').addEventListener('click', () => {
-      showModal('确定重新排列新单词列表吗？', () => rebalanceLists('new'));
-    });
-    document.getElementById('rebalance-review').addEventListener('click', () => {
-      showModal('确定重新排列需巩固单词列表吗？', () => rebalanceLists('review'));
-    });
-    document.getElementById('rebalance-final').addEventListener('click', () => {
-      showModal('确定重新排列 Final巩固单词列表吗？', () => rebalanceLists('final'));
     });
     document.getElementById('specific-list-type').addEventListener('change', renderSpecificListOptions);
     document.getElementById('append-target-wordbook').addEventListener('change', renderSpecificListOptions);
