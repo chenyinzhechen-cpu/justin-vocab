@@ -1042,7 +1042,12 @@
     #list-dialog .ld-ok,#list-dialog .ld-ok:hover:not(:disabled),#list-dialog .ld-filters [aria-pressed=true] { background:var(--text); color:var(--panel); border-color:var(--text); }
     .ld-chosen { margin-right:auto; font-size:14px; }
     .ld-field { display:block; font-size:14px; font-weight:600; margin:16px 0 7px; }
-    .ld-target .ld-field:first-child { margin-top:0; }
+    #ld-name { width:100%; padding:12px; font-size:16px; margin:0; background:var(--bg); color:var(--text); border:1px solid var(--report-border); border-radius:9px; }
+    #ld-name-error { margin:8px 0 0; }
+    .ld-log article { padding:14px 0; border-top:1px solid var(--report-border); overflow-wrap:anywhere; }
+    .ld-log article strong,.ld-log article small { display:block; margin-top:5px; }
+    .ld-log .ld-body-note { margin:0 0 14px; }
+    .ld-target .ld-field:first-child,.ld-body .ld-field:first-child { margin-top:0; }
     #list-dialog select { width:100%; font-size:15px; border-color:var(--report-border); appearance:auto; }
     .ld-split { display:grid; grid-template-columns:1.23fr 1fr; }
     .ld-source { padding:18px 22px 0; min-width:0; border-right:1px solid var(--report-border); }
@@ -1141,7 +1146,7 @@
       <div class="overview-heading">
         <p id="overview-date" class="eyebrow" data-user-content></p>
         <h1>总览</h1>
-        <span id="main-app-version" class="app-version">v2026.12.20.1939</span>
+        <span id="main-app-version" class="app-version">v2026.12.20.2109</span>
       </div>
       <span class="profile-mark" aria-label="个人空间">J</span>
       <div class="dashboard-header-actions">
@@ -1149,6 +1154,7 @@
           <button id="home-settings-toggle" class="icon-btn" title="设置" aria-label="设置" aria-expanded="false">⚙ <span>设置</span></button>
           <div id="home-settings-menu" hidden>
             <button id="open-ai-settings" class="icon-btn">大模型搜索API设置</button>
+            <button id="open-ai-failures" class="icon-btn" type="button">报告失败记录</button>
             <button id="theme-toggle" class="icon-btn" type="button">切换浅色</button>
             <label class="language-setting" for="ui-language"><span>语言</span><select id="ui-language" aria-label="界面语言"><option value="zh-CN">中文</option><option value="en">English</option></select></label>
             <button id="logout-btn" class="icon-btn">退出登录</button>
@@ -1321,7 +1327,7 @@
     <header style="display:flex; align-items:center;">
       <button id="ai-back" class="back-btn">← 返回</button>
       <h2>AI 单词整理</h2>
-      <span id="app-version" class="app-version">v2026.12.20.1939</span>
+      <span id="app-version" class="app-version">v2026.12.20.2109</span>
     </header>
     <div class="ai-workspace">
       <div class="ai-card ai-generate-card">
@@ -1348,7 +1354,7 @@
             </div>
             <span id="ai-progress-label" class="ai-progress-label">0%</span>
           </div>
-          <span id="ai-generate-status" class="ai-status" style="margin:0;"></span>
+          <span id="ai-generate-status" class="ai-status" role="status" style="margin:0;"></span>
         </div>
         <details id="ai-draft-backups" hidden>
           <summary>自动备份（仅异常恢复用）</summary>
@@ -1514,7 +1520,7 @@
         '语言': 'Language', '界面语言': 'Interface language', '设置': 'Settings',
         '正在打开…': 'Opening…', '重试': 'Retry', '打开时间较长，请检查网络后重试。': 'This is taking longer than usual. Check your connection and retry.',
         '请使用邮箱注册或登录': 'Sign in or register with your email', '邮箱': 'Email', '密码': 'Password', '登录': 'Sign in', '注册': 'Register',
-        '大模型搜索API设置': 'AI Model API Settings', '切换浅色': 'Switch to light mode', '切换深色': 'Switch to dark mode', '退出登录': 'Sign out',
+        '大模型搜索API设置': 'AI Model API Settings', '报告失败记录': 'Report failures', '切换浅色': 'Switch to light mode', '切换深色': 'Switch to dark mode', '退出登录': 'Sign out',
         '重新读取单词本': 'Reload wordbooks', 'AI 单词整理': 'AI Vocabulary Organizer', '打开 AI 单词整理': 'Open AI Organizer',
         '翻译、润色和整理口语表达，生成报告后可选择导入到任意单词本。': 'Translate, polish and organize spoken expressions, then import them into any wordbook.',
         '英语背诵打卡': 'English Study Streak', '打卡设置': 'Streak settings', '手动重置打卡记录': 'Reset current streak', '查看历史打卡记录': 'View check-in history',
@@ -2814,21 +2820,41 @@
       }
     }
 
-    async function renameWordbook(wordbook, proposedName) {
+    async function renameWordbook(wordbook) {
       const user = auth.currentUser;
       if (!user) return;
-      const rawName = proposedName ?? window.prompt(window.vocabI18n.translate('输入新的单词本名称'), wordbook.name || '');
-      if (rawName === null) return;
-      const validated = validateWordbookName(rawName, wordbook.id);
-      if (validated.error) return showModal(validated.error);
-      try {
+      showListDialog(listText('重命名单词本','Rename wordbook'),
+        '<div class="ld-body"><label class="ld-field" for="ld-name">'+listText('单词本名称','Wordbook name')+'</label>'+
+        '<input id="ld-name" type="text" maxlength="30" aria-describedby="ld-name-error" autocomplete="off">'+
+        '<div id="ld-name-error" class="ai-status error" role="status" hidden></div></div>',
+        listText('保存修改','Save changes'), async () => {
+        const validated = validateWordbookName(input.value, wordbook.id);
+        if (validated.error) throw new Error(window.vocabI18n.translate(validated.error));
         await updateDoc(doc(db, 'users', user.uid, 'wordbooks', wordbook.id), {
           name: validated.name,
           updatedAt: Date.now()
         });
-      } catch (error) {
-        showModal(error.message || '重命名单词本失败');
-      }
+      });
+      const input = ld('#ld-name'), error = ld('#ld-name-error'), save = ld('.ld-ok');
+      input.value = wordbook.name || '';
+      const validate = () => {
+        const result = validateWordbookName(input.value, wordbook.id);
+        error.hidden = !result.error;
+        error.textContent = result.error ? window.vocabI18n.translate(result.error) : '';
+        input.setAttribute('aria-invalid',String(!!result.error));
+        save.disabled = !!result.error || result.name === wordbook.name;
+      };
+      input.oninput = validate;
+      input.onkeydown = event => {
+        if (event.key === 'Enter' && !event.isComposing && event.keyCode !== 229) {
+          event.preventDefault();
+          validate();
+          if (!save.disabled) save.click();
+        }
+      };
+      validate();
+      input.focus();
+      input.select();
     }
 
     async function requestDeleteWordbook(wordbook) {
@@ -3213,12 +3239,13 @@
       ld('h2').textContent = title;
       ld('.ld-content').innerHTML = body;
       ld('.ld-chosen').textContent = '';
-      ld('.ld-cancel').textContent = listText('取消','Cancel');
+      ld('.ld-cancel').textContent = onConfirm ? listText('取消','Cancel') : listText('关闭','Close');
       ld('.ld-close').setAttribute('aria-label',listText('关闭','Close'));
       const ok = ld('.ld-ok');
+      ok.hidden = !onConfirm;
       ok.disabled = false;
       ok.textContent = label;
-      ok.onclick = async () => {
+      ok.onclick = !onConfirm ? null : async () => {
         if (rebalancing || studySaving || !user || auth.currentUser !== user) return;
         listDialog.close();
         rebalancing = true;
@@ -4076,7 +4103,7 @@ NO`;
 
     async function callDeepSeek(messages, jsonMode = false, maxTokens = 12000) {
       const apiKey = getDeepSeekKey();
-      if (!apiKey) throw new Error('请先填写并保存 DeepSeek API Key');
+      if (!apiKey) throw Object.assign(new Error('请先填写并保存 DeepSeek API Key'), {code:'missing-key'});
       const body = {
         model: AI_MODEL,
         messages,
@@ -4095,10 +4122,10 @@ NO`;
           body: JSON.stringify(body)
         });
       } catch (error) {
-        throw new Error('无法连接 DeepSeek。若浏览器拦截跨域请求，请用本地服务器打开网页，或为正式版本增加后端代理。');
+        throw Object.assign(new Error('无法连接 DeepSeek。若浏览器拦截跨域请求，请用本地服务器打开网页，或为正式版本增加后端代理。'), {code:'network'});
       }
       const data = await response.json().catch(() => ({}));
-      if (!response.ok) throw new Error(data.error?.message || `DeepSeek 请求失败（${response.status}）`);
+      if (!response.ok) throw Object.assign(new Error(data.error?.message || `DeepSeek 请求失败（${response.status}）`), {code:'http', status:response.status});
       if (data.choices?.[0]?.finish_reason === 'length') {
         const error = new Error('AI 输出达到长度上限，内容被截断');
         error.code = 'ai-response-truncated';
@@ -4524,10 +4551,11 @@ NO`;
     function validateReviewedImportRows(review, report, sourceItems) {
       const items = splitAiReportItems(report);
       if (!Array.isArray(review?.rows) || review.rows.length !== items.length || items.length !== sourceItems.length) {
-        throw new Error('校对结果与原始输入条数不一致');
+        throw Object.assign(new Error('校对结果与原始输入条数不一致'), {code:'review-count'});
       }
       const rows = review.rows.map((row, index) => {
         const sourceLabel = `第 ${index + 1} 条（${sourceItems[index]}）`;
+        const invalid = (code, message) => Object.assign(new Error(sourceLabel + message), {code, itemIndex:index});
         const title = items[index].match(/^Word\s*\/\s*Phrase\s*\/\s*Sentence:\s*(.+)$/im)?.[1]?.trim() || '';
         const reviewedEnglish = toSingleLineImportField(row.finalEnglish ?? row.en);
         let directChinese = normalizeImportChinesePunctuation(
@@ -4537,13 +4565,13 @@ NO`;
         const completeSentence = looksLikeCompleteEnglishSentence(title);
         const titleOptions = [title, ...title.split(/\s*\/\s*/)].map(comparable);
         if (!title || !reviewedEnglish || !directChinese || !/[\u4e00-\u9fff]/.test(directChinese) || /[\u4e00-\u9fff]/.test(reviewedEnglish)) {
-          throw new Error(`${sourceLabel}中英内容不完整`);
+          throw invalid('missing-translation','中英内容不完整');
         }
         if (!completeSentence && !titleOptions.includes(comparable(reviewedEnglish))) {
-          throw new Error(`${sourceLabel}英文与报告标题不一致`);
+          throw invalid('title-mismatch','英文与报告标题不一致');
         }
         if (row.sourceCovered !== true || row.translationOnly !== true || /^(?:意思是|表示|表达一种|这句话|这个表达|语气|口语里)/.test(directChinese)) {
-          throw new Error(`${sourceLabel}没有完整对应原始输入`);
+          throw invalid('source-mismatch','没有完整对应原始输入');
         }
         if (isDirectVocabularyLookup(sourceItems[index], title)) {
           return { en: cleanImportEnglish(title), zh: normalizeImportChinesePunctuation(sourceItems[index]) };
@@ -4555,7 +4583,7 @@ NO`;
             directChinese = normalizeImportChinesePunctuation(input);
           }
           if (directChinese.includes('？') && !en.includes('?')) {
-            throw new Error(`${sourceLabel}中文有英文没有的内容`);
+            throw invalid('extra-translation','中文有英文没有的内容');
           }
           return { en, zh: sanitizeImportSentenceTranslation(directChinese, en) };
         }
@@ -4571,10 +4599,7 @@ NO`;
         );
         directChinese = sanitizeImportMeaning(legacyZhParts[0]);
         if (!exampleEnglish || !exampleChinese || /[\u4e00-\u9fff]/.test(exampleEnglish) || !/[\u4e00-\u9fff]/.test(exampleChinese)) {
-          const error = new Error(`${sourceLabel}短语缺少对应例句`);
-          error.code = 'missing-example-pair';
-          error.itemIndex = index;
-          throw error;
+          throw invalid('missing-example-pair','短语缺少对应例句');
         }
         return {
           en: `${cleanImportEnglish(title)}: ${exampleEnglish}`,
@@ -4603,7 +4628,7 @@ NO`;
       try {
         review = JSON.parse(content);
       } catch (error) {
-        throw new Error('AI 校对没有返回有效内容');
+        throw Object.assign(new Error('AI 校对没有返回有效内容'), {code:'review-format'});
       }
       try {
         return validateReviewedImportRows(review, report, sourceItems);
@@ -5040,15 +5065,13 @@ NO`;
         importVerified,
         sourceItems: Array.isArray(sourceItems) ? [...sourceItems] : []
       };
-      aiHistory.unshift(entry);
-      aiHistory = aiHistory.slice(0, AI_HISTORY_LIMIT);
+      const uid = auth.currentUser?.uid;
+      await saveAiHistoryEntryToFirebase(entry);
+      if (auth.currentUser?.uid !== uid) return;
+      // A live snapshot may have already included this entry while the write was pending.
+      aiHistory = [entry, ...aiHistory.filter(item => item.id !== entry.id)].slice(0, AI_HISTORY_LIMIT);
       activeAiHistoryIndex = 0;
       persistAiHistory();
-      try {
-        await saveAiHistoryEntryToFirebase(entry);
-      } catch (error) {
-        showModal(error.message || '报告已生成，但同步到 Firebase 失败');
-      }
     }
 
     async function saveCurrentAiHistoryEdit() {
@@ -5674,9 +5697,120 @@ async function syncSpeakingCaptureBeforeClear(uid) {
       });
     });
 
-    async function generateAiOrganizerBatch(batch, active, onRecovery) {
+    const failureReasons = new Map([
+      ['missing-key',['未设置 API Key','API key not set']],
+      ['network',['无法连接 DeepSeek','Could not reach DeepSeek']],
+      ['http',['DeepSeek 请求失败','DeepSeek request failed']],
+      ['ai-response-truncated',['AI 输出达到长度上限','AI output reached the length limit']],
+      ['ai-batch-incomplete',['报告或导入条数不符','Report or import count mismatch']],
+      ['review-count',['校对返回条数不符','Incorrect review count']],
+      ['review-format',['校对结果格式错误','Invalid review format']],
+      ['missing-translation',['中英内容不完整','Missing English or Chinese text']],
+      ['title-mismatch',['英文与报告标题不一致','English does not match the report title']],
+      ['source-mismatch',['译文未准确对应输入','Translation does not match input']],
+      ['extra-translation',['中文添加了英文没有的内容','Translation contains extra content']],
+      ['missing-example-pair',['短语缺少中英例句','Missing example or translation']],
+      ['permission-denied',['没有写入权限','Write permission denied']],
+      ['resource-exhausted',['存储服务配额不足','Storage quota exceeded']],
+      ['unavailable',['云端暂时不可用','Cloud service unavailable']],
+      ['invalid-argument',['报告数据不符合存储要求','Invalid report data']],
+      ['deadline-exceeded',['保存超时','Save timed out']],
+      ['unauthenticated',['登录已失效','Session expired']],
+      ['unknown',['未识别的错误','Unclassified error']]
+    ]);
+    const failureStages = {
+      request:['生成','Generation'], parse:['解析','Parsing'], review:['校对','Review'],
+      display:['显示报告','Display'], save:['保存报告','Saving']
+    };
+    const failureRef = uid => doc(db,'users',uid,'preferences','reportFailures');
+    const failureKey = uid => 'sayfolio:reportFailures:'+uid;
+    function localFailures(uid) {
+      try {
+        const rows = JSON.parse(localStorage.getItem(failureKey(uid)));
+        return Array.isArray(rows) ? rows : [];
+      } catch { return []; }
+    }
+    function recentFailures(rows) {
+      return [...new Map(rows.filter(row => row?.id && Number.isFinite(row.at))
+        .map(row => [row.id,row])).values()].sort((a,b) => b.at-a.at).slice(0,20);
+    }
+
+    // Never persist error messages: validation and provider errors can contain input or secrets.
+    async function recordReportFailure(uid, error, job) {
+      if (!uid || auth.currentUser?.uid !== uid) return;
+      const at = Date.now();
+      const row = {
+        id:at+'-'+Math.random().toString(36).slice(2), at,
+        version:document.getElementById('app-version').textContent, model:AI_MODEL,
+        stage:job.stage, batch:job.batch, batches:job.batches, done:job.done, total:job.total,
+        attempt:job.attempt, code:failureReasons.has(error?.code) ? error.code : 'unknown'
+      };
+      if (row.code==='http' && Number.isInteger(error.status)) row.status = error.status;
+      if (Number.isInteger(error?.itemIndex)) row.item = job.offset + error.itemIndex + 1;
+      if (row.code==='ai-batch-incomplete') {
+        row.expected = job.size;
+        row.reports = error.reportCount;
+        row.imports = error.importCount;
+      }
+      try { localStorage.setItem(failureKey(uid), JSON.stringify(recentFailures([row,...localFailures(uid)]))); }
+      catch { /* Storage may be blocked. The account copy is independent. */ }
+      try {
+        const ref = failureRef(uid);
+        await runTransaction(db, async tx => {
+          const previous = (await tx.get(ref)).data()?.rows;
+          if (auth.currentUser?.uid !== uid) return;
+          tx.set(ref,{rows:recentFailures([row,...(Array.isArray(previous) ? previous : [])])});
+        });
+      } catch { /* A failed report save may also prevent syncing diagnostics. */ }
+    }
+
+    async function showReportFailures() {
+      const user = auth.currentUser;
+      if (!user) return;
+      document.getElementById('home-settings-menu').hidden = true;
+      document.getElementById('home-settings-toggle').setAttribute('aria-expanded','false');
+      showListDialog(listText('报告失败记录','Report failures'),'<div class="ld-body ld-log"></div>','',null);
+      const body = ld('.ld-log');
+      const local = localFailures(user.uid);
+      function draw(rows, note) {
+        body.replaceChildren();
+        const line = (parent,tag,text) => {
+          const el = document.createElement(tag);
+          el.textContent = text;
+          parent.append(el);
+          return el;
+        };
+        line(body,'p',note).className = 'ld-body-note';
+        for (const row of rows) {
+          const card = document.createElement('article');
+          const stage = listText(...(failureStages[row.stage] || ['报告','Report']));
+          const reason = listText(...(failureReasons.get(row.code) || failureReasons.get('unknown')));
+          line(card,'small',new Date(row.at).toLocaleString(window.vocabI18n.language)+' · '+row.version+' · '+row.model);
+          line(card,'strong',stage+' · '+reason+(row.status ? ' (HTTP '+row.status+')' : ''));
+          const details = [listText('批次 ','Batch ')+row.batch+'/'+row.batches, listText('已完成 ','Completed ')+row.done+'/'+row.total];
+          if (row.stage !== 'save') details.push(listText('尝试 ','Attempt ')+row.attempt);
+          if (row.item) details.push(listText('第 '+row.item+' 条','Item '+row.item));
+          line(card,'small',details.join(' · '));
+          if (row.expected) line(card,'small',listText('应有 ','Expected ')+row.expected+' · '+listText('报告 ','Reports ')+row.reports+' · '+listText('导入 ','Imports ')+row.imports);
+          body.append(card);
+        }
+      }
+      draw(local,listText('正在读取账号记录…','Loading account history…'));
+      try {
+        const remote = (await getDocFromServer(failureRef(user.uid))).data()?.rows;
+        if (auth.currentUser !== user || !body.isConnected) return;
+        const rows = recentFailures([...local,...(Array.isArray(remote) ? remote : [])]);
+        draw(rows,rows.length ? listText('最近 20 次失败，不含输入原文。','Last 20 failures. Input text is not recorded.') : listText('暂无失败记录。','No failures recorded.'));
+      } catch {
+        if (auth.currentUser === user && body.isConnected) draw(local,listText('账号记录暂不可用，仅显示本机记录。','Account unavailable. Showing this device only.'));
+      }
+    }
+    document.getElementById('open-ai-failures').addEventListener('click',showReportFailures);
+
+    async function generateAiOrganizerBatch(batch, active, onRecovery, job = {}, offset = 0) {
       let lastError;
       for (let attempt = 0; attempt < 2; attempt++) {
+        Object.assign(job,{stage:'request', attempt:attempt+1, offset, size:batch.length});
         let content;
         try {
           content = await callDeepSeek([
@@ -5691,15 +5825,17 @@ async function syncSpeakingCaptureBeforeClear(uid) {
         if (!active()) return null;
         if (content !== undefined) {
           try {
+            job.stage = 'parse';
             const result = parseAiOrganizerResponse(content);
             const items = splitAiReportItems(result.report || '');
             const reportCount = items.filter(item => /^Word\s*\/\s*Phrase\s*\/\s*Sentence:\s*\S+/im.test(item)).length;
             const importCount = parseImportLines(result.importText || '').length;
             if (reportCount !== batch.length || items.length !== batch.length || importCount !== batch.length) {
               const error = new Error(`AI 返回不完整：应有 ${batch.length} 条，报告 ${reportCount} 条，导入 ${importCount} 条`);
-              error.code = 'ai-batch-incomplete';
+              Object.assign(error,{code:'ai-batch-incomplete', reportCount, importCount});
               throw error;
             }
+            job.stage = 'review';
             result.importText = await reviewAiImportBatch(result.report, result.importText, batch);
             if (!active()) return null;
             return result;
@@ -5714,9 +5850,9 @@ async function syncSpeakingCaptureBeforeClear(uid) {
       if (batch.length > 1 && ['ai-batch-incomplete', 'ai-response-truncated'].includes(lastError?.code)) {
         onRecovery('split');
         const midpoint = Math.ceil(batch.length / 2);
-        const first = await generateAiOrganizerBatch(batch.slice(0, midpoint), active, onRecovery);
+        const first = await generateAiOrganizerBatch(batch.slice(0, midpoint), active, onRecovery, job, offset);
         if (!active() || !first) return null;
-        const second = await generateAiOrganizerBatch(batch.slice(midpoint), active, onRecovery);
+        const second = await generateAiOrganizerBatch(batch.slice(midpoint), active, onRecovery, job, offset+midpoint);
         if (!active() || !second) return null;
         return { report: `${first.report.trim()}\n\n---\n\n${second.report.trim()}`, importText: `${first.importText.trim()}\n${second.importText.trim()}` };
       }
@@ -5752,8 +5888,10 @@ async function syncSpeakingCaptureBeforeClear(uid) {
       const reportParts = [];
       const importParts = [];
       let completedItems = 0;
+      const job = {batch:0, batches:batches.length, total:sourceItems.length, done:0};
       try {
         for (let batchIndex = 0; batchIndex < batches.length; batchIndex++) {
+          job.batch = batchIndex+1;
           const batch = batches[batchIndex];
           setAiStatus('ai-generate-status', `正在生成第 ${batchIndex + 1}/${batches.length} 批`);
           let result;
@@ -5762,15 +5900,17 @@ async function syncSpeakingCaptureBeforeClear(uid) {
               setAiStatus('ai-generate-status', mode === 'split'
                 ? `第 ${batchIndex + 1} 批返回不完整，正在拆小处理`
                 : `第 ${batchIndex + 1} 批校对未通过，正在重试`);
-            });
+            },job,completedItems);
             if (!active() || !result) return;
           } catch (error) {
-            throw new Error(`第 ${batchIndex + 1}/${batches.length} 批失败：${error.message || '生成失败'}`);
+            throw new Error(`第 ${batchIndex + 1}/${batches.length} 批失败：${error.message || '生成失败'}`, {cause:error});
           }
 
+          job.stage = 'display';
           reportParts.push(result.report.trim());
           importParts.push(result.importText.trim());
           completedItems += batch.length;
+          job.done = completedItems;
 
           const combinedReport = reportParts.join('\n\n---\n\n');
           const combinedImport = importParts.join('\n');
@@ -5782,15 +5922,21 @@ async function syncSpeakingCaptureBeforeClear(uid) {
 
         const combinedReport = reportParts.join('\n\n---\n\n');
         const combinedImport = importParts.join('\n');
-        const words = parseImportLines(combinedImport);
         displayAiReportPair(combinedReport, combinedImport, sourceItems);
+        job.stage = 'save';
         await addAiHistoryEntry(combinedReport, combinedImport, sourceItems, true);
         if (!active()) return;
         resetAiChat();
-        setAiProgress(100, sourceItems.length, sourceItems.length);
-        setAiStatus('ai-generate-status', `已生成 ${words.length} 条`);
+        resetAiProgress();
+        setAiStatus('ai-generate-status', '');
       } catch (error) {
-        if (active()) setAiStatus('ai-generate-status', error.message || '生成失败', true);
+        if (active()) {
+          void recordReportFailure(uid, error.cause || error, job);
+          const message = job.stage === 'save'
+            ? listText('报告已生成，但保存失败。请保留此页面。','Report generated but not saved. Keep this page open.')
+            : error.message || '生成失败';
+          setAiStatus('ai-generate-status', message, true);
+        }
       } finally {
         if (active()) {
           aiGenerating = false;
