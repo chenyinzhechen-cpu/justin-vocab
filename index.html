@@ -1058,6 +1058,11 @@
     #list-dialog small { color:var(--muted); font-size:13px; }
     .ld-all { padding:9px 8px; border-block:1px solid var(--report-border); font-size:13px; }
     .ld-all label,.ld-pick { display:flex; gap:11px; align-items:center; cursor:pointer; }
+    .ld-regroup .ld-all { margin-top:12px; }
+    #list-dialog .ld-to-end { min-height:32px; font-size:13px; padding:5px 10px; border-color:var(--report-border); }
+    .ld-regroup .ld-note { max-height:28vh; overflow:auto; }
+    .ld-regroup .ld-note small { display:block; margin-top:8px; }
+    .ld-regroup .ld-pick:has(:focus-visible) { background:var(--list-tint); }
     .ld-pick { border-bottom:1px solid var(--report-border); padding:11px 8px; font-size:15px; }
     .ld-pick:hover { background:var(--bg); }
     .ld-pick:has(:checked) { background:var(--list-tint); }
@@ -1146,7 +1151,7 @@
       <div class="overview-heading">
         <p id="overview-date" class="eyebrow" data-user-content></p>
         <h1>总览</h1>
-        <span id="main-app-version" class="app-version">v2026.12.20.2109</span>
+        <span id="main-app-version" class="app-version">v2026.12.23.2352</span>
       </div>
       <span class="profile-mark" aria-label="个人空间">J</span>
       <div class="dashboard-header-actions">
@@ -1327,7 +1332,7 @@
     <header style="display:flex; align-items:center;">
       <button id="ai-back" class="back-btn">← 返回</button>
       <h2>AI 单词整理</h2>
-      <span id="app-version" class="app-version">v2026.12.20.2109</span>
+      <span id="app-version" class="app-version">v2026.12.23.2352</span>
     </header>
     <div class="ai-workspace">
       <div class="ai-card ai-generate-card">
@@ -1546,6 +1551,7 @@
         '选择列表类型': 'List type', '选择具体 List': 'Choose a list', '导入指定list': 'Import into selected list',
         '显示创建时间':'Show dates', '隐藏创建时间':'Hide dates', '移动列表':'Move lists',
         '列表已变化，请重新选择。':'Lists have changed. Please select them again.',
+        '容量设置无效':'Invalid number of words per list.',
         '一次处理的列表过多，请减少选择。':'Too many lists in this operation. Select fewer lists.',
         '请先新建另一个单词本。':'Create another wordbook first.',
         '待整理': 'Pending',
@@ -3160,17 +3166,56 @@
       });
     }
 
-    async function rebalanceLists(type, book, typeLists, groupSize) {
-      const words = typeLists.flatMap(list => list.words);
-      const count = Math.ceil(words.length / groupSize);
-      await changeLayout([book], typeLists, Math.max(count,typeLists.length)+1, (tx,ref,uid) => {
-        tx.update(doc(db,'users',uid,'wordbooks',book.id), { ['groupSizes.'+type]:groupSize, updatedAt:Date.now() });
-        for (let i=0; i<Math.max(count,typeLists.length); i++) {
-          const list = typeLists[i];
-          const chunk = words.slice(i*groupSize,(i+1)*groupSize);
-          if (!chunk.length) tx.delete(ref(list));
-          else if (list) tx.update(ref(list), { id:i+1, words:chunk, studyCompletedAt:null });
-          else writeNewList(tx,uid,{ id:i+1, type, bookId:book.id, words:chunk });
+    function planRegroup(typeLists, groupSize, selected) {
+      if (!Number.isInteger(groupSize) || groupSize < 10 || groupSize > 100 || groupSize % 10) {
+        throw new Error('容量设置无效');
+      }
+      const lists = [...typeLists].sort(listOrder);
+      const chosen = lists.filter(list => selected.has(list.docId));
+      if (!chosen.length || chosen.length !== selected.size) throw new Error('列表已变化，请重新选择。');
+      const whole = chosen.length === lists.length;
+      const changes = [], groups = [];
+      let shift = 0;
+      // An unchecked list is a boundary. Its words and completion mark never enter a chunk.
+      for (let i=0; i<lists.length;) {
+        const first = lists[i];
+        if (!selected.has(first.docId)) {
+          if (shift) changes.push({list:first, data:{id:Number(first.id) + shift}});
+          i++;
+          continue;
+        }
+        const start = i;
+        while (i < lists.length && selected.has(lists[i].docId)) i++;
+        const run = lists.slice(start,i);
+        const words = run.flatMap(list => list.words);
+        const count = Math.ceil(words.length / groupSize);
+        for (let j=0; j<Math.max(count,run.length); j++) {
+          const list = run[j];
+          if (j >= count) {
+            changes.push({list, remove:true});
+            continue;
+          }
+          // Preserve existing gaps in partially regrouped sections.
+          const originalId = list ? Number(list.id) : Number(run[run.length-1].id) + (j-run.length+1);
+          const id = whole ? j+1 : originalId + shift;
+          const chunk = words.slice(j*groupSize,(j+1)*groupSize);
+          groups.push({id, count:chunk.length});
+          changes.push({list, data:{id, words:chunk, studyCompletedAt:null}});
+        }
+        shift += count-run.length;
+      }
+      return {whole, changes, groups};
+    }
+
+    async function rebalanceLists(type, book, typeLists, groupSize, selected) {
+      if (typeLists.some(list => list.type!==type || getListBookId(list)!==book.id)) throw new Error('列表已变化，请重新选择。');
+      const plan = planRegroup(typeLists, groupSize, selected);
+      await changeLayout([book], typeLists, plan.changes.length+Number(plan.whole), (tx,ref,uid) => {
+        if (plan.whole) tx.update(doc(db,'users',uid,'wordbooks',book.id), { ['groupSizes.'+type]:groupSize, updatedAt:Date.now() });
+        for (const {list,data,remove} of plan.changes) {
+          if (remove) tx.delete(ref(list));
+          else if (list) tx.update(ref(list),data);
+          else writeNewList(tx,uid,{...data, type, bookId:book.id});
         }
       });
     }
@@ -3270,31 +3315,90 @@
       ld('.ld-ok').disabled = !count;
     }
 
+    function listPickerRow(list, selected, update) {
+      const label = document.createElement('label');
+      label.className = 'ld-pick';
+      label.innerHTML = '<input type="checkbox"><span><b></b><small></small></span><span>'+wordQty(list.words.length)+'</span>';
+      const date = label.querySelector('small');
+      date.dataset.listDate = list.docId;
+      date.textContent = listDateText(list);
+      label.querySelector('b').textContent = window.vocabI18n.translate(getListDisplayName(list,list.type));
+      const box = label.querySelector('input');
+      box.checked = selected.has(list.docId);
+      box.onchange = () => { if (box.checked) selected.add(list.docId); else selected.delete(list.docId); update(); };
+      return label;
+    }
+
     function showRegroupDialog(type) {
       const book = wordbooks.find(item => item.id===activeWordbookId);
       const lists = getActiveBookLists().filter(list => list.type===type).sort(listOrder);
       if (!book || !lists.length) return;
-      const n = listWordCount(lists);
+      const selected = new Set();
       showListDialog(listText('重新分组','Regroup words'),
-        '<div class="ld-body"><strong></strong><label class="ld-field" for="ld-size">'+listText('每组单词数','Words per list')+
-        '</label><select id="ld-size"></select><div class="ld-note"></div><p>'+
-        listText('只重排当前分区。保留单词顺序，清除本区完成标记，并将所选数量设为本区容量。',
-        'Only this section changes. Word order stays the same. Completion marks are cleared and the new list size is saved.')+'</p></div>',
+        '<div class="ld-split ld-regroup"><div class="ld-source"><div class="ld-line"><strong></strong><small>'+listQty(lists.length)+'</small></div>'+
+        '<div class="ld-line ld-all"><label><input type="checkbox">'+listText('全选','Select all')+'</label>'+
+        '<button type="button" class="ld-to-end">'+listText('选到末尾','Select to end')+'</button></div><div class="ld-rows"></div></div>'+
+        '<div class="ld-target"><label class="ld-field" for="ld-size">'+listText('每组单词数','Words per list')+
+        '</label><select id="ld-size"></select><div class="ld-note" aria-live="polite"></div><p></p></div></div>',
         listText('确认重新分组','Confirm regroup'), async () => {
-          const size = Number(ld('#ld-size').value);
-          await rebalanceLists(type,book,lists,size);
+          if (!selected.size) return;
+          await rebalanceLists(type,book,lists,Number(select.value),selected);
           movedListIds.clear();
           if (activeWordbookId===book.id) updateWordbookPage();
-        });
+        },true);
       ld('strong').textContent = book.name+' / '+sectionName(type);
-      const select = ld('#ld-size');
+      const select = ld('#ld-size'), all = ld('.ld-all input'), tail = ld('.ld-to-end');
+      const rows = ld('.ld-rows'), note = ld('.ld-note'), ok = ld('.ld-ok');
       renderCapacitySettings(select);
-      select.onchange = () => {
-        const size = Number(select.value);
-        ld('.ld-note').innerHTML = '<b>'+listQty(lists.length)+' → '+listQty(Math.ceil(n/size))+'</b>'+
-          wordQty(n)+' · '+listText('最后一组 ','Last list: ')+wordQty(n ? n%size || size : 0);
+      function update() {
+        const chosen = lists.filter(list => selected.has(list.docId));
+        all.checked = chosen.length===lists.length;
+        all.indeterminate = !!chosen.length && !all.checked;
+        tail.disabled = !chosen.length || chosen.length === lists.length - lists.indexOf(chosen[0]);
+        ok.disabled = !chosen.length;
+        ld('.ld-chosen').textContent = listText('已选 ','Selected: ')+listStats(chosen);
+        note.scrollTop = 0;
+        if (!chosen.length) {
+          note.textContent = listText('勾选要重排的列表，即可预览分组结果。','Select lists to preview the new groups.');
+          ld('.ld-target p').textContent = listText('选中起始列表后，点击「选到末尾」即可选中它和后面所有列表。',
+            'Choose a starting list, then use “Select to end” to include all lists after it.');
+          return;
+        }
+        const plan = planRegroup(lists, Number(select.value), selected);
+        const preview = [];
+        for (const group of plan.groups) {
+          const last = preview[preview.length-1];
+          if (last && last.end+1===group.id && last.count===group.count) last.end = group.id;
+          else preview.push({start:group.id,end:group.id,count:group.count});
+        }
+        note.innerHTML = '<b>'+listQty(chosen.length)+' → '+listQty(plan.groups.length)+'</b>'+
+          preview.map(({start,end,count}) => '<div>List '+start+(start===end?'':'–'+end)+' · '+
+            (start===end ? wordQty(count) : listText('每组 '+wordQty(count), wordQty(count)+' each'))+'</div>').join('');
+        if (plan.changes.some(op => op.list && !selected.has(op.list.docId))) {
+          note.innerHTML += '<small>'+listText('后续未选列表仅调整编号。','Later unselected lists will only be renumbered.')+'</small>';
+        }
+        ld('.ld-target p').textContent = plan.whole
+          ? listText('已全选。将清除本区完成标记，并保存新的默认容量。','All lists selected. This clears section completion marks and saves the new default size.')
+          : listText('每段连续的列表按原词序单独重排。只清除所选列表的完成标记，不改变默认容量。',
+            'Each consecutive selection is regrouped in order. Only selected completion marks are cleared. The default size stays the same.');
+      }
+      function selectFrom(start) {
+        selected.clear();
+        lists.forEach((list,i) => {
+          if (i>=start) selected.add(list.docId);
+          rows.children[i].querySelector('input').checked = i>=start;
+        });
+        update();
+      }
+      all.onchange = () => selectFrom(all.checked ? 0 : lists.length);
+      tail.onclick = () => {
+        const start = lists.findIndex(list => selected.has(list.docId));
+        if (start>=0) selectFrom(start);
       };
-      select.onchange();
+      select.onchange = update;
+      for (const list of lists) rows.appendChild(listPickerRow(list,selected,update));
+      void readListDates(lists);
+      update();
     }
 
     function showMoveDialog() {
@@ -3360,19 +3464,7 @@
       function draw() {
         for (const btn of ld('.ld-filters').children) btn.setAttribute('aria-pressed',String(btn.dataset.filter===filter));
         rows.replaceChildren();
-        for (const list of visible()) {
-          const label = document.createElement('label');
-          label.className = 'ld-pick';
-          label.innerHTML = '<input type="checkbox"><span><b></b><small></small></span><span>'+wordQty(list.words.length)+'</span>';
-          const date = label.querySelector('small');
-          date.dataset.listDate = list.docId;
-          date.textContent = listDateText(list);
-          label.querySelector('b').textContent = window.vocabI18n.translate(getListDisplayName(list,list.type));
-          const box = label.querySelector('input');
-          box.checked = selected.has(list.docId);
-          box.onchange = () => { if (box.checked) selected.add(list.docId); else selected.delete(list.docId); update(); };
-          rows.appendChild(label);
-        }
+        for (const list of visible()) rows.appendChild(listPickerRow(list,selected,update));
         if (!rows.children.length) rows.textContent = listText('此分区暂无列表','No lists in this section');
         update();
       }
