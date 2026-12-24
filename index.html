@@ -1151,7 +1151,7 @@
       <div class="overview-heading">
         <p id="overview-date" class="eyebrow" data-user-content></p>
         <h1>总览</h1>
-        <span id="main-app-version" class="app-version">v2026.12.23.2352</span>
+        <span id="main-app-version" class="app-version">v2026.12.24.0002</span>
       </div>
       <span class="profile-mark" aria-label="个人空间">J</span>
       <div class="dashboard-header-actions">
@@ -1332,7 +1332,7 @@
     <header style="display:flex; align-items:center;">
       <button id="ai-back" class="back-btn">← 返回</button>
       <h2>AI 单词整理</h2>
-      <span id="app-version" class="app-version">v2026.12.23.2352</span>
+      <span id="app-version" class="app-version">v2026.12.24.0002</span>
     </header>
     <div class="ai-workspace">
       <div class="ai-card ai-generate-card">
@@ -3175,34 +3175,30 @@
       if (!chosen.length || chosen.length !== selected.size) throw new Error('列表已变化，请重新选择。');
       const whole = chosen.length === lists.length;
       const changes = [], groups = [];
+      // Pool selected words in list order, then fill the selected slots, skipping unchecked lists.
+      const words = chosen.flatMap(list => list.words);
+      const count = Math.ceil(words.length / groupSize);
+      const last = chosen[chosen.length-1];
+      for (let i=0; i<count; i++) {
+        const list = chosen[i];
+        const slot = list ? Number(list.id) : Number(last.id) + (i-chosen.length+1);
+        const id = whole ? i+1 : slot;
+        const chunk = words.slice(i*groupSize,(i+1)*groupSize);
+        groups.push({id, count:chunk.length});
+        changes.push({list, data:{id, words:chunk, studyCompletedAt:null}});
+      }
+      // Close only removed slots; any overflow goes immediately after the last selected list.
       let shift = 0;
-      // An unchecked list is a boundary. Its words and completion mark never enter a chunk.
-      for (let i=0; i<lists.length;) {
-        const first = lists[i];
-        if (!selected.has(first.docId)) {
-          if (shift) changes.push({list:first, data:{id:Number(first.id) + shift}});
-          i++;
-          continue;
+      const unused = new Set(chosen.slice(count));
+      for (const list of lists) {
+        if (unused.has(list)) {
+          changes.push({list, remove:true});
+          shift--;
+        } else if (list===last && count>chosen.length) {
+          shift = count-chosen.length;
+        } else if (shift) {
+          changes.push({list, data:{id:Number(list.id)+shift}});
         }
-        const start = i;
-        while (i < lists.length && selected.has(lists[i].docId)) i++;
-        const run = lists.slice(start,i);
-        const words = run.flatMap(list => list.words);
-        const count = Math.ceil(words.length / groupSize);
-        for (let j=0; j<Math.max(count,run.length); j++) {
-          const list = run[j];
-          if (j >= count) {
-            changes.push({list, remove:true});
-            continue;
-          }
-          // Preserve existing gaps in partially regrouped sections.
-          const originalId = list ? Number(list.id) : Number(run[run.length-1].id) + (j-run.length+1);
-          const id = whole ? j+1 : originalId + shift;
-          const chunk = words.slice(j*groupSize,(j+1)*groupSize);
-          groups.push({id, count:chunk.length});
-          changes.push({list, data:{id, words:chunk, studyCompletedAt:null}});
-        }
-        shift += count-run.length;
       }
       return {whole, changes, groups};
     }
@@ -3374,13 +3370,18 @@
         note.innerHTML = '<b>'+listQty(chosen.length)+' → '+listQty(plan.groups.length)+'</b>'+
           preview.map(({start,end,count}) => '<div>List '+start+(start===end?'':'–'+end)+' · '+
             (start===end ? wordQty(count) : listText('每组 '+wordQty(count), wordQty(count)+' each'))+'</div>').join('');
+        const removed = plan.changes.filter(op => op.remove).map(op => Number(op.list.id));
+        if (removed.length) {
+          note.innerHTML += '<small>'+listText('确认后将保留全部单词，并移除原列表：','All words will be kept. Original lists to remove: ')+
+            'List '+removed.join(', ')+'</small>';
+        }
         if (plan.changes.some(op => op.list && !selected.has(op.list.docId))) {
           note.innerHTML += '<small>'+listText('后续未选列表仅调整编号。','Later unselected lists will only be renumbered.')+'</small>';
         }
         ld('.ld-target p').textContent = plan.whole
           ? listText('已全选。将清除本区完成标记，并保存新的默认容量。','All lists selected. This clears section completion marks and saves the new default size.')
-          : listText('每段连续的列表按原词序单独重排。只清除所选列表的完成标记，不改变默认容量。',
-            'Each consecutive selection is regrouped in order. Only selected completion marks are cleared. The default size stays the same.');
+          : listText('按编号合并所选列表的单词，再依次填满所选位置。只清除所选列表的完成标记，不改变默认容量。',
+            'Words fill the selected lists in list order, skipping unchecked lists. Only selected completion marks are cleared. The default size stays the same.');
       }
       function selectFrom(start) {
         selected.clear();
