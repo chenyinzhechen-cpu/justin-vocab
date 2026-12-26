@@ -1172,7 +1172,7 @@
       <div class="overview-heading">
         <p id="overview-date" class="eyebrow" data-user-content></p>
         <h1>总览</h1>
-        <span id="main-app-version" class="app-version">v2026.12.26.1312</span>
+        <span id="main-app-version" class="app-version">v2026.12.26.2258</span>
       </div>
       <span class="profile-mark" aria-label="个人空间">J</span>
       <div class="dashboard-header-actions">
@@ -1354,7 +1354,7 @@
     <header style="display:flex; align-items:center;">
       <button id="ai-back" class="back-btn">← 返回</button>
       <h2>AI 单词整理</h2>
-      <span id="app-version" class="app-version">v2026.12.26.1312</span>
+      <span id="app-version" class="app-version">v2026.12.26.2258</span>
     </header>
     <div class="ai-workspace">
       <div class="ai-card ai-generate-card">
@@ -1525,7 +1525,7 @@
   </div>
 
   <dialog id="review-prompt" aria-labelledby="review-heading" aria-describedby="review-previous review-next">
-    <h2 id="review-heading">先复习上次练习的列表吗？</h2>
+    <h2 id="review-heading">先复习上次完成的列表吗？</h2>
     <div class="review-summary"><strong id="review-previous"></strong><span id="review-count"></span></div>
     <p id="review-next"><span>接下来：</span><span id="review-target"></span></p>
     <div class="review-actions">
@@ -1655,10 +1655,9 @@
         '取消今日打卡失败，原记录未修改。': 'Could not cancel today’s check-in. The record is unchanged.',
         '确定取消今天的打卡吗？仅影响今天，列表完成标记和其他日期保持不变。可通过“背诵完成”或“手动今日打卡”重新打卡。': 'Cancel today’s check-in? List completion marks and other dates will stay unchanged. Mark a list as completed or check in manually to check in again today.',
         '上一个': 'Previous', '下一个': 'Next', '已完成': 'Done', '预览': 'Preview', '编辑单词': 'Edit words', '保存单词修改': 'Save word changes',
-        '复习模式':'Review mode', '先复习上次练习的列表吗？':'Review your last list first?',
+        '复习模式':'Review mode', '先复习上次完成的列表吗？':'Review your last completed list?',
         '接下来：':'Up next: ', '先复习旧的':'Review first', '跳过复习，直接背新词':'Study new list without review',
         '完成复习，返回背诵设置':'Finish review & return to study options', '复习设置保存失败':'Could not save review settings',
-        '复习进度同步失败':'Could not sync your last practice',
         '添加新的空单词词组集': 'Add a blank word pair', '历史打卡记录': 'Check-in History', '关闭历史打卡记录': 'Close check-in history',
         '例如：GRE 单词本': 'Example: GRE vocabulary', '单词本名称': 'Wordbook name', '取消': 'Cancel', '确定': 'Confirm',
         '正在保存…': 'Saving…', '有未保存修改': 'Unsaved changes', '修改已保存': 'Changes saved', '重命名': 'Rename', '删除': 'Delete',
@@ -3527,10 +3526,8 @@
     }
 
     let reviewMode = {};
-    let lastPracticeByBook = {};
     function applyReviewPreferences(preferences) {
       reviewMode = preferences?.reviewMode || {};
-      lastPracticeByBook = preferences?.lastPracticeByBook || {};
     }
 
     function showReviewSettings() {
@@ -3543,8 +3540,8 @@
       showListDialog(listText('复习模式','Review mode'),
         '<div class="ld-body"><label class="review-enable"><input id="review-enabled" type="checkbox">'+
         listText('开启复习模式','Enable review mode')+'</label><p>'+
-        listText('开始新词前，询问是否先复习同一单词本里上次练习的那组词。',
-          'Before starting a new list, offer to review the last New Words list from the same wordbook.')+'</p>'+
+        listText('开始背新词前，询问是否复习这本单词本里上次标记完成的新词列表。',
+          'Before starting a new list, offer to review the last New Words list you marked as completed in this wordbook.')+'</p>'+
         '<div id="review-rules"><label class="ld-field" for="review-book">'+listText('单词本','Wordbook')+
         '</label><select id="review-book"></select><p>'+
         listText('不复习：不把这组推荐为旧组。<br>直接背：开始这组时不弹窗。',
@@ -3798,30 +3795,14 @@
     });
     document.getElementById('single-study-prev').addEventListener('click', () => moveStudyCard(-1));
     document.getElementById('single-study-next').addEventListener('click', () => moveStudyCard(1));
-    function previousPractice(target) {
+    function reviewCandidate(target) {
       if (reviewMode.enabled === false || target.type !== 'new' || target.studyCompletedAt ||
           reviewMode.direct?.includes(target.docId)) return null;
       const bookId = getListBookId(target);
       const lists = getBookLists(bookId).filter(list => list.type === 'new' && list.words?.length);
-      const last = lastPracticeByBook[bookId];
-      const completed = getLastCompletedList(lists);
-      const previous = last && last.at > (completed?.studyCompletedAt || 0)
-        ? lists.find(list => list.docId === last.docId) : completed;
+      const previous = getLastCompletedList(lists);
       if (!previous || previous.docId === target.docId || reviewMode.skip?.includes(previous.docId)) return null;
       return previous;
-    }
-
-    function rememberPractice(list) {
-      const uid = auth.currentUser?.uid;
-      if (!uid || list.type !== 'new' || reviewMode.enabled === false) return;
-      const bookId = getListBookId(list);
-      const record = {docId:list.docId, at:Date.now()};
-      lastPracticeByBook[bookId] = record;
-      void setDoc(doc(db,'users',uid,'preferences','ui'),{
-        lastPracticeByBook:{[bookId]:record}
-      },{merge:true}).catch(() => {
-        if (auth.currentUser?.uid === uid) showModal('复习进度同步失败');
-      });
     }
 
     function validateStudyTarget() {
@@ -3841,7 +3822,7 @@
       if (!validateStudyTarget()) return;
       const target = currentList;
       if (studySession?.reviewedFor === target.docId) return openStudyPage();
-      const previous = previousPractice(target);
+      const previous = reviewCandidate(target);
       if (!previous) return openStudyPage();
       const prompt = document.getElementById('review-prompt');
       document.getElementById('review-previous').textContent = getListDisplayName(previous,previous.type);
@@ -3855,7 +3836,7 @@
       document.getElementById('review-first').onclick = () => {
         prompt.close();
         if (currentList !== target) return;
-        const latest = previousPractice(target);
+        const latest = reviewCandidate(target);
         if (!latest || latest.docId !== previous.docId || latest.id !== previous.id || !equalWordData(latest.words,previous.words)) {
           return showModal('列表已变化，请重新选择。');
         }
@@ -3957,7 +3938,6 @@
       next.textContent = reviewList ? '正在复习 · 接下来：'+getListDisplayName(currentList,currentList.type) : '';
       finished.textContent = reviewList ? '完成复习，返回背诵设置' : '已完成';
       document.getElementById('study-title').textContent = getListDisplayName(list, list.type) + (selectedStudyLayout === 'card' ? ' 单卡片背诵' : ' 背诵');
-      if (!reviewList) rememberPractice(list);
       if (selectedStudyLayout === 'card') {
         single.appendChild(finished);
         renderSingleStudyCard();
