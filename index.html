@@ -864,8 +864,7 @@
     .rebalance-btn,#wordbook-import { padding:10px 16px; min-height:44px; font-size:15px; font-weight:500; background:var(--panel); border:1px solid var(--muted); }
     #wordbook-import { --action-icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 16V3m-5 5 5-5 5 5M4 14v7h16v-7'/%3E%3C/svg%3E"); }
     [id^="clear-study-"] { --action-icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7m4-7v7'/%3E%3C/svg%3E"); }
-    [id^="rebalance-"] { --action-icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 7h18m-5-5 5 5-5 5M21 17H3m5-5-5 5 5 5'/%3E%3C/svg%3E"); }
-    #wordbook-import:before,[id^="clear-study-"]:before,[id^="rebalance-"]:before { content:''; display:inline-block; width:19px; height:19px; vertical-align:-4px; margin-right:8px; background:currentColor; -webkit-mask:var(--action-icon) center/contain no-repeat; mask:var(--action-icon) center/contain no-repeat; }
+    #wordbook-import:before,[id^="clear-study-"]:before { content:''; display:inline-block; width:19px; height:19px; vertical-align:-4px; margin-right:8px; background:currentColor; -webkit-mask:var(--action-icon) center/contain no-repeat; mask:var(--action-icon) center/contain no-repeat; }
     .section-stats { color:var(--muted); font-size:14px; margin:16px 0; }
     .toolbar-total { color:var(--muted); font-size:14px; white-space:nowrap; }
     #wordbook-page .list-container { grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
@@ -988,16 +987,6 @@
     .list-column-heading .date-toggle { background:transparent; border-color:var(--panel-light); }
     .list-column-heading .date-toggle[aria-pressed=true] { color:var(--list-accent); background:var(--list-tint); border-color:var(--list-accent); }
     .list-column-heading svg { width:18px; height:18px; fill:none; stroke:currentColor; stroke-width:1.65; stroke-linejoin:round; stroke-linecap:round; margin-right:8px; }
-    .list-organize { position:relative; min-width:0; }
-    .list-organize summary { list-style:none; width:100%; height:100%; gap:10px; }
-    .list-organize summary::-webkit-details-marker { display:none; }
-    .list-organize summary:focus-visible { outline:2px solid var(--muted); outline-offset:3px; }
-    .list-organize summary::after { content:''; width:7px; height:7px; flex:none; border:solid currentColor; border-width:0 1.5px 1.5px 0; transform:translateY(-2px) rotate(45deg); }
-    .list-organize[open] summary::after { transform:translateY(2px) rotate(225deg); }
-    .list-organize > div { position:absolute; top:calc(100% + 6px); left:0; z-index:5; width:max-content; min-width:100%; padding:5px; border:1px solid var(--report-border); border-radius:10px; background:var(--panel); box-shadow:0 6px 22px var(--shadow); }
-    .list-organize button { display:flex; align-items:center; width:100%; min-height:44px; margin:0; padding:9px 14px; border:0; border-radius:6px; background:transparent; color:var(--text); font-size:14px; cursor:pointer; }
-    .list-organize button:hover:not(:disabled) { background:var(--panel-dark); }
-    .list-organize button:disabled { opacity:.45; cursor:default; }
     .list-created { color:var(--muted); font-size:13px; font-variant-numeric:tabular-nums; line-height:1.35; }
     #wordbook-page .list-item.just-moved { background:var(--list-tint); }
     :root { --list-accent:#275f4b; --list-tint:#eaf2ec; }
@@ -1036,6 +1025,15 @@
     #list-dialog button:disabled { cursor:default; }
     #list-dialog :focus-visible { outline:2px solid var(--list-accent); outline-offset:2px; }
     #list-dialog button.ld-close { border:none; padding:0; min-height:32px; min-width:32px; color:var(--muted); font-size:21px; }
+    .ld-modes { display:none; }
+    #list-dialog.wide .ld-top { display:grid; grid-template-columns:1fr auto 1fr; padding-block:14px; }
+    .wide .ld-close { justify-self:end; }
+    .wide .ld-modes { display:grid; grid-template-columns:1fr 1fr; gap:4px; border-radius:11px; padding:4px; background:var(--panel-dark); }
+    #list-dialog .ld-modes button { display:flex; align-items:center; justify-content:center; gap:8px; margin:0; padding:8px 14px; border:0; min-height:38px; background:transparent; color:var(--muted); font-size:14px; font-weight:500; }
+    #list-dialog .ld-modes button:hover:not(:disabled) { color:var(--text); }
+    #list-dialog .ld-modes [aria-pressed=true] { background:var(--panel); color:var(--text); box-shadow:0 1px 4px #0002; font-weight:650; }
+    .ld-modes svg { width:18px; height:18px; fill:none; stroke:currentColor; stroke-width:1.65; stroke-linecap:round; stroke-linejoin:round; }
+    .ld-modes [aria-pressed=true] svg { color:var(--list-accent); }
     .ld-body { padding:21px 24px; font-size:15px; }
     .ld-body p,.ld-target p { margin:16px 0; color:var(--muted); font-size:14px; }
     #list-dialog .ld-footer { border-top:1px solid var(--report-border); background:var(--panel); padding:19px 24px; justify-content:flex-end; position:sticky; bottom:0; }
@@ -1086,12 +1084,17 @@
       .list-column-heading .rebalance-btn { padding:8px; font-size:13px; }
     }
     .ld-export .ld-source { border-right:0; }
+    .ld-export-format { min-height:72px; margin-top:12px; }
+    .ld-export-format .ld-options[hidden] { display:none; }
+    .ld-export-format:has([hidden]) { display:flex; align-items:center; padding:0 12px; background:var(--panel-dark); border-radius:8px; }
+    .ld-export .ld-export-format:has([hidden]) p { margin:0; }
+    #list-dialog .ld-export-format button { font-size:14px; min-height:38px; padding:8px 4px; }
     .ld-export p { font-size:14px; color:var(--muted); margin:8px 0 0; }
     .ld-export .ld-pick > span:last-child { text-align:right; }
     .ld-export [data-export-status] { display:block; font-size:12px; line-height:1.5; color:var(--muted); }
     .ld-export [data-export-status].completed { color:var(--list-accent); font-weight:600; }
     #list-dialog:has(.ld-export) { width:min(560px,94vw); }
-    #list-dialog:has(.ld-export) .ld-rows { height:clamp(180px,42dvh,420px); }
+    #list-dialog:has(.ld-export) .ld-rows { height:clamp(160px,94dvh - 420px,420px); }
     @media(max-width:1080px) {
       #wordbook-page .list-column-heading { display:grid; grid-template-columns:1.1fr 1fr 1.45fr; align-items:stretch; gap:8px; }
       .list-column-heading .toolbar-total { align-self:center; }
@@ -1106,6 +1109,9 @@
       .ld-rows { height:25vh; }
       #list-dialog .ld-top,#list-dialog .ld-footer,.ld-body { padding:14px 16px; }
       #list-dialog h2 { font-size:22px; }
+      #list-dialog.wide .ld-top { grid-template-columns:1fr auto; }
+      .wide .ld-modes { grid-column:1/-1; grid-row:2; }
+      #list-dialog .ld-modes button { padding:7px 3px; gap:5px; font-size:13px; min-height:40px; }
       .wide .ld-chosen { width:100%; }
       #list-dialog .ld-filters button { padding:5px; font-size:12px; }
       .ld-pick { padding:9px 3px; font-size:14px; }
@@ -1114,7 +1120,7 @@
     @media(max-width:590px) {
       #wordbook-page .rebalance-btn:not(.date-toggle) { min-height:44px; padding:7px 4px; font-size:12px; text-align:center; }
       #wordbook-page .rebalance-btn:not(.date-toggle):before,#wordbook-page .export-lists svg { display:none; }
-      .list-organize summary { gap:5px; }
+      #wordbook-page .organize-lists svg { display:none; }
       #list-dialog:has(.ld-export) .ld-chosen { width:100%; }
     }
     @media(max-width:380px) {
@@ -1219,8 +1225,8 @@
     <div id="sidebar-footer">
       <button id="home-settings-toggle" type="button" title="设置" aria-label="设置"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 3h4l.6 2.3 1.6.9 2.4-.6 2 3.5-1.7 1.8v2.2l1.7 1.8-2 3.5-2.4-.6-1.6.9L14 21h-4l-.6-2.3-1.6-.9-2.4.6-2-3.5 1.7-1.8v-2.2L3.4 9.1l2-3.5 2.4.6 1.6-.9ZM15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0Z"/></svg><span>设置</span></button>
       <div id="release-info">
-        <strong id="app-version">v10.3</strong>
-        <div><span>更新时间</span> <time id="release-time" datetime="2026-12-27T13:36:00Z">2026-12-27 13:36</time></div>
+        <strong id="app-version">v10.4</strong>
+        <div><span>更新时间</span> <time id="release-time" datetime="2026-12-27T20:07:00Z">2026-12-27 20:07</time></div>
       </div>
     </div>
   </aside>
@@ -1296,13 +1302,7 @@
           <span class="toolbar-total" id="section-total-new" data-user-content></span>
           <button id="dates-new" class="rebalance-btn date-toggle" type="button" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v16H4zM4 10h16M8 3v4m8-4v4M8 14h2m4 0h2m-8 3h2"/></svg><span>显示创建时间</span></button>
           <span class="toolbar-spacer"></span>
-          <details class="list-organize" id="organize-new">
-            <summary class="rebalance-btn">整理列表</summary>
-            <div>
-              <button id="move-new" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7V4h7l3 3h8v13H3V7ZM8 13h8m-3-3 3 3-3 3"/></svg>移动列表</button>
-              <button id="rebalance-new" type="button">重新排列单词</button>
-            </div>
-          </details>
+          <button id="organize-new" class="rebalance-btn organize-lists" type="button" aria-haspopup="dialog" aria-controls="list-dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/></svg><span>整理列表</span></button>
           <button id="export-new" class="rebalance-btn export-lists" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v6h16v-6"/></svg>导出指定列表</button>
           <button id="clear-study-new" class="rebalance-btn" type="button">清空背诵记录</button>
         </div>
@@ -1314,13 +1314,7 @@
           <span class="toolbar-total" id="section-total-review" data-user-content></span>
           <button id="dates-review" class="rebalance-btn date-toggle" type="button" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v16H4zM4 10h16M8 3v4m8-4v4M8 14h2m4 0h2m-8 3h2"/></svg><span>显示创建时间</span></button>
           <span class="toolbar-spacer"></span>
-          <details class="list-organize" id="organize-review">
-            <summary class="rebalance-btn">整理列表</summary>
-            <div>
-              <button id="move-review" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7V4h7l3 3h8v13H3V7ZM8 13h8m-3-3 3 3-3 3"/></svg>移动列表</button>
-              <button id="rebalance-review" type="button">重新排列单词</button>
-            </div>
-          </details>
+          <button id="organize-review" class="rebalance-btn organize-lists" type="button" aria-haspopup="dialog" aria-controls="list-dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/></svg><span>整理列表</span></button>
           <button id="export-review" class="rebalance-btn export-lists" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v6h16v-6"/></svg>导出指定列表</button>
           <button id="clear-study-review" class="rebalance-btn" type="button">清空背诵记录</button>
         </div>
@@ -1332,13 +1326,7 @@
           <span class="toolbar-total" id="section-total-final" data-user-content></span>
           <button id="dates-final" class="rebalance-btn date-toggle" type="button" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v16H4zM4 10h16M8 3v4m8-4v4M8 14h2m4 0h2m-8 3h2"/></svg><span>显示创建时间</span></button>
           <span class="toolbar-spacer"></span>
-          <details class="list-organize" id="organize-final">
-            <summary class="rebalance-btn">整理列表</summary>
-            <div>
-              <button id="move-final" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7V4h7l3 3h8v13H3V7ZM8 13h8m-3-3 3 3-3 3"/></svg>移动列表</button>
-              <button id="rebalance-final" type="button">重新排列单词</button>
-            </div>
-          </details>
+          <button id="organize-final" class="rebalance-btn organize-lists" type="button" aria-haspopup="dialog" aria-controls="list-dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/></svg><span>整理列表</span></button>
           <button id="export-final" class="rebalance-btn export-lists" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v6h16v-6"/></svg>导出指定列表</button>
           <button id="clear-study-final" class="rebalance-btn" type="button">清空背诵记录</button>
         </div>
@@ -1632,7 +1620,14 @@
     </div>
   </dialog>
   <dialog id="list-dialog" aria-labelledby="ld-title" data-user-content>
-    <div class="ld-top"><h2 id="ld-title"></h2><button class="ld-close" type="button">×</button></div>
+    <div class="ld-top">
+      <h2 id="ld-title"></h2>
+      <div class="ld-modes" role="group" aria-labelledby="ld-title">
+        <button type="button" id="ld-move"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7V4h7l3 3h8v13H3V7ZM8 13h8m-3-3 3 3-3 3"/></svg><span></span></button>
+        <button type="button" id="ld-regroup"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h18m-5-5 5 5-5 5M21 17H3m5-5-5 5 5 5"/></svg><span></span></button>
+      </div>
+      <button class="ld-close" type="button">×</button>
+    </div>
     <div class="ld-content"></div>
     <div class="ld-footer"><span class="ld-chosen" role="status"></span><button type="button" class="ld-cancel"></button><button type="button" class="ld-ok"></button></div>
   </dialog>
@@ -3417,10 +3412,16 @@
       }
     }
 
-    function showListDialog(title, body, label, onConfirm, wide=false) {
-      const user = auth.currentUser;
-      listDialog.classList.toggle('wide',wide);
+    function showListDialog(title, body, label, onConfirm) {
+      listDialog.classList.remove('wide');
       ld('h2').textContent = title;
+      setListPanel(body, label, onConfirm);
+      listDialog.showModal();
+      listDialog.scrollTop = 0;
+    }
+
+    function setListPanel(body, label, onConfirm) {
+      const user = auth.currentUser;
       ld('.ld-content').innerHTML = body;
       ld('.ld-chosen').textContent = '';
       ld('.ld-cancel').textContent = onConfirm ? listText('取消','Cancel') : listText('关闭','Close');
@@ -3438,8 +3439,6 @@
           if (auth.currentUser === user) showModal(error.message || listText('未能保存，请重试。','Could not save. Please retry.'));
         } finally { rebalancing = false; }
       };
-      listDialog.showModal();
-      listDialog.scrollTop = 0;
     }
 
     function showClearMarksDialog(type) {
@@ -3468,12 +3467,9 @@
       return label;
     }
 
-    function showRegroupDialog(type) {
-      const book = wordbooks.find(item => item.id===activeWordbookId);
-      const lists = getActiveBookLists().filter(list => list.type===type).sort(listOrder);
-      if (!book || !lists.length) return;
-      const selected = new Set();
-      showListDialog(listText('重新分组','Regroup words'),
+    function renderRegroupPanel(type, book, lists, state) {
+      const {selected} = state;
+      setListPanel(
         '<div class="ld-split ld-regroup"><div class="ld-source"><div class="ld-line"><strong></strong><small>'+listQty(lists.length)+'</small></div>'+
         '<div class="ld-line ld-all"><label><input type="checkbox">'+listText('全选','Select all')+'</label>'+
         '<button type="button" class="ld-to-end">'+listText('选到末尾','Select to end')+'</button></div><div class="ld-rows"></div></div>'+
@@ -3484,11 +3480,12 @@
           await rebalanceLists(type,book,lists,Number(select.value),selected);
           movedListIds.clear();
           if (activeWordbookId===book.id) updateWordbookPage();
-        },true);
+        });
       ld('strong').textContent = book.name+' / '+sectionName(type);
       const select = ld('#ld-size'), all = ld('.ld-all input'), tail = ld('.ld-to-end');
       const rows = ld('.ld-rows'), note = ld('.ld-note'), ok = ld('.ld-ok');
       renderCapacitySettings(select);
+      if (state.size) select.value = state.size;
       function update() {
         const chosen = lists.filter(list => selected.has(list.docId));
         all.checked = chosen.length===lists.length;
@@ -3539,7 +3536,7 @@
         const start = lists.findIndex(list => selected.has(list.docId));
         if (start>=0) selectFrom(start);
       };
-      select.onchange = update;
+      select.onchange = () => { state.size = select.value; update(); };
       for (const list of lists) rows.appendChild(listPickerRow(list,selected,update));
       void readListDates(lists);
       update();
@@ -3562,7 +3559,7 @@
         all.indeterminate = checked>0 && checked<range.length;
         ld('.ld-ok').disabled = !chosen.length;
         ld('.ld-chosen').textContent = listText('已选 ','Selected: ')+listStats(chosen);
-        if (onChange) onChange(chosen);
+        if (onChange) onChange(chosen,filter);
       }
       function draw() {
         for (const btn of ld('.ld-filters').children) btn.setAttribute('aria-pressed',String(btn.dataset.filter===filter));
@@ -3615,18 +3612,123 @@
       return '"' + (guard ? "'" : '') + text.replace(/"/g,'""') + '"';
     }
 
-    function downloadListCsv(book, lists) {
+    // XLSX is a ZIP of XML documents. Store entries uncompressed so export works offline.
+    function workbookZip(parts) {
+      const encoder = new TextEncoder();
+      const files = [], directory = [];
+      let offset = 0, directorySize = 0;
+      const crcTable = Uint32Array.from({length:256}, (_,n) => {
+        for (let bit=0; bit<8; bit++) n = (n>>>1) ^ ((n&1) ? 0xedb88320 : 0);
+        return n;
+      });
+      for (const [path,xml] of parts) {
+        const name = encoder.encode(path), data = encoder.encode(xml);
+        let crc = 0xffffffff;
+        for (const byte of data) crc = crcTable[(crc^byte)&255] ^ (crc>>>8);
+        const header = new DataView(new ArrayBuffer(30));
+        header.setUint32(0,0x04034b50,true);
+        header.setUint16(4,20,true);
+        header.setUint16(12,33,true); // DOS date: 1980-01-01
+        header.setUint32(14,~crc,true);
+        header.setUint32(18,data.length,true);
+        header.setUint32(22,data.length,true);
+        header.setUint16(26,name.length,true);
+        files.push(header,name,data);
+        const entry = new DataView(new ArrayBuffer(46));
+        entry.setUint32(0,0x02014b50,true);
+        entry.setUint16(4,20,true);
+        new Uint8Array(entry.buffer,6,26).set(new Uint8Array(header.buffer,4,26));
+        entry.setUint32(42,offset,true);
+        directory.push(entry,name);
+        offset += header.byteLength+name.length+data.length;
+        directorySize += entry.byteLength+name.length;
+      }
+      const end = new DataView(new ArrayBuffer(22));
+      end.setUint32(0,0x06054b50,true);
+      end.setUint16(8,parts.length,true);
+      end.setUint16(10,parts.length,true);
+      end.setUint32(12,directorySize,true);
+      end.setUint32(16,offset,true);
+      return new Blob([...files,...directory,end],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
+    }
+
+    function listWorkbook(lists) {
+      const spreadsheet = 'http://schemas.openxmlformats.org/spreadsheetml/2006/main';
+      const relationships = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships';
+      const rels = body => '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'+body+'</Relationships>';
+      const mime = 'application/vnd.openxmlformats-officedocument.spreadsheetml.';
+      const escape = value => String(value ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;')
+        .replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+      // Inline strings keep punctuation, leading zeros and formula-like vocabulary as text.
+      function cell(ref,value) {
+        const text = escape(value).replace(/_x[0-9a-f]{4}_/gi, s=>'_x005F_'+s.slice(1))
+          .replace(/[\x00-\x08\x0b\x0c\x0e-\x1f\ufffe\uffff]/g,'').replace(/\r/g,'&#13;');
+        if (String(value ?? '').length>32767) throw Error(listText('单个单元格超出 Excel 限制，请使用 CSV。','Cell exceeds the Excel limit. Use CSV instead.'));
+        return '<c r="'+ref+'" t="inlineStr"><is><t xml:space="preserve">'+text+'</t></is></c>';
+      }
+      const sheets = [], links = [], types = [], parts = [];
+      lists.forEach((list,index) => {
+        const n = index+1, path = 'worksheets/sheet'+n+'.xml';
+        const title = window.vocabI18n.translate(getListDisplayName(list,list.type));
+        sheets.push('<sheet name="'+escape(title)+'" sheetId="'+n+'" r:id="rId'+n+'"/>');
+        links.push('<Relationship Id="rId'+n+'" Type="'+relationships+'/worksheet" Target="'+path+'"/>');
+        types.push('<Override PartName="/xl/'+path+'" ContentType="'+mime+'worksheet+xml"/>');
+        const rows = list.words.map(({en,zh},i) => '<row r="'+(i+1)+'">'+cell('A'+(i+1),en)+cell('B'+(i+1),zh)+'</row>');
+        parts.push(['xl/'+path,'<worksheet xmlns="'+spreadsheet+'"><cols><col min="1" max="2" width="48" customWidth="1"/></cols><sheetData>'+rows.join('')+'</sheetData></worksheet>']);
+      });
+      parts.push(
+        ['[Content_Types].xml','<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">'+
+          '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>'+
+          '<Override PartName="/xl/workbook.xml" ContentType="'+mime+'sheet.main+xml"/>'+types.join('')+'</Types>'],
+        ['_rels/.rels',rels('<Relationship Id="rId1" Type="'+relationships+'/officeDocument" Target="xl/workbook.xml"/>')],
+        ['xl/workbook.xml','<workbook xmlns="'+spreadsheet+'" xmlns:r="'+relationships+'"><sheets>'+sheets.join('')+'</sheets></workbook>'],
+        ['xl/_rels/workbook.xml.rels',rels(links.join(''))]
+      );
+      return workbookZip(parts);
+    }
+
+    function exportListNames(lists) {
+      if (lists.length===1) return window.vocabI18n.translate(getListDisplayName(lists[0],lists[0].type));
+      const labels = [];
+      for (const type of listTypes) {
+        const ranges = [];
+        for (const list of lists) {
+          if (list.type!==type) continue;
+          const last = ranges.at(-1), id = Number(list.id);
+          if (last && last.end+1===id) last.end=id;
+          else ranges.push({start:id,end:id});
+        }
+        if (!ranges.length) continue;
+        const numbers = ranges.map(r=>r.start===r.end ? r.start : r.start+'-'+r.end).join(', ');
+        const plural = ranges.length>1 || ranges[0].end!==ranges[0].start;
+        labels.push(sectionName(type)+(plural ? listText(' List ',' Lists ') : ' List ')+numbers);
+      }
+      return labels.join(' + ');
+    }
+
+    function listCsv(lists) {
       const lines = [];
       for (const list of lists) {
         for (const word of list.words) lines.push(csvWordField(word.en)+','+csvWordField(word.zh));
       }
-      if (!lines.length) return;
-      const file = new Blob(['\uFEFF',lines.join('\r\n')], {type:'text/csv;charset=utf-8'});
+      return new Blob(['\uFEFF',lines.join('\r\n')], {type:'text/csv;charset=utf-8'});
+    }
+
+    function downloadLists(book, lists, separate) {
+      if (!lists.length) return;
+      const sheets = separate && lists.length>1;
+      const file = sheets ? listWorkbook(lists) : listCsv(lists);
       const url = URL.createObjectURL(file);
       const link = document.createElement('a');
       const name = book.name.replace(/[\\/:*?"<>|\x00-\x1f]/g,'_').slice(0,48);
-      const suffix = lists.length===1 ? getListDisplayName(lists[0],lists[0].type) : listQty(lists.length);
-      link.download = name+' - '+window.vocabI18n.translate(suffix)+'.csv';
+      const bytes = new TextEncoder();
+      let filename = name+' - '+exportListNames(lists);
+      if (bytes.encode(filename).length>230) {
+        const chars = Array.from(filename);
+        while (bytes.encode(chars.join('')).length>220) chars.pop();
+        filename = chars.join('')+'… ('+listQty(lists.length)+')';
+      }
+      link.download = filename+(sheets ? '.xlsx' : '.csv');
       link.href = url;
       document.body.appendChild(link);
       try { link.click(); }
@@ -3642,8 +3744,10 @@
       const lists = getActiveBookLists().filter(list => list.words?.length).sort(listOrder);
       if (!lists.length) return;
       const selected = new Set();
-      const hint = '<p>'+listText('导出为一个 CSV 文件，按列表顺序排列。每行一对，英文在左，中文在右，无表头。',
-        'One CSV in list order. English first, Chinese second. One pair per row, no header.')+'</p>';
+      let separate = true;
+      const hint = '<div class="ld-export-format"><div class="ld-options" role="group" aria-label="'+listText('导出方式','Export format')+'" hidden>'+
+        '<button type="button" id="ld-sheets">'+listText('分别导出 · Excel','Separate sheets')+'</button>'+
+        '<button type="button" id="ld-merged">'+listText('合并导出 · CSV','Merge into CSV')+'</button></div><p></p></div>';
       showListDialog(listText('导出指定列表','Export lists'),
         '<div class="ld-export">'+listPickerMarkup(lists,hint)+'</div>',listText('下载 CSV','Download CSV'), () => {
           const chosen = lists.filter(list => selected.has(list.docId));
@@ -3652,22 +3756,30 @@
             const now = current.get(list.docId);
             return !now || now.id!==list.id || now.type!==list.type || !equalWordData(now.words,list.words);
           })) throw new Error('列表已变化，请重新选择。');
-          downloadListCsv(book,chosen);
+          downloadLists(book,chosen,separate);
         });
       ld('strong').textContent = book.name;
-      bindListPicker(lists,selected,lists.some(list => list.type===type) ? type : 'all',{showCompletion:true});
+      const sheets = ld('#ld-sheets'), merged = ld('#ld-merged');
+      function updateFormat() {
+        const multiple = selected.size>1;
+        ld('.ld-export-format .ld-options').hidden = !multiple;
+        sheets.setAttribute('aria-pressed',String(separate));
+        merged.setAttribute('aria-pressed',String(!separate));
+        ld('.ld-export-format p').textContent = multiple
+          ? separate ? listText('一个 Excel 文件，每个列表独占一张工作表。','One Excel workbook, one sheet per list.')
+            : listText('所有列表按顺序合并到一个 CSV，不添加分隔行。','One CSV in list order, without separators.')
+          : listText('单个列表导出为 CSV。多选可分工作表或合并导出。','One list downloads as CSV. Select more to split into sheets or merge.');
+        ld('.ld-ok').textContent = multiple && separate ? listText('下载 Excel','Download Excel') : listText('下载 CSV','Download CSV');
+      }
+      sheets.onclick = () => { separate=true; updateFormat(); };
+      merged.onclick = () => { separate=false; updateFormat(); };
+      bindListPicker(lists,selected,lists.some(list => list.type===type) ? type : 'all',{showCompletion:true,onChange:updateFormat});
     }
 
-    function showMoveDialog() {
+    function renderMovePanel(source, lists, targets, state) {
       const user = auth.currentUser;
-      const source = wordbooks.find(book => book.id===activeWordbookId);
-      const targets = wordbooks.filter(book => book!==source);
-      if (!source || !user) return;
-      if (!targets.length) return showModal('请先新建另一个单词本。');
-      const lists = getActiveBookLists().sort(listOrder);
       const destinations = new Map(targets.map(book => [book.id,getBookLists(book.id)]));
-      const selected = new Set();
-      let first = false;
+      const {selected} = state;
       const position = (key,text) => '<button data-position="'+key+'"><span class="ld-stack '+key+'"><i></i><i></i><i></i></span>'+text+'</button>';
       const field = (id,text) => '<label class="ld-field" for="'+id+'">'+text+'</label><select id="'+id+'"></select>';
       const body = '<div class="ld-split">'+listPickerMarkup(lists)+
@@ -3676,11 +3788,11 @@
         position('last',listText('最后面','End'))+'</div><div class="ld-note" aria-live="polite"></div><p>'+
         listText('整组移出原单词本，保留词数、顺序、完成标记和创建时间。不会自动合并或重排。',
         'Lists leave the source book. Sizes, order, completion marks and creation dates stay intact. No merging or regrouping.')+'</p></div></div>';
-      showListDialog(listText('移动列表','Move lists'),body,listText('确认移动','Confirm move'), async () => {
+      setListPanel(body,listText('确认移动','Confirm move'), async () => {
         if (!selected.size) return;
         const target = targets.find(item=>item.id===book.value);
         const type = section.value;
-        const plan = planListMove(lists,destinations.get(target.id),selected,target.id,type,first);
+        const plan = planListMove(lists,destinations.get(target.id),selected,target.id,type,state.first);
         await changeLayout([source,target],plan.watched,plan.updates.length,(tx,ref) => {
           for (const {list,data} of plan.updates) tx.update(ref(list),data);
         });
@@ -3690,13 +3802,19 @@
         selectWordSection(type);
         updateWordbookPage();
         document.querySelector('#wordbook-page .just-moved')?.scrollIntoView({ block:'center' });
-      },true);
+      });
       ld('strong').textContent = source.name;
       const book = ld('#ld-book'), section = ld('#ld-type');
       for (const target of targets) book.add(new Option(target.name,target.id));
       for (const kind of listTypes) section.add(new Option(sectionName(kind),kind));
       const buttons = [...listDialog.querySelectorAll('[data-position]')];
-      function update(chosen = lists.filter(list => selected.has(list.docId))) {
+      if (state.bookId) book.value = state.bookId;
+      if (state.section) section.value = state.section;
+      function update(chosen = lists.filter(list => selected.has(list.docId)), filter = state.filter) {
+        state.filter = filter;
+        state.bookId = book.value;
+        state.section = section.value;
+        const first = state.first;
         for (const btn of buttons) btn.setAttribute('aria-pressed',String((btn.dataset.position==='first')===first));
         const n = chosen.length, old = destinations.get(book.value).filter(list=>list.type===section.value).length;
         const incoming = '<span class="fresh">'+listText('移入 ','Incoming ')+n+'</span>';
@@ -3708,8 +3826,8 @@
           chosen.slice(0,4).map(list=>wordQty(list.words.length)).join(' / ')+(n>4?' …':'')+'</small>'
           : '<small>'+listText('勾选列表，预览移入后的编号。','Select lists to preview their new positions.')+'</small>');
       }
-      bindListPicker(lists,selected,'all',{onChange:update});
-      for (const btn of buttons) btn.onclick = () => { first=btn.dataset.position==='first'; update(); };
+      bindListPicker(lists,selected,state.filter,{onChange:update});
+      for (const btn of buttons) btn.onclick = () => { state.first=btn.dataset.position==='first'; update(); };
       book.onchange = section.onchange = () => update();
     }
 
@@ -3780,27 +3898,49 @@
       if (listDialog.open) listDialog.close();
       ld('.ld-content').replaceChildren();
       ld('.ld-ok').onclick = null;
+      ld('#ld-move').onclick = ld('#ld-regroup').onclick = null;
       movedListIds.clear();
       legacyDates.clear();
       showListDates = false;
     }
 
-    function bindOrganizeMenu(type) {
-      const menu = document.getElementById('organize-'+type);
-      function close() {
-        menu.open = false;
-        menu.querySelector('summary').focus();
+    function showOrganizeDialog(type) {
+      const source = wordbooks.find(book => book.id===activeWordbookId);
+      const lists = getActiveBookLists().sort(listOrder);
+      if (!source || !auth.currentUser || !lists.length) return;
+      const targets = wordbooks.filter(book => book!==source);
+      const section = lists.filter(list => list.type===type);
+      // Moving spans the entire book; regrouping only affects the original section.
+      const move = {selected:new Set(), filter:'all', first:false};
+      const regroup = {selected:new Set()};
+      const moveButton = ld('#ld-move'), regroupButton = ld('#ld-regroup');
+      ld('h2').textContent = listText('整理列表','Organize lists');
+      ld('#ld-move span').textContent = listText('移动列表','Move lists');
+      ld('#ld-regroup span').textContent = listText('重新分组','Regroup words');
+      listDialog.classList.add('wide');
+      let active;
+      function switchTo(button) {
+        if (active===button) return;
+        active = button;
+        moveButton.setAttribute('aria-pressed', String(active===moveButton));
+        regroupButton.setAttribute('aria-pressed', String(active===regroupButton));
+        if (active===moveButton && targets.length) {
+          renderMovePanel(source,lists,targets,move);
+        } else if (active===regroupButton && section.length) {
+          renderRegroupPanel(type,source,section,regroup);
+        } else {
+          const message = active===moveButton
+            ? listText('请先新建另一个单词本。','Create another wordbook before moving lists.')
+            : sectionName(type)+' · '+listText('此分区暂无列表','No lists in this section');
+          setListPanel('<div class="ld-body">'+message+'</div>', '', null);
+        }
+        listDialog.scrollTop = 0;
       }
-      menu.addEventListener('keydown', event => {
-        if (menu.open && event.key==='Escape') close();
-      });
-      function dismiss(event) {
-        if (menu.open && !menu.contains(event.target)) menu.open = false;
-      }
-      document.addEventListener('click', dismiss);
-      document.addEventListener('focusin', dismiss);
-      document.getElementById('move-'+type).onclick = () => { close(); showMoveDialog(); };
-      document.getElementById('rebalance-'+type).onclick = () => { close(); showRegroupDialog(type); };
+      moveButton.onclick = () => switchTo(moveButton);
+      regroupButton.onclick = () => switchTo(regroupButton);
+      switchTo(targets.length || !section.length ? moveButton : regroupButton);
+      listDialog.showModal();
+      active.focus({preventScroll:true});
     }
 
     function bindListTools() {
@@ -3812,7 +3952,7 @@
           if (showListDates) void readListDates(getActiveBookLists());
           updateWordbookPage();
         };
-        bindOrganizeMenu(type);
+        document.getElementById('organize-'+type).onclick = () => showOrganizeDialog(type);
         document.getElementById('export-'+type).onclick = () => showExportDialog(type);
         document.getElementById('clear-study-'+type).onclick = () => showClearMarksDialog(type);
       }
@@ -3842,9 +3982,8 @@
         const toggle = document.getElementById('dates-'+type);
         toggle.setAttribute('aria-pressed',String(showListDates));
         toggle.querySelector('span').textContent = showListDates ? '隐藏创建时间' : '显示创建时间';
-        document.getElementById('move-'+type).disabled = !lists.length;
+        document.getElementById('organize-'+type).disabled = !lists.length;
         document.getElementById('export-'+type).disabled = !lists.some(list => list.words?.length);
-        document.getElementById('rebalance-'+type).disabled = !sorted.length;
         total.textContent = window.vocabI18n.language === 'en' ? `${sorted.length} lists` : `${sorted.length} 组`;
         const completed = sorted.filter(list => list.studyCompletedAt).length;
         document.getElementById(`section-stats-${type}`).textContent = window.vocabI18n.language === 'en' ? `${completed} of ${sorted.length} lists marked complete` : `${sorted.length} 组中，${completed} 组已完成`;
