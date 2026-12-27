@@ -1020,6 +1020,16 @@
     .list-column-heading .date-toggle { background:transparent; border-color:var(--panel-light); }
     .list-column-heading .date-toggle[aria-pressed=true] { color:var(--list-accent); background:var(--list-tint); border-color:var(--list-accent); }
     .list-column-heading svg { width:18px; height:18px; fill:none; stroke:currentColor; stroke-width:1.65; stroke-linejoin:round; stroke-linecap:round; margin-right:8px; }
+    .list-organize { position:relative; min-width:0; }
+    .list-organize summary { list-style:none; width:100%; height:100%; gap:10px; }
+    .list-organize summary::-webkit-details-marker { display:none; }
+    .list-organize summary:focus-visible { outline:2px solid var(--muted); outline-offset:3px; }
+    .list-organize summary::after { content:''; width:7px; height:7px; flex:none; border:solid currentColor; border-width:0 1.5px 1.5px 0; transform:translateY(-2px) rotate(45deg); }
+    .list-organize[open] summary::after { transform:translateY(2px) rotate(225deg); }
+    .list-organize > div { position:absolute; top:calc(100% + 6px); left:0; z-index:5; width:max-content; min-width:100%; padding:5px; border:1px solid var(--report-border); border-radius:10px; background:var(--panel); box-shadow:0 6px 22px var(--shadow); }
+    .list-organize button { display:flex; align-items:center; width:100%; min-height:44px; margin:0; padding:9px 14px; border:0; border-radius:6px; background:transparent; color:var(--text); font-size:14px; cursor:pointer; }
+    .list-organize button:hover:not(:disabled) { background:var(--panel-dark); }
+    .list-organize button:disabled { opacity:.45; cursor:default; }
     .list-created { color:var(--muted); font-size:13px; font-variant-numeric:tabular-nums; line-height:1.35; }
     #wordbook-page .list-item.just-moved { background:var(--list-tint); }
     :root { --list-accent:#275f4b; --list-tint:#eaf2ec; }
@@ -1109,10 +1119,14 @@
     }
     .ld-export .ld-source { border-right:0; }
     .ld-export p { font-size:14px; color:var(--muted); margin:8px 0 0; }
+    .ld-export .ld-pick > span:last-child { text-align:right; }
+    .ld-export [data-export-status] { display:block; font-size:12px; line-height:1.5; color:var(--muted); }
+    .ld-export [data-export-status].completed { color:var(--list-accent); font-weight:600; }
     #list-dialog:has(.ld-export) { width:min(560px,94vw); }
     #list-dialog:has(.ld-export) .ld-rows { height:clamp(180px,42dvh,420px); }
-    @media(max-width:1240px) {
-      #wordbook-page .list-column-heading { display:grid; grid-template-columns:1fr 1fr 1.45fr 1.1fr; gap:8px; }
+    @media(max-width:1080px) {
+      #wordbook-page .list-column-heading { display:grid; grid-template-columns:1.1fr 1fr 1.45fr; align-items:stretch; gap:8px; }
+      .list-column-heading .toolbar-total { align-self:center; }
       #wordbook-page .rebalance-btn { white-space:normal; min-width:0; align-self:stretch; }
       .list-column-heading .date-toggle { grid-column:2/-1; justify-self:end; }
       .list-column-heading .toolbar-spacer { display:none; }
@@ -1130,9 +1144,9 @@
       .list-created { font-size:11px; }
     }
     @media(max-width:590px) {
-      #wordbook-page .list-column-heading { grid-template-columns:1fr 1.3fr; }
-      #wordbook-page .rebalance-btn:not(.date-toggle) { padding:7px 4px; font-size:12px; }
-      #wordbook-page .rebalance-btn:not(.date-toggle):before,#wordbook-page .rebalance-btn svg { flex-shrink:0; margin-right:5px; }
+      #wordbook-page .rebalance-btn:not(.date-toggle) { min-height:44px; padding:7px 4px; font-size:12px; text-align:center; }
+      #wordbook-page .rebalance-btn:not(.date-toggle):before,#wordbook-page .export-lists svg { display:none; }
+      .list-organize summary { gap:5px; }
       #list-dialog:has(.ld-export) .ld-chosen { width:100%; }
     }
     @media(max-width:380px) {
@@ -1179,7 +1193,7 @@
       <div class="overview-heading">
         <p id="overview-date" class="eyebrow" data-user-content></p>
         <h1>总览</h1>
-        <span id="main-app-version" class="app-version">v2026.12.27.1225</span>
+        <span id="main-app-version" class="app-version">v2026.12.27.1258</span>
       </div>
       <span class="profile-mark" aria-label="个人空间">J</span>
       <div class="dashboard-header-actions">
@@ -1261,10 +1275,15 @@
           <span class="toolbar-total" id="section-total-new" data-user-content></span>
           <button id="dates-new" class="rebalance-btn date-toggle" type="button" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v16H4zM4 10h16M8 3v4m8-4v4M8 14h2m4 0h2m-8 3h2"/></svg><span>显示创建时间</span></button>
           <span class="toolbar-spacer"></span>
-          <button id="move-new" class="rebalance-btn move-lists" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7V4h7l3 3h8v13H3V7ZM8 13h8m-3-3 3 3-3 3"/></svg>移动列表</button>
+          <details class="list-organize" id="organize-new">
+            <summary class="rebalance-btn">整理列表</summary>
+            <div>
+              <button id="move-new" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7V4h7l3 3h8v13H3V7ZM8 13h8m-3-3 3 3-3 3"/></svg>移动列表</button>
+              <button id="rebalance-new" type="button">重新排列单词</button>
+            </div>
+          </details>
           <button id="export-new" class="rebalance-btn export-lists" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v6h16v-6"/></svg>导出指定列表</button>
           <button id="clear-study-new" class="rebalance-btn" type="button">清空背诵记录</button>
-          <button id="rebalance-new" class="rebalance-btn" type="button">重新排列单词</button>
         </div>
         <p id="section-stats-new" class="section-stats" data-user-content></p><div id="new-lists" class="list-container"></div>
       </div>
@@ -1274,10 +1293,15 @@
           <span class="toolbar-total" id="section-total-review" data-user-content></span>
           <button id="dates-review" class="rebalance-btn date-toggle" type="button" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v16H4zM4 10h16M8 3v4m8-4v4M8 14h2m4 0h2m-8 3h2"/></svg><span>显示创建时间</span></button>
           <span class="toolbar-spacer"></span>
-          <button id="move-review" class="rebalance-btn move-lists" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7V4h7l3 3h8v13H3V7ZM8 13h8m-3-3 3 3-3 3"/></svg>移动列表</button>
+          <details class="list-organize" id="organize-review">
+            <summary class="rebalance-btn">整理列表</summary>
+            <div>
+              <button id="move-review" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7V4h7l3 3h8v13H3V7ZM8 13h8m-3-3 3 3-3 3"/></svg>移动列表</button>
+              <button id="rebalance-review" type="button">重新排列单词</button>
+            </div>
+          </details>
           <button id="export-review" class="rebalance-btn export-lists" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v6h16v-6"/></svg>导出指定列表</button>
           <button id="clear-study-review" class="rebalance-btn" type="button">清空背诵记录</button>
-          <button id="rebalance-review" class="rebalance-btn" type="button">重新排列单词</button>
         </div>
         <p id="section-stats-review" class="section-stats" data-user-content></p><div id="review-lists" class="list-container"></div>
       </div>
@@ -1287,10 +1311,15 @@
           <span class="toolbar-total" id="section-total-final" data-user-content></span>
           <button id="dates-final" class="rebalance-btn date-toggle" type="button" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v16H4zM4 10h16M8 3v4m8-4v4M8 14h2m4 0h2m-8 3h2"/></svg><span>显示创建时间</span></button>
           <span class="toolbar-spacer"></span>
-          <button id="move-final" class="rebalance-btn move-lists" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7V4h7l3 3h8v13H3V7ZM8 13h8m-3-3 3 3-3 3"/></svg>移动列表</button>
+          <details class="list-organize" id="organize-final">
+            <summary class="rebalance-btn">整理列表</summary>
+            <div>
+              <button id="move-final" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7V4h7l3 3h8v13H3V7ZM8 13h8m-3-3 3 3-3 3"/></svg>移动列表</button>
+              <button id="rebalance-final" type="button">重新排列单词</button>
+            </div>
+          </details>
           <button id="export-final" class="rebalance-btn export-lists" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v6h16v-6"/></svg>导出指定列表</button>
           <button id="clear-study-final" class="rebalance-btn" type="button">清空背诵记录</button>
-          <button id="rebalance-final" class="rebalance-btn" type="button">重新排列单词</button>
         </div>
         <p id="section-stats-final" class="section-stats" data-user-content></p><div id="final-lists" class="list-container"></div>
       </div>
@@ -1364,7 +1393,7 @@
     <header style="display:flex; align-items:center;">
       <button id="ai-back" class="back-btn">← 返回</button>
       <h2>AI 单词整理</h2>
-      <span id="app-version" class="app-version">v2026.12.27.1225</span>
+      <span id="app-version" class="app-version">v2026.12.27.1258</span>
     </header>
     <div class="ai-workspace">
       <div class="ai-card ai-generate-card">
@@ -1593,7 +1622,7 @@
         '直接粘贴内容（每行：英文,中文）': 'Paste words (one English,Chinese pair per line)', '导入粘贴内容并分组': 'Import and group pasted words',
         '导入单词到指定 List': 'Add words to an existing list', '格式同样是每行：英文,中文。会直接追加到你选择的具体 List 末尾。': 'Use one English,Chinese pair per line. Words will be appended to the selected list.',
         '选择列表类型': 'List type', '选择具体 List': 'Choose a list', '导入指定list': 'Import into selected list',
-        '显示创建时间':'Show dates', '隐藏创建时间':'Hide dates', '移动列表':'Move lists', '导出指定列表':'Export lists',
+        '显示创建时间':'Show dates', '隐藏创建时间':'Hide dates', '整理列表':'Organize lists', '移动列表':'Move lists', '导出指定列表':'Export lists',
         '列表已变化，请重新选择。':'Lists have changed. Please select them again.',
         '容量设置无效':'Invalid number of words per list.',
         '一次处理的列表过多，请减少选择。':'Too many lists in this operation. Select fewer lists.',
@@ -3470,7 +3499,7 @@
         '</label><small>'+listText('创建时间 · 词数','Created · Words')+'</small></div><div class="ld-rows"></div></div>';
     }
 
-    function bindListPicker(lists, selected, filter, onChange) {
+    function bindListPicker(lists, selected, filter, {onChange, showCompletion=false}={}) {
       const all = ld('.ld-all input'), rows = ld('.ld-rows');
       const visible = () => lists.filter(list => filter==='all' || list.type===filter);
       function update() {
@@ -3486,7 +3515,16 @@
       function draw() {
         for (const btn of ld('.ld-filters').children) btn.setAttribute('aria-pressed',String(btn.dataset.filter===filter));
         rows.replaceChildren();
-        for (const list of visible()) rows.appendChild(listPickerRow(list,selected,update));
+        for (const list of visible()) {
+          const row = listPickerRow(list,selected,update);
+          if (showCompletion) {
+            const status = document.createElement('span');
+            status.dataset.exportStatus = list.docId;
+            row.lastElementChild.appendChild(status);
+          }
+          rows.appendChild(row);
+        }
+        if (showCompletion) refreshExportMarks(getActiveBookLists());
         if (!rows.children.length) rows.textContent = listText('此分区暂无列表','No lists in this section');
         update();
       }
@@ -3503,6 +3541,18 @@
       };
       void readListDates(lists);
       draw();
+    }
+
+    function refreshExportMarks(lists, lastCompleted=getLastCompletedList(lists)) {
+      const byId = new Map(lists.map(list => [list.docId,list]));
+      for (const status of listDialog.querySelectorAll('[data-export-status]')) {
+        const list = byId.get(status.dataset.exportStatus);
+        const completed = !!list?.studyCompletedAt;
+        status.className = completed ? 'completed' : '';
+        status.textContent = !completed ? listText('未标记完成','Not marked')
+          : list === lastCompleted ? listText('✓ 上次背诵','✓ Last completed')
+          : listText('✓ 已背诵','✓ Completed');
+      }
     }
 
     function csvWordField(value) {
@@ -3553,7 +3603,7 @@
           downloadListCsv(book,chosen);
         });
       ld('strong').textContent = book.name;
-      bindListPicker(lists,selected,lists.some(list => list.type===type) ? type : 'all');
+      bindListPicker(lists,selected,lists.some(list => list.type===type) ? type : 'all',{showCompletion:true});
     }
 
     function showMoveDialog() {
@@ -3606,7 +3656,7 @@
           chosen.slice(0,4).map(list=>wordQty(list.words.length)).join(' / ')+(n>4?' …':'')+'</small>'
           : '<small>'+listText('勾选列表，预览移入后的编号。','Select lists to preview their new positions.')+'</small>');
       }
-      bindListPicker(lists,selected,'all',update);
+      bindListPicker(lists,selected,'all',{onChange:update});
       for (const btn of buttons) btn.onclick = () => { first=btn.dataset.position==='first'; update(); };
       book.onchange = section.onchange = () => update();
     }
@@ -3684,6 +3734,24 @@
       showListDates = false;
     }
 
+    function bindOrganizeMenu(type) {
+      const menu = document.getElementById('organize-'+type);
+      function close() {
+        menu.open = false;
+        menu.querySelector('summary').focus();
+      }
+      menu.addEventListener('keydown', event => {
+        if (menu.open && event.key==='Escape') close();
+      });
+      function dismiss(event) {
+        if (menu.open && !menu.contains(event.target)) menu.open = false;
+      }
+      document.addEventListener('click', dismiss);
+      document.addEventListener('focusin', dismiss);
+      document.getElementById('move-'+type).onclick = () => { close(); showMoveDialog(); };
+      document.getElementById('rebalance-'+type).onclick = () => { close(); showRegroupDialog(type); };
+    }
+
     function bindListTools() {
       document.getElementById('open-review-mode').onclick = showReviewSettings;
       ld('.ld-close').onclick = ld('.ld-cancel').onclick = () => listDialog.close();
@@ -3693,10 +3761,9 @@
           if (showListDates) void readListDates(getActiveBookLists());
           updateWordbookPage();
         };
-        document.getElementById('move-'+type).onclick = showMoveDialog;
+        bindOrganizeMenu(type);
         document.getElementById('export-'+type).onclick = () => showExportDialog(type);
         document.getElementById('clear-study-'+type).onclick = () => showClearMarksDialog(type);
-        document.getElementById('rebalance-'+type).onclick = () => showRegroupDialog(type);
       }
     }
 
@@ -3708,6 +3775,7 @@
       document.getElementById('wordbook-breadcrumb-name').textContent = activeBook?.name || '';
       const lists = getBookLists(activeWordbookId);
       const lastCompleted = getLastCompletedList(lists);
+      if (listDialog.open && ld('.ld-export')) refreshExportMarks(lists,lastCompleted);
       document.getElementById('wordbook-summary').textContent = window.vocabI18n.translate(`${lists.length} 个列表 · ${lists.reduce((sum,list) => sum + (list.words?.length || 0),0)} 个单词`);
       const newContainer = document.getElementById('new-lists');
       const reviewContainer = document.getElementById('review-lists');
