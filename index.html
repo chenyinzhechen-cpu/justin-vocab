@@ -1107,10 +1107,14 @@
     @media(max-width:1050px) {
       .list-column-heading .rebalance-btn { padding:8px; font-size:13px; }
     }
-    @media(max-width:1080px) {
-      #wordbook-page .list-column-heading { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.35fr) minmax(0,1fr); gap:8px; }
+    .ld-export .ld-source { border-right:0; }
+    .ld-export p { font-size:14px; color:var(--muted); margin:8px 0 0; }
+    #list-dialog:has(.ld-export) { width:min(560px,94vw); }
+    #list-dialog:has(.ld-export) .ld-rows { height:clamp(180px,42dvh,420px); }
+    @media(max-width:1240px) {
+      #wordbook-page .list-column-heading { display:grid; grid-template-columns:1fr 1fr 1.45fr 1.1fr; gap:8px; }
       #wordbook-page .rebalance-btn { white-space:normal; min-width:0; align-self:stretch; }
-      .list-column-heading .date-toggle { grid-column:2/4; justify-self:end; }
+      .list-column-heading .date-toggle { grid-column:2/-1; justify-self:end; }
       .list-column-heading .toolbar-spacer { display:none; }
     }
     @media(max-width:790px) {
@@ -1126,8 +1130,10 @@
       .list-created { font-size:11px; }
     }
     @media(max-width:590px) {
-      #wordbook-page .rebalance-btn:not(.date-toggle) { flex-direction:column; gap:5px; padding:7px 3px; font-size:12px; }
-      #wordbook-page .rebalance-btn:not(.date-toggle):before,#wordbook-page .move-lists svg { margin:0; }
+      #wordbook-page .list-column-heading { grid-template-columns:1fr 1.3fr; }
+      #wordbook-page .rebalance-btn:not(.date-toggle) { padding:7px 4px; font-size:12px; }
+      #wordbook-page .rebalance-btn:not(.date-toggle):before,#wordbook-page .rebalance-btn svg { flex-shrink:0; margin-right:5px; }
+      #list-dialog:has(.ld-export) .ld-chosen { width:100%; }
     }
     @media(max-width:380px) {
       #wordbook-page .list-item { flex-wrap:wrap; }
@@ -1173,7 +1179,7 @@
       <div class="overview-heading">
         <p id="overview-date" class="eyebrow" data-user-content></p>
         <h1>总览</h1>
-        <span id="main-app-version" class="app-version">v2026.12.27.1212</span>
+        <span id="main-app-version" class="app-version">v2026.12.27.1225</span>
       </div>
       <span class="profile-mark" aria-label="个人空间">J</span>
       <div class="dashboard-header-actions">
@@ -1256,6 +1262,7 @@
           <button id="dates-new" class="rebalance-btn date-toggle" type="button" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v16H4zM4 10h16M8 3v4m8-4v4M8 14h2m4 0h2m-8 3h2"/></svg><span>显示创建时间</span></button>
           <span class="toolbar-spacer"></span>
           <button id="move-new" class="rebalance-btn move-lists" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7V4h7l3 3h8v13H3V7ZM8 13h8m-3-3 3 3-3 3"/></svg>移动列表</button>
+          <button id="export-new" class="rebalance-btn export-lists" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v6h16v-6"/></svg>导出指定列表</button>
           <button id="clear-study-new" class="rebalance-btn" type="button">清空背诵记录</button>
           <button id="rebalance-new" class="rebalance-btn" type="button">重新排列单词</button>
         </div>
@@ -1268,6 +1275,7 @@
           <button id="dates-review" class="rebalance-btn date-toggle" type="button" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v16H4zM4 10h16M8 3v4m8-4v4M8 14h2m4 0h2m-8 3h2"/></svg><span>显示创建时间</span></button>
           <span class="toolbar-spacer"></span>
           <button id="move-review" class="rebalance-btn move-lists" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7V4h7l3 3h8v13H3V7ZM8 13h8m-3-3 3 3-3 3"/></svg>移动列表</button>
+          <button id="export-review" class="rebalance-btn export-lists" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v6h16v-6"/></svg>导出指定列表</button>
           <button id="clear-study-review" class="rebalance-btn" type="button">清空背诵记录</button>
           <button id="rebalance-review" class="rebalance-btn" type="button">重新排列单词</button>
         </div>
@@ -1280,6 +1288,7 @@
           <button id="dates-final" class="rebalance-btn date-toggle" type="button" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v16H4zM4 10h16M8 3v4m8-4v4M8 14h2m4 0h2m-8 3h2"/></svg><span>显示创建时间</span></button>
           <span class="toolbar-spacer"></span>
           <button id="move-final" class="rebalance-btn move-lists" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7V4h7l3 3h8v13H3V7ZM8 13h8m-3-3 3 3-3 3"/></svg>移动列表</button>
+          <button id="export-final" class="rebalance-btn export-lists" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v6h16v-6"/></svg>导出指定列表</button>
           <button id="clear-study-final" class="rebalance-btn" type="button">清空背诵记录</button>
           <button id="rebalance-final" class="rebalance-btn" type="button">重新排列单词</button>
         </div>
@@ -1355,7 +1364,7 @@
     <header style="display:flex; align-items:center;">
       <button id="ai-back" class="back-btn">← 返回</button>
       <h2>AI 单词整理</h2>
-      <span id="app-version" class="app-version">v2026.12.27.1212</span>
+      <span id="app-version" class="app-version">v2026.12.27.1225</span>
     </header>
     <div class="ai-workspace">
       <div class="ai-card ai-generate-card">
@@ -1584,7 +1593,7 @@
         '直接粘贴内容（每行：英文,中文）': 'Paste words (one English,Chinese pair per line)', '导入粘贴内容并分组': 'Import and group pasted words',
         '导入单词到指定 List': 'Add words to an existing list', '格式同样是每行：英文,中文。会直接追加到你选择的具体 List 末尾。': 'Use one English,Chinese pair per line. Words will be appended to the selected list.',
         '选择列表类型': 'List type', '选择具体 List': 'Choose a list', '导入指定list': 'Import into selected list',
-        '显示创建时间':'Show dates', '隐藏创建时间':'Hide dates', '移动列表':'Move lists',
+        '显示创建时间':'Show dates', '隐藏创建时间':'Hide dates', '移动列表':'Move lists', '导出指定列表':'Export lists',
         '列表已变化，请重新选择。':'Lists have changed. Please select them again.',
         '容量设置无效':'Invalid number of words per list.',
         '一次处理的列表过多，请减少选择。':'Too many lists in this operation. Select fewer lists.',
@@ -3455,6 +3464,98 @@
       update();
     }
 
+    function listPickerMarkup(lists, hint='') {
+      return '<div class="ld-source"><div class="ld-line"><strong></strong><small>'+listStats(lists)+'</small></div>'+hint+
+        '<div class="ld-filters"></div><div class="ld-line ld-all"><label><input type="checkbox">'+listText('全选当前范围','Select all shown')+
+        '</label><small>'+listText('创建时间 · 词数','Created · Words')+'</small></div><div class="ld-rows"></div></div>';
+    }
+
+    function bindListPicker(lists, selected, filter, onChange) {
+      const all = ld('.ld-all input'), rows = ld('.ld-rows');
+      const visible = () => lists.filter(list => filter==='all' || list.type===filter);
+      function update() {
+        const chosen = lists.filter(list => selected.has(list.docId));
+        const range = visible(), checked = range.filter(list => selected.has(list.docId)).length;
+        all.disabled = !range.length;
+        all.checked = !!checked && checked===range.length;
+        all.indeterminate = checked>0 && checked<range.length;
+        ld('.ld-ok').disabled = !chosen.length;
+        ld('.ld-chosen').textContent = listText('已选 ','Selected: ')+listStats(chosen);
+        if (onChange) onChange(chosen);
+      }
+      function draw() {
+        for (const btn of ld('.ld-filters').children) btn.setAttribute('aria-pressed',String(btn.dataset.filter===filter));
+        rows.replaceChildren();
+        for (const list of visible()) rows.appendChild(listPickerRow(list,selected,update));
+        if (!rows.children.length) rows.textContent = listText('此分区暂无列表','No lists in this section');
+        update();
+      }
+      for (const kind of ['all',...listTypes]) {
+        const btn = document.createElement('button');
+        btn.dataset.filter = kind;
+        btn.textContent = kind==='all' ? listText('全部 ','All ')+lists.length : sectionName(kind)+' '+lists.filter(list=>list.type===kind).length;
+        btn.onclick = () => { filter=kind; draw(); rows.scrollTop=0; };
+        ld('.ld-filters').appendChild(btn);
+      }
+      all.onchange = () => {
+        for (const list of visible()) if (all.checked) selected.add(list.docId); else selected.delete(list.docId);
+        draw();
+      };
+      void readListDates(lists);
+      draw();
+    }
+
+    function csvWordField(value) {
+      const text = String(value ?? '');
+      // Protect spreadsheet cells from formula evaluation, including after leading whitespace.
+      const guard = /^'*\s*[=+@-]/.test(text);
+      if (!guard && !/[",\r\n]/.test(text)) return text;
+      return '"' + (guard ? "'" : '') + text.replace(/"/g,'""') + '"';
+    }
+
+    function downloadListCsv(book, lists) {
+      const lines = [];
+      for (const list of lists) {
+        for (const word of list.words) lines.push(csvWordField(word.en)+','+csvWordField(word.zh));
+      }
+      if (!lines.length) return;
+      const file = new Blob(['\uFEFF',lines.join('\r\n')], {type:'text/csv;charset=utf-8'});
+      const url = URL.createObjectURL(file);
+      const link = document.createElement('a');
+      const name = book.name.replace(/[\\/:*?"<>|\x00-\x1f]/g,'_').slice(0,48);
+      const suffix = lists.length===1 ? getListDisplayName(lists[0],lists[0].type) : listQty(lists.length);
+      link.download = name+' - '+window.vocabI18n.translate(suffix)+'.csv';
+      link.href = url;
+      document.body.appendChild(link);
+      try { link.click(); }
+      finally {
+        link.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 60000);
+      }
+    }
+
+    function showExportDialog(type) {
+      const book = wordbooks.find(item => item.id===activeWordbookId);
+      if (!book || !auth.currentUser) return;
+      const lists = getActiveBookLists().filter(list => list.words?.length).sort(listOrder);
+      if (!lists.length) return;
+      const selected = new Set();
+      const hint = '<p>'+listText('导出为一个 CSV 文件，按列表顺序排列。每行一对，英文在左，中文在右，无表头。',
+        'One CSV in list order. English first, Chinese second. One pair per row, no header.')+'</p>';
+      showListDialog(listText('导出指定列表','Export lists'),
+        '<div class="ld-export">'+listPickerMarkup(lists,hint)+'</div>',listText('下载 CSV','Download CSV'), () => {
+          const chosen = lists.filter(list => selected.has(list.docId));
+          const current = new Map(getActiveBookLists().map(list => [list.docId,list]));
+          if (activeWordbookId!==book.id || chosen.some(list => {
+            const now = current.get(list.docId);
+            return !now || now.id!==list.id || now.type!==list.type || !equalWordData(now.words,list.words);
+          })) throw new Error('列表已变化，请重新选择。');
+          downloadListCsv(book,chosen);
+        });
+      ld('strong').textContent = book.name;
+      bindListPicker(lists,selected,lists.some(list => list.type===type) ? type : 'all');
+    }
+
     function showMoveDialog() {
       const user = auth.currentUser;
       const source = wordbooks.find(book => book.id===activeWordbookId);
@@ -3464,13 +3565,10 @@
       const lists = getActiveBookLists().sort(listOrder);
       const destinations = new Map(targets.map(book => [book.id,getBookLists(book.id)]));
       const selected = new Set();
-      let filter = 'all', first = false;
-      const visible = () => lists.filter(list => filter==='all' || list.type===filter);
+      let first = false;
       const position = (key,text) => '<button data-position="'+key+'"><span class="ld-stack '+key+'"><i></i><i></i><i></i></span>'+text+'</button>';
       const field = (id,text) => '<label class="ld-field" for="'+id+'">'+text+'</label><select id="'+id+'"></select>';
-      const body = '<div class="ld-split"><div class="ld-source"><div class="ld-line"><strong></strong><small>'+listStats(lists)+'</small></div>'+
-        '<div class="ld-filters"></div><div class="ld-line ld-all"><label><input type="checkbox">'+listText('全选当前范围','Select all shown')+
-        '</label><small>'+listText('创建时间 · 词数','Created · Words')+'</small></div><div class="ld-rows"></div></div>'+
+      const body = '<div class="ld-split">'+listPickerMarkup(lists)+
         '<div class="ld-target">'+field('ld-book',listText('目标单词本','Move to'))+field('ld-type',listText('目标分区','Destination section'))+
         '<span class="ld-field">'+listText('插入位置','Insert at')+'</span><div class="ld-options">'+position('first',listText('最前面','Beginning'))+
         position('last',listText('最后面','End'))+'</div><div class="ld-note" aria-live="polite"></div><p>'+
@@ -3492,18 +3590,11 @@
         document.querySelector('#wordbook-page .just-moved')?.scrollIntoView({ block:'center' });
       },true);
       ld('strong').textContent = source.name;
-      const book = ld('#ld-book'), section = ld('#ld-type'), all = ld('.ld-all input'), rows = ld('.ld-rows');
+      const book = ld('#ld-book'), section = ld('#ld-type');
       for (const target of targets) book.add(new Option(target.name,target.id));
       for (const kind of listTypes) section.add(new Option(sectionName(kind),kind));
       const buttons = [...listDialog.querySelectorAll('[data-position]')];
-      function update() {
-        const chosen = lists.filter(list => selected.has(list.docId));
-        const range = visible(), checked = range.filter(list => selected.has(list.docId)).length;
-        all.disabled = !range.length;
-        all.checked = !!checked && checked===range.length;
-        all.indeterminate = checked>0 && checked<range.length;
-        ld('.ld-ok').disabled = !chosen.length;
-        ld('.ld-chosen').textContent = listText('已选 ','Selected: ')+listStats(chosen);
+      function update(chosen = lists.filter(list => selected.has(list.docId))) {
         for (const btn of buttons) btn.setAttribute('aria-pressed',String((btn.dataset.position==='first')===first));
         const n = chosen.length, old = destinations.get(book.value).filter(list=>list.type===section.value).length;
         const incoming = '<span class="fresh">'+listText('移入 ','Incoming ')+n+'</span>';
@@ -3515,28 +3606,9 @@
           chosen.slice(0,4).map(list=>wordQty(list.words.length)).join(' / ')+(n>4?' …':'')+'</small>'
           : '<small>'+listText('勾选列表，预览移入后的编号。','Select lists to preview their new positions.')+'</small>');
       }
-      function draw() {
-        for (const btn of ld('.ld-filters').children) btn.setAttribute('aria-pressed',String(btn.dataset.filter===filter));
-        rows.replaceChildren();
-        for (const list of visible()) rows.appendChild(listPickerRow(list,selected,update));
-        if (!rows.children.length) rows.textContent = listText('此分区暂无列表','No lists in this section');
-        update();
-      }
-      for (const kind of ['all',...listTypes]) {
-        const btn = document.createElement('button');
-        btn.dataset.filter = kind;
-        btn.textContent = kind==='all' ? listText('全部 ','All ')+lists.length : sectionName(kind)+' '+lists.filter(list=>list.type===kind).length;
-        btn.onclick = () => { filter=kind; draw(); rows.scrollTop=0; };
-        ld('.ld-filters').appendChild(btn);
-      }
-      all.onchange = () => {
-        for (const list of visible()) if (all.checked) selected.add(list.docId); else selected.delete(list.docId);
-        draw();
-      };
+      bindListPicker(lists,selected,'all',update);
       for (const btn of buttons) btn.onclick = () => { first=btn.dataset.position==='first'; update(); };
-      book.onchange = section.onchange = update;
-      void readListDates(lists);
-      draw();
+      book.onchange = section.onchange = () => update();
     }
 
     let reviewMode = {};
@@ -3622,6 +3694,7 @@
           updateWordbookPage();
         };
         document.getElementById('move-'+type).onclick = showMoveDialog;
+        document.getElementById('export-'+type).onclick = () => showExportDialog(type);
         document.getElementById('clear-study-'+type).onclick = () => showClearMarksDialog(type);
         document.getElementById('rebalance-'+type).onclick = () => showRegroupDialog(type);
       }
@@ -3651,6 +3724,7 @@
         toggle.setAttribute('aria-pressed',String(showListDates));
         toggle.querySelector('span').textContent = showListDates ? '隐藏创建时间' : '显示创建时间';
         document.getElementById('move-'+type).disabled = !lists.length;
+        document.getElementById('export-'+type).disabled = !lists.some(list => list.words?.length);
         document.getElementById('rebalance-'+type).disabled = !sorted.length;
         total.textContent = window.vocabI18n.language === 'en' ? `${sorted.length} lists` : `${sorted.length} 组`;
         const completed = sorted.filter(list => list.studyCompletedAt).length;
@@ -6314,6 +6388,24 @@ async function syncSpeakingCaptureBeforeClear(uid) {
       resetAiChat();
     });
 
+    function parseWordFile(text) {
+      // Only file uploads need CSV quoting. Keep legacy unquoted input and AI text parsing intact.
+      text = text.replace(/^\uFEFF/,'');
+      if (!text.includes('"')) return parseImportLines(text);
+      const pair = /("(?:[^"]|"")*"|[^",\r\n]*),("(?:[^"]|"")*"|[^",\r\n]*)(?:\r\n?|\n|$)/y;
+      const decode = field => field.startsWith('"')
+        ? field.slice(1,-1).replace(/""/g,'"').replace(/^'(?='*\s*[=+@-])/,'')
+        : field.trim();
+      const rows = [];
+      while (pair.lastIndex < text.length) {
+        const match = pair.exec(text);
+        if (!match) return parseImportLines(text);
+        const en = decode(match[1]), zh = decode(match[2]);
+        if (en && zh) rows.push({en,zh});
+      }
+      return rows;
+    }
+
     document.getElementById('import-file-btn').addEventListener('click', async () => {
       const fileInput = document.getElementById('csv-file');
       const groupSizeInput = document.getElementById('csv-group-size');
@@ -6325,7 +6417,7 @@ async function syncSpeakingCaptureBeforeClear(uid) {
       const reader = new FileReader();
       reader.onload = async function(e) {
         const text = e.target.result;
-        const words = parseImportLines(text);
+        const words = parseWordFile(text);
         if (words.length === 0) return showModal('文件内容为空或格式不正确');
         try {
           await appendNewLists(words, groupSize, bookId);
