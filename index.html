@@ -104,20 +104,6 @@
     header { margin-bottom: 20px; }
     .view > header { padding-right: 0; }
     header h1, header h2 { margin: 0; font-size: 24px; }
-    .app-version {
-      display: inline-flex;
-      align-items: center;
-      margin-left: 10px;
-      padding: 4px 9px;
-      border: 1px solid var(--report-border);
-      border-radius: 999px;
-      background: var(--panel);
-      color: var(--muted);
-      font-size: 12px;
-      font-weight: 700;
-      line-height: 1;
-      white-space: nowrap;
-    }
     .back-btn {
       background: none;
       border: none;
@@ -146,7 +132,6 @@
       cursor: pointer;
       box-shadow: 0 6px 18px var(--shadow);
     }
-    .dashboard-header-actions { display: flex; gap: 10px; }
     .dashboard-feature {
       display: grid;
       grid-template-columns: minmax(0, 1fr) auto;
@@ -401,7 +386,6 @@
       color: var(--text);
     }
     .ai-btn:disabled { opacity: 0.55; cursor: wait; }
-    .ai-settings-toggle { margin-left: auto; font-size: 19px; line-height: 1; }
     .ai-progress-wrap {
       display: flex;
       align-items: center;
@@ -597,12 +581,6 @@
     [hidden] { display: none !important; }
     .preview-toolbar { display: flex; gap: 12px; align-items: center; margin-bottom: 16px; }
     .preview-toolbar button { font-size: 24px; }
-    .settings-wrap { position: relative; }
-    #home-settings-toggle { font-size: 30px; padding: 8px 14px; }
-    #home-settings-menu { position: absolute; right: 0; top: 100%; z-index: 20; min-width: 200px; padding: 12px; border-radius: 14px; background: var(--panel); box-shadow: 0 8px 24px #0003; }
-    #home-settings-menu button { display: block; width: 100%; padding: 12px; text-align: left; }
-    .language-setting { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 12px; }
-    #ui-language { width: auto; min-width: 110px; margin: 0; padding: 8px; border: 1px solid var(--panel-light); border-radius: 10px; background: var(--panel-dark); color: var(--text); font: inherit; }
     .file-import-control { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-bottom: 16px; }
     .file-import-control .ai-btn { margin: 0; cursor: pointer; }
     .file-input-native { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); }
@@ -715,13 +693,11 @@
     #app-sidebar nav button:hover { background:var(--panel-light); color:var(--text); }
     #sidebar-footer { margin-top:auto; border-top:1px solid var(--soft-border); padding-top:16px; }
     #sidebar-footer #home-settings-toggle { font-size:16px; padding:10px 14px; }
-    #sidebar-footer #home-settings-menu { top:auto; bottom:100%; left:0; right:auto; border:1px solid var(--panel-light); }
     .view:not(#auth-page) { margin-left:220px; padding:40px clamp(24px,4vw,64px); max-width:1660px; }
     header h1,#main-page header h1 { font-size:32px; line-height:1.2; font-weight:700; letter-spacing:-1px; }
     header h2 { font-size:27px; letter-spacing:-.6px; }
     .view > header { min-height:40px; margin-bottom:22px; }
     #main-page header { margin-bottom:8px; }
-    .app-version { background:none; border:none; font-weight:400; padding:0; font-size:11px; }
     .overview-intro { color:var(--muted); font-size:17px; margin:0 0 30px; }
     .overview-top { display:grid; grid-template-columns:1.1fr 1fr; gap:22px; }
     .wordbook-section,.continue-card,.ai-card,#study-single,.login-container,.modal-content { border-radius:12px; box-shadow:none; }
@@ -814,9 +790,8 @@
       .sidebar-brand { margin:0 8px 0 0; } .sidebar-brand .brand-mark { width:28px; height:30px; } .sidebar-brand div { display:none; }
       #app-sidebar nav { display:flex; flex:1; gap:2px; } #app-sidebar nav button { padding:9px 8px; font-size:12px; white-space:nowrap; }
       #sidebar-footer { margin:0; padding:0; border:0; } #sidebar-footer #home-settings-toggle { padding:7px; font-size:19px; } #home-settings-toggle span { display:none; }
-      #sidebar-footer #home-settings-menu { bottom:auto; top:100%; left:auto; right:0; }
       .view:not(#auth-page) { margin-left:0; padding:86px 18px 28px; }
-      header h1,#main-page header h1 { font-size:28px; } header h2 { font-size:23px; } .app-version { font-size:9px; margin-left:8px; }
+      header h1,#main-page header h1 { font-size:28px; } header h2 { font-size:23px; }
       #main-page header > div:first-child { flex-wrap:wrap; gap:4px; } .overview-intro { font-size:15px; }
       .continue-card,#checkin-card { padding:22px; } .overview-calendar { grid-template-columns:1fr; gap:14px; } .calendar-navigation { margin:18px 0; }
       .calendar-legend { margin-bottom:0; } .calendar-weekdays,.calendar-grid { gap:4px; } .calendar-cell { min-height:40px; }
@@ -835,17 +810,10 @@
     #app-sidebar nav button { display:flex; align-items:center; gap:16px; font-size:17px; padding:14px 16px; min-height:52px; }
     #app-sidebar nav svg { width:23px; height:23px; flex-shrink:0; fill:none; stroke:currentColor; stroke-width:1.6; stroke-linecap:round; stroke-linejoin:round; }
     #sidebar-footer { display:flex; flex-direction:column; gap:16px; }
-    #sidebar-footer .settings-wrap { order:0; }
-    #sidebar-language { order:1; display:flex; align-items:center; gap:10px; padding:8px 12px; border-top:1px solid var(--panel-light); color:var(--muted); }
-    #sidebar-language button { background:none; border:0; color:var(--muted); font-size:14px; padding:6px 2px; cursor:pointer; }
-    #sidebar-language button[aria-pressed="true"] { color:var(--text); font-weight:650; }
     #main-page header h1 { font-size:46px; letter-spacing:-1.5px; margin:0; }
     .overview-heading { display:block !important; }
     #overview-date { margin:0 0 8px; font-size:12px; letter-spacing:1.5px; text-transform:uppercase; }
-    .overview-heading .app-version { position:absolute; right:0; top:54px; display:block; margin:0; font-size:10px; }
-    #main-page header .dashboard-header-actions { display:none; }
     #main-page header { align-items:flex-start; position:relative; }
-    .profile-mark { display:grid; place-items:center; width:44px; height:44px; border-radius:50%; background:var(--panel-dark); font-size:20px; margin-left:auto; }
     .overview-intro { font-size:20px; margin-bottom:30px; }
     #checkin-card,.continue-card { padding:28px; min-height:360px; }
     #checkin-card h2,.continue-card h2 { font-size:22px; font-weight:650; }
@@ -956,8 +924,8 @@
     @media(max-width:700px) {
       #app-sidebar { width:100%; height:64px; padding:8px 10px; }.view:not(#auth-page) { margin-left:0; padding:88px 18px 28px; }
       #app-sidebar nav button { gap:5px; font-size:11px; padding:8px 6px; min-height:42px; }#app-sidebar nav svg { width:18px; height:18px; }
-      #sidebar-footer { gap:0; border:0; }#sidebar-language { display:none; }.sidebar-brand { margin:0 4px 0 0; }
-      #main-page header h1 { font-size:36px; }.overview-intro { font-size:16px; }.profile-mark { width:34px; height:34px; font-size:16px; }
+      #sidebar-footer { gap:0; border:0; }.sidebar-brand { margin:0 4px 0 0; }
+      #main-page header h1 { font-size:36px; }.overview-intro { font-size:16px; }
       #checkin-card,.continue-card { min-height:0; padding:22px; }.checkin-hero { min-height:140px; }.streak-number { font-size:64px; }.streak-unit { font-size:26px; }.checkin-flame { width:36px; height:52px; }
       #checkin-card h2,.continue-card h2 { font-size:20px; }#checkin-status { font-size:15px; }.checkin-date { font-size:12px; }
       #continue-book { font-size:26px; }#continue-study { min-width:0; width:100%; }.overview-calendar { grid-template-columns:1fr; }.calendar-cell span { font-size:14px; }
@@ -1157,6 +1125,68 @@
       #wordbook-page .word-section-tabs button { padding-inline:4px; }
     }
   </style>
+  <style>
+    #home-settings-toggle, #logout-btn, .setting-row {
+      display:flex; align-items:center; gap:13px; background:none; color:var(--text);
+      font:inherit; font-size:16px; text-align:left; border:0; margin:0; padding:14px 20px; width:100%;
+    }
+    #home-settings-toggle, #logout-btn, button.setting-row, summary.setting-row { cursor:pointer; }
+    #home-settings-toggle svg, #settings-page svg { width:21px; height:21px; flex:none; fill:none; stroke:currentColor; stroke-width:1.65; stroke-linecap:round; stroke-linejoin:round; }
+    #home-settings-toggle, #logout-btn { border-radius:8px; color:var(--muted); }
+    #home-settings-toggle:hover, #home-settings-toggle[aria-current], #logout-btn:hover { color:var(--text); background:var(--panel-light); }
+    #home-settings-toggle[aria-current] { font-weight:650; }
+    #release-info { color:var(--muted); padding:15px 14px 0; border-top:1px solid var(--panel-light); font-size:12px; font-variant-numeric:tabular-nums; line-height:1.65; }
+    #release-info strong { font-size:14px; font-weight:600; color:var(--text); }
+    #release-info time { white-space:nowrap; }
+    .settings-shell { max-width:740px; margin-inline:auto; }
+    #settings-back { margin:0 0 16px; padding:4px 0; color:var(--muted); }
+    .settings-shell header { margin:0; }
+    .settings-shell h1 { font-family:var(--font-display); font-size:40px; letter-spacing:-.7px; }
+    .settings-shell h2 { font-size:15px; margin:25px 0 10px 2px; font-weight:600; }
+    .setting-group { background:var(--panel); border:1px solid var(--report-border); border-radius:13px; overflow:hidden; }
+    .setting-group > * + * { border-top:1px solid var(--report-border); }
+    .setting-row { min-height:62px; font-weight:500; }
+    .setting-row svg { color:var(--muted); }
+    .setting-row.forward:hover { background:var(--panel-dark); }
+    .setting-row.forward:focus-visible { outline:2px solid var(--list-accent); outline-offset:-3px; }
+    .setting-row.forward > span:first-of-type { margin-right:auto; }
+    .setting-meta { color:var(--muted); font-size:14px; font-weight:400; }
+    summary.setting-row { list-style:none; }
+    summary.setting-row::-webkit-details-marker { display:none; }
+    .forward::after { content:""; border:solid var(--muted); border-width:1.5px 1.5px 0 0; width:7px; height:7px; transform:rotate(45deg); margin-right:3px; flex:none; }
+    details[open] .forward::after { transform:rotate(135deg); }
+    .setting-choice { margin-left:auto; display:grid; grid-template-columns:1fr 1fr; gap:3px; background:var(--panel-dark); border-radius:9px; padding:4px; }
+    .setting-choice label { position:relative; cursor:pointer; margin:0; }
+    .setting-choice input { position:absolute; width:1px; height:1px; opacity:0; margin:0; }
+    .setting-choice span { display:grid; place-items:center; min-width:92px; min-height:34px; border-radius:6px; font-size:14px; color:var(--muted); }
+    .setting-choice :checked + span { color:var(--text); background:var(--panel); font-weight:600; box-shadow:0 1px 4px #0002; }
+    .setting-choice :focus-visible + span { outline:2px solid var(--list-accent); }
+    .api-content { padding:4px 20px 20px 54px; font-size:14px; }
+    .api-content .ai-input { display:block; margin:8px 0; width:100%; }
+    .api-content .ai-note { margin:0; line-height:1.6; }
+    .api-buttons { display:flex; gap:8px; justify-content:flex-end; margin-top:14px; }
+    #logout-btn { width:auto; font-size:15px; margin:22px 0 0; }
+    @media(max-width:700px) {
+      #sidebar-footer { flex:none; }
+      #sidebar-footer #release-info { display:none; }
+      #settings-release #release-info { display:flex; flex-wrap:wrap; align-items:center; gap:10px; padding:14px 0; margin-top:18px; }
+      .settings-shell h1 { font-size:34px; }
+      .setting-row { padding:12px 14px; gap:10px; font-size:15px; }
+      .setting-choice span { min-width:72px; min-height:36px; }
+      .api-content { padding:4px 14px 16px; }
+      #logout-btn { padding:12px 14px; }
+    }
+    @media(max-width:430px) {
+      #app-sidebar nav button { flex-direction:column; justify-content:center; gap:3px; flex:1; padding:4px 2px; }
+      #app-sidebar .sidebar-brand { margin:0; }
+    }
+    @media(max-width:380px) {
+      #app-sidebar { gap:4px; padding-inline:6px; }
+      .setting-row { padding-inline:10px; gap:6px; font-size:14px; }
+      .setting-choice span { min-width:62px; font-size:13px; }
+      .setting-meta { font-size:12px; }
+    }
+  </style>
 </head>
 <body>
 
@@ -1186,28 +1216,19 @@
       <button id="nav-wordbooks" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5C8 2 4 3 2 4v17c3-2 7-2 10 0 3-2 7-2 10 0V4c-3-1-7-2-10 1Zm0 0v16"/></svg><span>全部单词本</span></button>
       <button id="open-ai-organizer" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l4 4v14H6Zm9 0v5h4M9 12h7M9 16h7"/></svg><span>AI 整理</span></button>
     </nav>
-    <div id="sidebar-footer"><div id="sidebar-language" role="group" aria-label="界面语言"><button id="sidebar-zh" type="button" lang="zh-CN">中文</button><span aria-hidden="true">/</span><button id="sidebar-en" type="button" lang="en">EN</button></div></div>
+    <div id="sidebar-footer">
+      <button id="home-settings-toggle" type="button" title="设置" aria-label="设置"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 3h4l.6 2.3 1.6.9 2.4-.6 2 3.5-1.7 1.8v2.2l1.7 1.8-2 3.5-2.4-.6-1.6.9L14 21h-4l-.6-2.3-1.6-.9-2.4.6-2-3.5 1.7-1.8v-2.2L3.4 9.1l2-3.5 2.4.6 1.6-.9ZM15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0Z"/></svg><span>设置</span></button>
+      <div id="release-info">
+        <strong id="app-version">v10.3</strong>
+        <div><span>更新时间</span> <time id="release-time" datetime="2026-12-27T13:36:00Z">2026-12-27 13:36</time></div>
+      </div>
+    </div>
   </aside>
   <div id="main-page" class="view">
     <header>
       <div class="overview-heading">
         <p id="overview-date" class="eyebrow" data-user-content></p>
         <h1>总览</h1>
-        <span id="main-app-version" class="app-version">v2026.12.27.1258</span>
-      </div>
-      <span class="profile-mark" aria-label="个人空间">J</span>
-      <div class="dashboard-header-actions">
-        <div class="settings-wrap">
-          <button id="home-settings-toggle" class="icon-btn" title="设置" aria-label="设置" aria-expanded="false">⚙ <span>设置</span></button>
-          <div id="home-settings-menu" hidden>
-            <button id="open-review-mode" class="icon-btn" type="button">复习模式</button>
-            <button id="open-ai-settings" class="icon-btn">大模型搜索API设置</button>
-            <button id="open-ai-failures" class="icon-btn" type="button">报告失败记录</button>
-            <button id="theme-toggle" class="icon-btn" type="button">切换浅色</button>
-            <label class="language-setting" for="ui-language"><span>语言</span><select id="ui-language" aria-label="界面语言"><option value="zh-CN">中文</option><option value="en">English</option></select></label>
-            <button id="logout-btn" class="icon-btn">退出登录</button>
-          </div>
-        </div>
       </div>
     </header>
     <p id="session-persistence-note" class="auth-note" hidden></p>
@@ -1393,7 +1414,6 @@
     <header style="display:flex; align-items:center;">
       <button id="ai-back" class="back-btn">← 返回</button>
       <h2>AI 单词整理</h2>
-      <span id="app-version" class="app-version">v2026.12.27.1258</span>
     </header>
     <div class="ai-workspace">
       <div class="ai-card ai-generate-card">
@@ -1478,18 +1498,55 @@
     </div>
   </div>
 
-  <div id="ai-settings-page" class="view">
-    <header style="display:flex; align-items:center;">
-      <button id="ai-settings-back" class="back-btn">← 返回</button>
-      <h2>大模型搜索API设置</h2>
-    </header>
-    <div class="ai-card">
-      <p class="ai-note">目前支持 deepseek-flash；ChatGPT 等其他 AI 模型需要另外接入，暂不能直接使用其 API Key。API Key 只保存在当前浏览器，不会写进网页或上传到 Firebase；调用模型时会发送给对应的 API 服务。</p>
-      <div class="ai-actions">
-        <input id="deepseek-api-key" class="ai-input" type="password" placeholder="输入 DeepSeek API Key（sk-...）" style="flex:1; margin-bottom:0;" />
-        <button id="save-api-key" class="ai-btn secondary">保存 Key</button>
-        <button id="clear-api-key" class="ai-btn secondary">清除</button>
-      </div>
+  <div id="settings-page" class="view">
+    <div class="settings-shell">
+      <button id="settings-back" class="back-btn" type="button">← 返回</button>
+      <header><h1>设置</h1></header>
+      <section aria-labelledby="display-title">
+        <h2 id="display-title">界面</h2>
+        <div class="setting-group">
+          <div class="setting-row">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0ZM3 12h18M12 3c5 5 5 13 0 18-5-5-5-13 0-18Z"/></svg><span id="language-label">语言</span>
+            <div id="ui-language" class="setting-choice" role="radiogroup" aria-labelledby="language-label">
+              <label lang="zh-CN"><input id="lang-zh-CN" name="language" type="radio" value="zh-CN"><span>中文</span></label>
+              <label lang="en"><input id="lang-en" name="language" type="radio" value="en"><span>English</span></label>
+            </div>
+          </div>
+          <div class="setting-row">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 14A9 9 0 0 1 10 3.2 9 9 0 1 0 20.8 14Z"/></svg><span id="theme-label">外观</span>
+            <div id="theme-toggle" class="setting-choice" role="radiogroup" aria-labelledby="theme-label">
+              <label><input id="theme-light" name="theme" type="radio" value="light"><span>浅色</span></label>
+              <label><input id="theme-dark" name="theme" type="radio" value="dark"><span>深色</span></label>
+            </div>
+          </div>
+        </div>
+      </section>
+      <section aria-labelledby="study-settings-title">
+        <h2 id="study-settings-title">学习偏好</h2>
+        <div class="setting-group">
+          <button id="open-review-mode" class="setting-row forward" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h7m4 0h5M4 17h3m4 0h9M15 7a2 2 0 1 1-4 0 2 2 0 1 1 4 0ZM11 17a2 2 0 1 1-4 0 2 2 0 1 1 4 0Z"/></svg><span>复习模式</span><span id="review-setting-state" class="setting-meta"></span></button>
+        </div>
+      </section>
+      <section aria-labelledby="ai-services-title">
+        <h2 id="ai-services-title">AI 服务</h2>
+        <div class="setting-group">
+          <details id="api-preferences">
+            <summary id="open-ai-settings" class="setting-row forward"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 13a5.5 5.5 0 1 1 2.6 2.6L9 20H4v-4l4-4M16 8h.01"/></svg><span>模型 API 设置</span><span class="setting-meta">DeepSeek</span></summary>
+            <div class="api-content">
+              <label for="deepseek-api-key">DeepSeek API Key</label>
+              <input id="deepseek-api-key" class="ai-input" type="password" autocomplete="off" spellcheck="false" placeholder="输入 DeepSeek API Key（sk-...）">
+              <p class="ai-note">目前支持 deepseek-flash；ChatGPT 等其他 AI 模型需要另外接入，暂不能直接使用其 API Key。API Key 只保存在当前浏览器，不会写进网页或上传到 Firebase；调用模型时会发送给对应的 API 服务。</p>
+              <div class="api-buttons">
+                <button id="clear-api-key" class="ai-btn secondary" type="button">清除</button>
+                <button id="save-api-key" class="ai-btn" type="button">保存 Key</button>
+              </div>
+            </div>
+          </details>
+          <button id="open-ai-failures" class="setting-row forward" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 1 2.5 6M3 6v6h6M12 7v5l3 2"/></svg><span>报告失败记录</span></button>
+        </div>
+      </section>
+      <button id="logout-btn" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4H4v16h6M9 12h12m-4-4 4 4-4 4"/></svg><span>退出登录</span></button>
+      <div id="settings-release"></div>
     </div>
   </div>
 
@@ -1598,7 +1655,9 @@
         '语言': 'Language', '界面语言': 'Interface language', '设置': 'Settings',
         '正在打开…': 'Opening…', '重试': 'Retry', '打开时间较长，请检查网络后重试。': 'This is taking longer than usual. Check your connection and retry.',
         '请使用邮箱注册或登录': 'Sign in or register with your email', '邮箱': 'Email', '密码': 'Password', '登录': 'Sign in', '注册': 'Register',
-        '大模型搜索API设置': 'AI Model API Settings', '报告失败记录': 'Report failures', '切换浅色': 'Switch to light mode', '切换深色': 'Switch to dark mode', '退出登录': 'Sign out',
+        '界面':'Display', '外观':'Appearance', '浅色':'Light', '深色':'Dark', '更新时间':'Updated',
+        '学习偏好':'Study preferences', 'AI 服务':'AI services', '已开启':'On', '已关闭':'Off',
+        '模型 API 设置':'Model API settings', '报告失败记录': 'Report failures', '切换浅色': 'Switch to light mode', '切换深色': 'Switch to dark mode', '退出登录': 'Sign out',
         '重新读取单词本': 'Reload wordbooks', 'AI 单词整理': 'AI Vocabulary Organizer', '打开 AI 单词整理': 'Open AI Organizer',
         '翻译、润色和整理口语表达，生成报告后可选择导入到任意单词本。': 'Translate, polish and organize spoken expressions, then import them into any wordbook.',
         '英语背诵打卡': 'English Study Streak', '打卡设置': 'Streak settings', '手动重置打卡记录': 'Reset current streak', '查看历史打卡记录': 'View check-in history',
@@ -1640,7 +1699,7 @@
         '主导航': 'Main navigation', '总览': 'Overview', '每天一点，慢慢积累。': 'Your learning, one day at a time.',
         '全部单词本': 'Wordbooks', 'AI 整理': 'AI Organizer',
         '单词分区': 'Word sections',
-        '个人空间': 'Personal space', '导入单词': 'Import words', '背诵设置': 'Study options', '更多操作': 'More actions',
+        '导入单词': 'Import words', '背诵设置': 'Study options', '更多操作': 'More actions',
         '继续学习': 'Continue learning', '最近打开': 'Last opened', '准备学习 →': 'Prepare to study →', '学习 →': 'Study →',
         '打开单词本 →': 'Open wordbook →',
         '进入单词本后，自由选择要学习的 List。': 'Choose any list inside your wordbook.',
@@ -1734,7 +1793,7 @@
         '校对结果与原始输入条数不一致': 'The reviewed item count does not match the input', 'AI 校对没有返回有效内容': 'The AI review returned invalid content',
         '报告同步失败': 'Could not sync report', '删除报告失败': 'Could not delete report', '报告已生成，但同步到 Firebase 失败': 'Report generated, but could not sync to Firebase',
         '没有可以保存的导入段落': 'No import text to save', '请先生成一次整理报告': 'Generate a report first', '保存失败': 'Save failed', '已保存当前导入段落修改': 'Import text changes saved',
-        'API Key 已保存到当前浏览器': 'API key saved in this browser', 'API Key 已清除': 'API key cleared', '请先输入需要整理的内容': 'Enter some content to organize first',
+        'API Key 已保存到当前浏览器': 'API key saved in this browser', 'API Key 已清除': 'API key cleared', '无法访问浏览器存储':'Browser storage is unavailable.', '请先输入需要整理的内容': 'Enter some content to organize first',
         '正在同步报告...': 'Syncing reports…', '正在生成第一批报告...': 'Generating the first batch…', 'AI 返回的报告或导入条数不完整': 'The AI returned an incomplete report or import list', '生成失败': 'Generation failed',
         'AI 输出达到长度上限，内容被截断': 'The AI output reached its length limit and was truncated',
         '正在生成，历史切换已暂停': 'Generating — history navigation is paused',
@@ -1849,7 +1908,7 @@
         language = value === 'en' ? 'en' : 'zh-CN';
         try { localStorage.setItem('vocabLanguage', language); } catch { /* Still allow switching when storage is blocked. */ }
         document.documentElement.lang = language;
-        document.getElementById('ui-language').value = language;
+        document.getElementById('lang-'+language).checked = true;
         observer.disconnect();
         localize();
         localize(document.querySelector('title'));
@@ -1967,7 +2026,7 @@
     const wordbookPage = document.getElementById('wordbook-page');
     const importPage = document.getElementById('import-page');
     const aiPage = document.getElementById('ai-page');
-    const aiSettingsPage = document.getElementById('ai-settings-page');
+    const settingsPage = document.getElementById('settings-page');
     const modePage = document.getElementById('mode-page');
     const studyPage = document.getElementById('study-page');
     const previewPage = document.getElementById('preview-page');
@@ -1986,12 +2045,12 @@
     let overviewMonthOffset = 0;
     let recentStudyList = null;
     let recentStudyUid = null;
-    document.getElementById('sidebar-footer').appendChild(document.querySelector('.settings-wrap'));
+
 
     function updateSidebar(page) {
       renderOverviewDetails();
-      const selected = page === mainPage ? 'nav-overview' : [aiPage, aiSettingsPage, importPage].includes(page) ? 'open-ai-organizer' : 'nav-wordbooks';
-      for (const id of ['nav-overview', 'nav-wordbooks', 'open-ai-organizer']) {
+      const selected = page === mainPage ? 'nav-overview' : page === settingsPage ? 'home-settings-toggle' : [aiPage, importPage].includes(page) ? 'open-ai-organizer' : 'nav-wordbooks';
+      for (const id of ['nav-overview', 'nav-wordbooks', 'open-ai-organizer', 'home-settings-toggle']) {
         const button = document.getElementById(id);
         if (id === selected) button.setAttribute('aria-current', 'page');
         else button.removeAttribute('aria-current');
@@ -2004,16 +2063,6 @@
       const parts = formatter.formatToParts(new Date());
       const part = type => parts.find(value => value.type === type)?.value || '';
       document.getElementById('overview-date').textContent = english ? `${part('weekday')}, ${part('day')} ${part('month')}` : formatter.format(new Date());
-      document.getElementById('sidebar-zh').setAttribute('aria-pressed', String(!english));
-      document.getElementById('sidebar-en').setAttribute('aria-pressed', String(english));
-    }
-    for (const [id,language] of [['sidebar-zh','zh-CN'],['sidebar-en','en']]) {
-      document.getElementById(id).addEventListener('click', () => {
-        window.vocabI18n.setLanguage(language);
-        renderOverviewDetails(); renderContinueLearning(); renderStudyDashboard();
-        if (currentList) renderModeContext(currentList);
-        updateWordbookPage();
-      });
     }
 
     function decorateStreakCounter(node, value) {
@@ -2165,9 +2214,11 @@
 
     function showPage(page) {
       closeCheckinSettings();
-      document.getElementById('home-settings-menu').hidden = true;
-      document.getElementById('home-settings-toggle').setAttribute('aria-expanded', 'false');
-      [mainPage, libraryPage, wordbookPage, importPage, aiPage, aiSettingsPage, modePage, studyPage, previewPage].forEach(p => {
+      if (document.documentElement.dataset.screen === 'settings-page' && page !== settingsPage) {
+        closeApiPreferences();
+        settingsReturnPage = null;
+      }
+      [mainPage, libraryPage, wordbookPage, importPage, aiPage, settingsPage, modePage, studyPage, previewPage].forEach(p => {
         if (p) p.classList.remove('active');
       });
       if (page) page.classList.add('active');
@@ -2199,8 +2250,7 @@
       const safeTheme = theme === 'light' ? 'light' : 'dark';
       document.documentElement.dataset.theme = safeTheme;
       try { localStorage.setItem('vocabTheme', safeTheme); } catch { /* Storage may be disabled by the browser. */ }
-      themeToggle.textContent = safeTheme === 'dark' ? '切换浅色' : '切换深色';
-      themeToggle.setAttribute('aria-label', themeToggle.textContent);
+      document.getElementById('theme-'+safeTheme).checked = true;
     }
 
     applyTheme(document.documentElement.dataset.theme || 'dark');
@@ -2248,8 +2298,8 @@
       if (auth.currentUser) loadSignedInUser(auth.currentUser, ++authNavigationVersion);
     });
 
-    themeToggle.addEventListener('click', async () => {
-      const nextTheme = document.documentElement.dataset.theme === 'light' ? 'dark' : 'light';
+    themeToggle.addEventListener('change', async event => {
+      const nextTheme = event.target.value;
       applyTheme(nextTheme);
       const user = auth.currentUser;
       if (!user) return;
@@ -2297,6 +2347,8 @@
     onAuthStateChanged(auth, async (user) => {
       const version = ++authNavigationVersion;
       resetListTools();
+      settingsReturnPage = null;
+      closeApiPreferences();
       aiReportsRequest = null;
       aiSourceDraft.setUser(user?.uid || null);
       startSpeakingCapture(user?.uid || null);
@@ -2354,7 +2406,7 @@
         passwordInput.value = '';
         authPage.hidden = false;
         authPage.style.display = 'flex';
-        [mainPage, libraryPage, wordbookPage, importPage, aiPage, aiSettingsPage, modePage, studyPage, previewPage].forEach(p => {
+        [mainPage, libraryPage, wordbookPage, importPage, aiPage, settingsPage, modePage, studyPage, previewPage].forEach(p => {
           if (p) p.classList.remove('active');
         });
       }
@@ -3664,13 +3716,12 @@
     let reviewMode = {};
     function applyReviewPreferences(preferences) {
       reviewMode = preferences?.reviewMode || {};
+      renderReviewSetting();
     }
 
     function showReviewSettings() {
       const user = auth.currentUser;
       if (!user) return;
-      document.getElementById('home-settings-menu').hidden = true;
-      document.getElementById('home-settings-toggle').setAttribute('aria-expanded','false');
       const skip = new Set(reviewMode.skip || []), direct = new Set(reviewMode.direct || []);
       const skipLabel = listText('不复习','Skip review'), directLabel = listText('直接背','Start directly');
       showListDialog(listText('复习模式','Review mode'),
@@ -4289,17 +4340,41 @@
         modalConfirm.click();
       }
     });
-    document.getElementById('home-settings-toggle').addEventListener('click', () => {
-      const menu = document.getElementById('home-settings-menu');
-      menu.hidden = !menu.hidden;
-      document.getElementById('home-settings-toggle').setAttribute('aria-expanded', String(!menu.hidden));
-    });
-    document.addEventListener('click', event => {
-      if (!event.target.closest('.settings-wrap')) {
-        document.getElementById('home-settings-menu').hidden = true;
-        document.getElementById('home-settings-toggle').setAttribute('aria-expanded', 'false');
+    let settingsReturnPage = null;
+    function bindSettingsNavigation() {
+      const release = document.getElementById('release-info');
+      const mobile = window.matchMedia('(max-width:700px)');
+      function placeRelease() {
+        document.getElementById(mobile.matches ? 'settings-release' : 'sidebar-footer').appendChild(release);
       }
-    });
+      placeRelease();
+      mobile.addEventListener('change', placeRelease);
+      const stamp = document.getElementById('release-time');
+      const time = new Date(stamp.dateTime);
+      const pad = n => String(n).padStart(2,'0');
+      stamp.textContent = time.getFullYear()+'-'+pad(time.getMonth()+1)+'-'+pad(time.getDate())+' '+pad(time.getHours())+':'+pad(time.getMinutes());
+      document.getElementById('home-settings-toggle').addEventListener('click', () => {
+        if (settingsPage.classList.contains('active') || previewState?.saving) return;
+        if (previewHasChanges()) return showModal('请先保存或取消当前编辑，再切换页面。');
+        settingsReturnPage = document.querySelector('.view.active');
+        renderReviewSetting();
+        showPage(settingsPage);
+      });
+      document.getElementById('settings-back').addEventListener('click', () => {
+        showPage(settingsReturnPage || mainPage);
+      });
+    }
+
+    function renderReviewSetting() {
+      document.getElementById('review-setting-state').textContent = reviewMode.enabled === false ? '已关闭' : '已开启';
+    }
+
+    function closeApiPreferences() {
+      document.getElementById('api-preferences').open = false;
+      document.getElementById('deepseek-api-key').value = '';
+    }
+
+    bindSettingsNavigation();
     document.getElementById('preview-edit').addEventListener('click', () => {
       const state = previewState;
       if (!state || state.saving) return;
@@ -4369,11 +4444,14 @@
     });
     document.getElementById('specific-list-type').addEventListener('change', renderSpecificListOptions);
     document.getElementById('append-target-wordbook').addEventListener('change', renderSpecificListOptions);
-    document.getElementById('open-ai-settings').addEventListener('click', () => {
-      document.getElementById('deepseek-api-key').value = localStorage.getItem('deepseekApiKey') || '';
-      showPage(aiSettingsPage);
+    document.getElementById('api-preferences').addEventListener('toggle', event => {
+      const input = document.getElementById('deepseek-api-key');
+      input.value = '';
+      if (event.currentTarget.open) {
+        try { input.value = localStorage.getItem('deepseekApiKey') || ''; }
+        catch { showModal('无法访问浏览器存储'); }
+      }
     });
-    document.getElementById('ai-settings-back').addEventListener('click', () => showPage(mainPage));
 
     const AI_MODEL = 'deepseek-flash';
     const AI_URL = 'https://api.deepseek.com/chat/completions';
@@ -5628,12 +5706,14 @@ NO`;
     document.getElementById('save-api-key').addEventListener('click', () => {
       const key = document.getElementById('deepseek-api-key').value.trim();
       if (!key) return showModal('请输入 DeepSeek API Key');
-      localStorage.setItem('deepseekApiKey', key);
+      try { localStorage.setItem('deepseekApiKey', key); }
+      catch { return showModal('无法访问浏览器存储'); }
       showModal('API Key 已保存到当前浏览器');
     });
 
     document.getElementById('clear-api-key').addEventListener('click', () => {
-      localStorage.removeItem('deepseekApiKey');
+      try { localStorage.removeItem('deepseekApiKey'); }
+      catch { return showModal('无法访问浏览器存储'); }
       document.getElementById('deepseek-api-key').value = '';
       showModal('API Key 已清除');
     });
@@ -6206,8 +6286,6 @@ async function syncSpeakingCaptureBeforeClear(uid) {
     async function showReportFailures() {
       const user = auth.currentUser;
       if (!user) return;
-      document.getElementById('home-settings-menu').hidden = true;
-      document.getElementById('home-settings-toggle').setAttribute('aria-expanded','false');
       showListDialog(listText('报告失败记录','Report failures'),'<div class="ld-body ld-log"></div>','',null);
       const body = ld('.ld-log');
       const local = localFailures(user.uid);
