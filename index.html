@@ -926,6 +926,8 @@
     .report-title { font-size:23px; }.report-text-block,.report-section p,.report-list { font-size:16px; line-height:1.7; }
     #checkin-card[data-state="active"] .checkin-flame { color:#dc422c; opacity:1; }
     #checkin-card[data-state="active"] .checkin-flame path { fill:#ed5136; stroke:#cf3d28; }
+    #checkin-card[data-progress="half"] .checkin-flame { opacity:1; }
+    #checkin-card[data-progress="half"] .checkin-flame path { fill:url(#half-flame); stroke:#dd692c; }
     @media(max-width:1200px) { .list-study { font-size:13px; }.list-actions { gap:3px; } .list-copy { padding-left:34px; }.list-name { font-size:17px; } }
     @media(max-width:1000px) { #app-sidebar { width:200px; }.view:not(#auth-page) { margin-left:200px; padding:30px; }.overview-top { grid-template-columns:1fr; }#wordbook-page .list-container { grid-template-columns:1fr; }#wordbook-page .list-item { grid-column:1 !important; grid-row:auto !important; } }
     @media(max-width:700px) {
@@ -954,6 +956,10 @@
     }
     .list-last-completed { cursor:default; }
     .list-last-completed .review-badge { background:var(--list-tint); color:var(--list-accent); }
+    .list-last-completed .review-badge.pending { background:#ffedaa; color:#715000; }
+    :root[data-theme="dark"] .list-last-completed .review-badge.pending { background:#514015; color:#ffe193; }
+    .list-last-completed .review-badge.upcoming { background:#dfedff; color:#2056a1; }
+    :root[data-theme="dark"] .list-last-completed .review-badge.upcoming { background:#213b5b; color:#afd4ff; }
     #import-page { max-width:1180px; margin-inline:auto; }
     #import-page > header { gap:16px; margin-bottom:24px; flex-wrap:wrap; }
     #import-page > header h2 { font-size:clamp(28px,3vw,38px); margin:0; }
@@ -1006,10 +1012,14 @@
     #list-dialog::backdrop,#review-prompt::backdrop { background:#211f1b63; backdrop-filter:blur(2px); }
     #review-prompt { padding:24px; }
     #review-prompt h2 { margin:0 0 18px; font:700 25px/1.25 var(--font-display); }
-    .review-summary { padding:16px; border-radius:10px; background:var(--list-tint); color:var(--list-accent); }
-    #review-previous { display:block; font:700 20px/1.35 var(--font-display); margin-bottom:4px; }
+    #review-choices { display:grid; gap:8px; max-height:34dvh; overflow:auto; }
+    #review-choices .review-summary { display:flex; align-items:center; justify-content:space-between; gap:12px; text-align:left; padding:14px 16px; border-radius:10px; border:1px solid transparent; background:var(--list-tint); color:var(--list-accent); }
+    #review-choices .review-summary[aria-pressed="true"] { border-color:var(--list-accent); }
+    #review-choices .review-summary[aria-pressed="false"] { background:var(--panel); color:var(--text); border-color:var(--panel-light); }
+    #review-choices .review-summary strong { font:700 18px/1.35 var(--font-display); overflow-wrap:anywhere; }
+    #review-choices .review-summary span { white-space:nowrap; font-size:14px; }
     #review-next { font-size:14px; color:var(--muted); margin:14px 0 22px; }
-    .review-actions { display:grid; gap:9px; grid-template-columns:1fr 2fr; }
+    .review-actions { display:grid; gap:9px; grid-template-columns:1fr 3fr; }
     @media(max-width:440px) {
       .review-actions { grid-template-columns:1fr; }
       #review-cancel { order:1; }
@@ -1235,8 +1245,8 @@
     <div id="sidebar-footer">
       <button id="home-settings-toggle" type="button" title="设置" aria-label="设置"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 3h4l.6 2.3 1.6.9 2.4-.6 2 3.5-1.7 1.8v2.2l1.7 1.8-2 3.5-2.4-.6-1.6.9L14 21h-4l-.6-2.3-1.6-.9-2.4.6-2-3.5 1.7-1.8v-2.2L3.4 9.1l2-3.5 2.4.6 1.6-.9ZM15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0Z"/></svg><span>设置</span></button>
       <div id="release-info">
-        <strong id="app-version">v10.6</strong>
-        <div><span>更新时间</span> <time id="release-time" datetime="2026-12-28T00:32:00Z">2026-12-28 00:32</time></div>
+        <strong id="app-version">v10.7</strong>
+        <div><span>更新时间</span> <time id="release-time" datetime="2026-12-28T16:32:00Z">2026-12-28 16:32</time></div>
       </div>
     </div>
   </aside>
@@ -1267,7 +1277,7 @@
       </div>
       <div class="checkin-hero">
         <div>
-          <div id="checkin-counter" class="checkin-count" aria-label="学习连击0天"><svg class="checkin-flame" viewBox="0 0 48 64" aria-hidden="true"><path d="M26 3c4 13-3 19-8 24-2-3-3-6-3-9C5 28 3 38 6 47c3 9 10 14 19 14 12 0 20-9 20-21 0-12-8-24-19-37Z" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linejoin="round"/></svg><span id="checkin-count">0天</span><span id="checkin-warning-icon" role="img" aria-label="即将断签" hidden>⚠️</span></div>
+          <div id="checkin-counter" class="checkin-count" aria-label="学习连击0天"><svg class="checkin-flame" viewBox="0 0 48 64" aria-hidden="true"><defs><linearGradient id="half-flame" x1="0" y1="0" x2="0" y2="1"><stop offset="50%" stop-color="#ed5136" stop-opacity="0"/><stop offset="50%" stop-color="#ed5136"/></linearGradient></defs><path d="M26 3c4 13-3 19-8 24-2-3-3-6-3-9C5 28 3 38 6 47c3 9 10 14 19 14 12 0 20-9 20-21 0-12-8-24-19-37Z" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linejoin="round"/></svg><span id="checkin-count">0天</span><span id="checkin-warning-icon" role="img" aria-label="即将断签" hidden>⚠️</span></div>
           <p id="checkin-status" role="status">正在读取打卡记录…</p>
           <button id="retry-checkin" class="ai-btn secondary" type="button" hidden>重新读取</button>
         </div>
@@ -1579,7 +1589,7 @@
         <button id="cancel-list-completion" class="ai-btn secondary" type="button" hidden>取消本组背诵完成</button>
         <button id="complete-review" class="ai-btn secondary" type="button" hidden>标记复习完成</button>
         <button id="unmark-review" class="ai-btn secondary" type="button" hidden>取消本组复习完成</button>
-        <p id="review-note" hidden>复习不影响背诵标记和打卡记录。</p>
+        <p id="review-note" hidden></p>
       </div>
     </div>
   </div>
@@ -1625,14 +1635,14 @@
     </div>
   </div>
 
-  <dialog id="review-prompt" aria-labelledby="review-heading" aria-describedby="review-previous review-next">
-    <h2 id="review-heading">先复习上次完成的列表吗？</h2>
-    <div class="review-summary"><strong id="review-previous"></strong><span id="review-count"></span></div>
+  <dialog id="review-prompt" aria-labelledby="review-heading" aria-describedby="review-next">
+    <h2 id="review-heading">先复习上次背完的各组单词吗？</h2>
+    <div id="review-choices"></div>
     <p id="review-next"><span>接下来：</span><span id="review-target"></span></p>
     <div class="review-actions">
       <button id="review-first" type="button" class="ai-btn" autofocus>先复习旧的</button>
       <button id="review-cancel" type="button" class="icon-btn">取消</button>
-      <button id="review-direct" type="button" class="ai-btn secondary">跳过复习，直接背新词</button>
+      <button id="review-direct" type="button" class="ai-btn secondary">暂不复习，先背新词</button>
     </div>
   </dialog>
   <dialog id="list-dialog" aria-labelledby="ld-title" data-user-content>
@@ -1687,7 +1697,7 @@
         '新建列表': 'NEW LISTS', '粘贴单词': 'Paste words', '每行一组：英文,中文': 'One pair per line: English,Chinese',
         '追加到已有列表': 'Add to an existing list', '不创建新列表；单词将追加到所选列表末尾，原有单词保留。': 'Append words to your selected list. Existing words stay unchanged; no new list is created.',
         '追加单词': 'APPEND WORDS', '待追加的单词': 'Words to append',
-        '上次背诵': 'Last completed',
+        '上次背诵': 'Last study completed',
         '选择 CSV 文件': 'Choose CSV file', '未选择文件': 'No file selected',
         '直接粘贴内容（每行：英文,中文）': 'Paste words (one English,Chinese pair per line)', '导入粘贴内容并分组': 'Import and group pasted words',
         '导入单词到指定 List': 'Add words to an existing list', '格式同样是每行：英文,中文。会直接追加到你选择的具体 List 末尾。': 'Use one English,Chinese pair per line. Words will be appended to the selected list.',
@@ -1765,12 +1775,19 @@
         '取消今日打卡失败，原记录未修改。': 'Could not cancel today’s check-in. The record is unchanged.',
         '确定取消今天的打卡吗？仅影响今天，列表完成标记和其他日期保持不变。可通过“背诵完成”或“手动今日打卡”重新打卡。': 'Cancel today’s check-in? List completion marks and other dates will stay unchanged. Mark a list as completed or check in manually to check in again today.',
         '上一个': 'Previous', '下一个': 'Next', '已完成': 'Done', '预览': 'Preview', '编辑单词': 'Edit words', '保存单词修改': 'Save word changes',
-        '复习模式':'Review mode', '先复习上次完成的列表吗？':'Review your last completed list?',
-        '接下来：':'Up next: ', '先复习旧的':'Review first', '跳过复习，直接背新词':'Study new list without review',
-        '开始复习':'Start reviewing', '标记复习完成':'Mark as review completed', '已复习':'Reviewed',
+        '复习模式':'Review mode', '先复习上次背完的各组单词吗？':'Review your last study completed lists?',
+        '接下来：':'Up next: ', '先复习旧的':'Review first', '暂不复习，先背新词':'Study new list without review right now',
+        '开始复习':'Start reviewing', '标记复习完成':'Mark as review completed', '已复习':'Review completed',
         '待复习':'Need review', '取消本组复习完成':'Unmark this list', '切换到背诵模式':'Switch to study mode',
         '复习 →':'Review →', '切换到复习模式':'Switch to review mode',
-        '复习不影响背诵标记和打卡记录。':'Review does not change study marks or check-ins.',
+        '即将复习':'Upcoming review',
+        '今天可以练习，明天才能标记复习完成。':'Practice today. You can mark this review as completed tomorrow.',
+        '只有点击「标记复习完成」才算复习成功。':'Select “Mark as review completed” to count this review.',
+        '复习完成，今天再学一组新词即可打卡。':'Review complete. Finish a new list in the same wordbook to check in.',
+        '新词已学完，完成这本单词本的待复习列表即可打卡。':'New list saved. Finish all due reviews in this wordbook to check in.',
+        '复习和新词都已完成，今日打卡成功！':'Reviews and new words complete. Checked in today!',
+        '完成待复习列表和一组新词即可打卡，顺序不限。':'Finish all due reviews and one new list to check in, in either order.',
+        '请完成一组未背过的新词来打卡。':'Complete a new, unmarked list to check in.',
         '复习标记保存失败，请重试。':'Could not save the review mark. Please try again.',
         '复习设置保存失败':'Could not save review settings',
         '添加新的空单词词组集': 'Add a blank word pair', '历史打卡记录': 'Check-in History', '关闭历史打卡记录': 'Close check-in history',
@@ -1795,7 +1812,7 @@
         '确定将当前连击归零吗？历史打卡和列表对勾均保留；可通过“背诵完成”或“手动今日打卡”开启新连击。': 'Reset your current streak? History and list completion marks will remain. Mark a list as completed or check in manually to start a new streak.',
         '请选择有效的目标 List': 'Choose a valid target list', '目标单词本不存在': 'The target wordbook does not exist',
         '列表过多，无法安全地一次重新分组，请先联系维护者': 'Too many lists to regroup safely at once. Contact support.', '重新排列失败，原列表未修改': 'Regrouping failed. Your original lists are unchanged.',
-        '确定删除该列表吗？': 'Delete this list?', '这组已背诵完成；每天仍需点击“背诵完成”才算当天打卡': 'This list is completed. Select Mark as study completed each day to check in for that day.', '已背诵完成': 'Study completed',
+        '确定删除该列表吗？': 'Delete this list?', '这组已背诵完成': 'Study completed', '已背诵完成': 'Study completed',
         '加入需巩固': 'Add to review', '加入Final巩固单词': 'Add to final review', '已在Final巩固单词': 'Already in final review', '是否添加至需巩固单词本？': 'Add this word to review?', '是否添加至Final巩固单词？': 'Add this word to final review?',
         '添加失败，请重试': 'Could not add word. Please retry.', '这个列表还没有单词': 'This list has no words yet', '删除这一条（保存后生效）': 'Delete this row (applied when saved)',
         '这个列表已被删除，草稿仍保留，请复制内容后重新导入': 'This list was deleted. Your draft is preserved; copy it before importing again.',
@@ -2007,6 +2024,7 @@
     let selectedStudyLayout = 'list';
     let studySession = null;
     let listsUnsubscribe = null;
+    let reviewListsReady = false;
     let wordbooksUnsubscribe = null;
     let preferencesUnsubscribe = null;
     let aiReportsUnsubscribe = null;
@@ -2240,7 +2258,7 @@
       document.documentElement.dataset.screen = page?.id || 'auth';
       updateSidebar(page);
       window.scrollTo(0, 0);
-      if (page === mainPage) { renderContinueLearning(); renderOverviewCalendar(); }
+      if (page === mainPage) { renderContinueLearning(); renderStudyDashboard(); }
       if (page === libraryPage) updateWordbookDashboard();
       if (page === wordbookPage) updateWordbookPage();
       if (page === aiPage) {
@@ -2399,6 +2417,7 @@
         studyError = '';
         studyTimeZone = Intl.DateTimeFormat().resolvedOptions().timeZone || 'Europe/London';
         listsUnsubscribe = null;
+        reviewListsReady = false;
         wordbooksUnsubscribe = null;
         preferencesUnsubscribe = null;
         aiReportsUnsubscribe = null;
@@ -2430,12 +2449,14 @@
     async function initUser(uid) {
       const version = authNavigationVersion;
       const active = () => auth.currentUser?.uid === uid && authNavigationVersion === version;
+      reviewListsReady = false;
       initStudyRecords(uid);
       const preferenceRef = doc(db, 'users', uid, 'preferences', 'ui');
       const listsRef = collection(db, 'users', uid, 'lists');
       if (listsUnsubscribe) listsUnsubscribe();
-      listsUnsubscribe = onSnapshot(listsRef, (snapshot) => {
+      listsUnsubscribe = onSnapshot(listsRef, {includeMetadataChanges:true}, (snapshot) => {
         if (!active()) return;
+        if (!snapshot.metadata.fromCache && !snapshot.metadata.hasPendingWrites) reviewListsReady = true;
         allLists = snapshot.docs.map(docSnap => ({ ...docSnap.data(), docId: docSnap.id }));
         if (currentList && !snapshot.metadata?.hasPendingWrites) {
           const latest = allLists.find(list => list.docId === currentList.docId);
@@ -2485,6 +2506,7 @@
       preferencesUnsubscribe = onSnapshot(preferenceRef, (snapshot) => {
         if (!active()) return;
         applyReviewPreferences(snapshot.data());
+        if (mainPage.classList.contains('active')) renderStudyDashboard();
         if (wordbookPage.classList.contains('active')) updateWordbookPage();
         if (snapshot.exists()) applyTheme(snapshot.data().theme);
       });
@@ -2492,7 +2514,7 @@
 
     function refreshVisibleWordbookData() {
       const screen = document.documentElement.dataset.screen;
-      if (screen === mainPage.id) renderContinueLearning();
+      if (screen === mainPage.id) { renderContinueLearning(); renderStudyDashboard(); }
       if (screen === libraryPage.id) updateWordbookDashboard();
       if (screen === wordbookPage.id) updateWordbookPage();
       if (screen === aiPage.id) renderAiWordbookOptions();
@@ -2500,7 +2522,11 @@
     }
 
     function studyDateKey(now = new Date(), timeZone = studyTimeZone) {
-      const parts = new Intl.DateTimeFormat('en-GB', { timeZone, year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(now);
+      if (studyDateKey.zone !== timeZone || !studyDateKey.formatter) {
+        studyDateKey.formatter = new Intl.DateTimeFormat('en-GB', { timeZone, year: 'numeric', month: '2-digit', day: '2-digit' });
+        studyDateKey.zone = timeZone;
+      }
+      const parts = studyDateKey.formatter.formatToParts(now);
       return ['year', 'month', 'day'].map(type => parts.find(part => part.type === type).value).join('-');
     }
 
@@ -2523,11 +2549,97 @@
       return { count, state: gap === 0 ? 'active' : gap === 1 ? 'idle' : gap === 2 ? 'caution' : 'danger', gap };
     }
 
+    // A book has two cohorts: today's practice and the most recent earlier study day.
+    // Pick the day before applying exclusions, so skipping a list never revives older ones.
+    function reviewGroups(lists, today = studyDateKey(), zone = studyTimeZone) {
+      const upcoming = [], previous = [];
+      let priorDay = '';
+      for (const list of lists) {
+        if (!(list.studyCompletedAt > 0)) continue;
+        const date = studyDateKey(new Date(list.studyCompletedAt), zone);
+        if (date === today) {
+          if (canReview(list)) upcoming.push(list);
+        } else if (date < today && date >= priorDay) {
+          if (date !== priorDay) { previous.length = 0; priorDay = date; }
+          if (canReview(list)) previous.push(list);
+        }
+      }
+      previous.sort((a,b)=>a.studyCompletedAt-b.studyCompletedAt || a.id-b.id);
+      return {upcoming, previous, due:previous.filter(list=>!isReviewed(list))};
+    }
+
+    function reviewProgress(today) {
+      const waiting = studyDays.find(day=>day.date===today)?.pendingStudies || {};
+      let progress = 'none';
+      for (const book of wordbooks) {
+        const lists = getBookLists(book.id);
+        const {previous,due} = reviewGroups(lists,today);
+        if (lists.some(list=>waiting[list.docId]?.bookId===book.id &&
+            waiting[list.docId].streakGeneration===studyGeneration &&
+            waiting[list.docId].completedAt===list.studyCompletedAt)) return 'studied';
+        if (due.length) {
+          if (progress==='none') progress='pending';
+        } else if (previous.some(list=>list.reviewCompletedAt && list.reviewGeneration===studyGeneration &&
+            studyDateKey(new Date(list.reviewCompletedAt))===today)) progress='half';
+      }
+      return progress;
+    }
+
+    async function readStudyDay(tx, uid) {
+      const settingsRef = doc(db,'users',uid,'preferences','study');
+      const settings = await tx.get(settingsRef);
+      const zone = settings.data()?.timeZone || studyTimeZone;
+      const generation = Number(settings.data()?.streakGeneration) || 0;
+      const now = Date.now();
+      const today = studyDateKey(new Date(now),zone);
+      const ref = doc(db,'users',uid,'studyDays',today);
+      const day = (await tx.get(ref)).data() || {};
+      return {settingsRef,settings,zone,generation,now,today,ref,day};
+    }
+
+    // Both actions read the same day in a transaction. Pending studies never count as attendance.
+    async function settleStudyDay(tx, uid, state, bookId, study = null, reviewingId = null) {
+      const {zone,generation,today,ref,day} = state;
+      const pendingStudies = {...day.pendingStudies};
+      const completions = {...day.completions};
+      const waiting = Object.entries(pendingStudies).filter(([,record])=>
+        record.bookId===bookId && record.streakGeneration===generation);
+      if (!study && !waiting.length) return false;
+      const {previous} = reviewGroups(getBookLists(bookId),today,zone);
+      const reviews = await Promise.all(previous.filter(item=>item.docId!==reviewingId).map(async item=>{
+        const saved = (await tx.get(doc(db,'users',uid,'lists',item.docId))).data();
+        if (!matchesReview(saved,item)) throw new Error('列表已变化，请重新选择。');
+        return isReviewed(saved);
+      }));
+      const ready = reviews.every(Boolean);
+      if (study) {
+        const {id,record} = study;
+        if (ready) completions[id] = record;
+        else pendingStudies[id] = record;
+      }
+      let promoted = false;
+      if (ready) {
+        for (const [id,record] of waiting) {
+          if (id!==study?.id) {
+            const latest = (await tx.get(doc(db,'users',uid,'lists',id))).data();
+            if (latest && getListBookId(latest)===bookId && latest.studyCompletedAt===record.completedAt) {
+              completions[id] = record;
+              promoted = true;
+            }
+          }
+          delete pendingStudies[id];
+        }
+      }
+      if (study || ready) tx.set(ref,{...day,date:today,timeZone:zone,completions,pendingStudies});
+      return study ? ready : promoted;
+    }
+
     function renderStudyDashboard() {
       renderOverviewDetails();
       renderOverviewCalendar();
       const status = document.getElementById('checkin-status');
       const card = document.getElementById('checkin-card');
+      card.dataset.progress = 'none';
       const count = document.getElementById('checkin-count');
       const warnings = document.getElementById('checkin-warnings');
       const daysNode = document.getElementById('checkin-days');
@@ -2549,7 +2661,7 @@
       const today = studyDateKey();
       const streak = getStudyStreak(studyDays, today);
       document.getElementById('cancel-today-checkin').disabled = studySaving || streak.state !== 'active';
-      document.getElementById('manual-today-checkin').disabled = studySaving || streak.state === 'active';
+      document.getElementById('manual-today-checkin').disabled = studySaving || !reviewListsReady || !wordbooks.length || streak.state === 'active';
       const messages = {
         empty: '今天，先背一组吧。',
         active: '今日打卡成功，继续保持！',
@@ -2559,10 +2671,14 @@
         expired: '重新开始，今天背一组吧。'
       };
       card.dataset.state = streak.state;
+      const progress = streak.state === 'active' ? 'full' : reviewProgress(today);
+      card.dataset.progress = progress === 'studied' ? 'half' : progress;
       count.textContent = `${streak.count}天`;
       decorateStreakCounter(count,streak.count);
       document.getElementById('checkin-counter').setAttribute('aria-label', `学习连击${streak.count}天`);
-      status.textContent = messages[streak.state];
+      status.textContent = progress === 'half' ? '复习完成，今天再学一组新词即可打卡。'
+        : progress === 'studied' ? '新词已学完，完成这本单词本的待复习列表即可打卡。'
+        : progress === 'pending' ? '完成待复习列表和一组新词即可打卡，顺序不限。' : messages[streak.state];
       document.getElementById('checkin-warning-icon').hidden = !['caution', 'danger'].includes(streak.state);
       if (streak.state === 'danger') {
         warnings.hidden = false;
@@ -2690,11 +2806,17 @@
       mark.hidden = unmark.hidden = document.getElementById('review-note').hidden = !reviewSetup;
       document.getElementById('start-study').disabled = studySaving;
       if (reviewSetup) {
-        const reviewed = isReviewed(reviewSetup.list);
-        mark.disabled = studySaving || reviewed;
+        const list = reviewSetup.list;
+        const upcoming = list.studyCompletedAt && studyDateKey(new Date(list.studyCompletedAt)) >= studyDateKey();
+        const reviewed = !upcoming && isReviewed(list);
+        mark.disabled = studySaving || reviewed || !!upcoming;
         mark.textContent = reviewed ? '已复习' : '标记复习完成';
         mark.classList.toggle('reviewed',reviewed);
+        unmark.hidden = !!upcoming;
         unmark.disabled = studySaving || !reviewed;
+        document.getElementById('review-note').textContent = upcoming
+          ? '今天可以练习，明天才能标记复习完成。'
+          : '只有点击「标记复习完成」才算复习成功。';
       }
     }
 
@@ -2730,7 +2852,8 @@
     async function manualTodayCheckin() {
       const user = auth.currentUser;
       if (!user || studySaving) return;
-      if (!studyLoaded || studyError) return showModal('打卡记录尚未成功读取，请联网后重试。');
+      if (!studyLoaded || studyError || !reviewListsReady || !wordbooks.length) return showModal('打卡记录尚未成功读取，请联网后重试。');
+      if (reviewProgress(studyDateKey()) !== 'none') return showModal('完成待复习列表和一组新词即可打卡，顺序不限。');
       studySaving = true;
       renderCompletionControls();
       document.getElementById('manual-today-checkin').disabled = true;
@@ -2776,7 +2899,7 @@
           const ref = doc(db, 'users', user.uid, 'studyDays', today);
           const snapshot = await transaction.get(ref);
           if (!snapshot.exists()) return;
-          transaction.set(ref, { ...snapshot.data(), completions: {}, cancelledAt: Date.now() });
+          transaction.set(ref, { ...snapshot.data(), completions: {}, pendingStudies: {}, cancelledAt: Date.now() });
         });
         if (auth.currentUser?.uid === user.uid) showModal('今日打卡已取消，列表完成标记和其他日期不变。');
       } catch (error) {
@@ -2792,41 +2915,46 @@
       const user = auth.currentUser;
       const list = currentList;
       if (!user || !list || studySaving || reviewSetup) return;
-      if (!studyLoaded || studyError) return showModal('打卡记录尚未成功读取，请联网后重试。');
+      if (!studyLoaded || studyError || !reviewListsReady) return showModal('打卡记录尚未成功读取，请联网后重试。');
       studySaving = true;
       renderCompletionControls();
       const button = document.getElementById('complete-study');
       button.disabled = true;
       button.textContent = '正在保存…';
       try {
-        const {date,completedAt} = await runTransaction(db, async transaction => {
-          const settingsRef = doc(db, 'users', user.uid, 'preferences', 'study');
-          const settings = await transaction.get(settingsRef);
-          const zone = settings.data()?.timeZone || studyTimeZone;
-          const today = studyDateKey(new Date(), zone);
+        const {date,completedAt,blocked,checkedIn} = await runTransaction(db, async transaction => {
+          const state = await readStudyDay(transaction,user.uid);
+          const {today,zone,settingsRef,settings,now:completedAt,generation} = state;
           const listRef = doc(db, 'users', user.uid, 'lists', list.docId);
           const listSnap = await transaction.get(listRef);
           if (!listSnap.exists()) throw new Error('这个列表已被删除，不能记录背诵完成。');
           const latest = listSnap.data();
           if (!latest.words?.length) throw new Error('空列表不能记录背诵完成。');
-          const dayRef = doc(db, 'users', user.uid, 'studyDays', today);
-          const day = await transaction.get(dayRef);
-          const completions = { ...(day.data()?.completions || {}) };
-          const completedAt = Date.now();
-          completions[list.docId] = {
-            bookName: wordbooks.find(book => book.id === getListBookId(latest))?.name || '单词本',
+          if (list.words && (getListBookId(latest)!==getListBookId(list) || list.type!==latest.type ||
+              list.id!==latest.id || !equalWordData(latest.words,list.words))) return {blocked:'changed'};
+          const bookId = getListBookId(latest);
+          const {previous,upcoming} = reviewGroups(getBookLists(bookId),today,zone);
+          if ((previous.length || upcoming.length) && (latest.studyCompletedAt || latest.type!=='new')) {
+            return {blocked:'new'};
+          }
+          const record = {
+            bookId, bookName: wordbooks.find(book => book.id === bookId)?.name || '单词本',
             listName: getListDisplayName(latest, latest.type),
-            wordCount: latest.words.length,
-            streakGeneration: Number(settings.data()?.streakGeneration) || 0,
-            completedAt
+            wordCount: latest.words.length, streakGeneration:generation, completedAt
           };
+          const checkedIn = await settleStudyDay(transaction,user.uid,state,bookId,{id:list.docId,record});
           if (!settings.exists()) transaction.set(settingsRef, { timeZone: zone });
           transaction.update(listRef, { studyCompletedAt: completedAt });
-          transaction.set(dayRef, { date: today, timeZone: zone, completions });
-          return {date:today,completedAt};
+          return {date:today,completedAt,checkedIn};
         });
         if (auth.currentUser?.uid === user.uid) {
+          if (blocked) {
+            if (currentList !== list) return;
+            if (blocked === 'new') return showModal('请完成一组未背过的新词来打卡。');
+            return showModal('列表已变化，请重新选择。');
+          }
           if (currentList?.docId === list.docId) currentList.studyCompletedAt = completedAt;
+          if (!checkedIn) return showModal('新词已学完，完成这本单词本的待复习列表即可打卡。');
           showModal(`${date} 背诵完成，今日打卡成功！同一天重复完成不会增加连击天数。`);
         }
       } catch (error) {
@@ -2915,6 +3043,7 @@
     });
     document.getElementById('manual-today-checkin').addEventListener('click', () => {
       closeCheckinSettings();
+      if (reviewProgress(studyDateKey()) !== 'none') return showModal('完成待复习列表和一组新词即可打卡，顺序不限。');
       showModal('确定手动记录今日打卡吗？无需完成 List，不会更改列表完成标记。', manualTodayCheckin);
     });
     document.getElementById('show-checkin-history').addEventListener('click', () => {
@@ -2943,8 +3072,28 @@
 
     document.getElementById('complete-study').addEventListener('click', completeCurrentStudy);
     document.getElementById('cancel-list-completion').addEventListener('click', cancelCurrentListCompletion);
-    setInterval(() => { if (auth.currentUser) renderStudyDashboard(); }, 60000);
-    document.addEventListener('visibilitychange', () => { if (auth.currentUser) renderStudyDashboard(); });
+    let reviewCalendarDay = studyDateKey();
+    function refreshStudyDate() {
+      if (!auth.currentUser) return;
+      const today = studyDateKey();
+      if (reviewCalendarDay !== today) {
+        reviewCalendarDay = today;
+        const prompt = document.getElementById('review-prompt');
+        if (prompt.open) prompt.close();
+        if (wordbookPage.classList.contains('active')) updateWordbookPage();
+        if (modePage.classList.contains('active')) renderCompletionControls();
+      }
+      renderStudyDashboard();
+    }
+    function scheduleStudyClock() {
+      setTimeout(() => {
+        refreshStudyDate();
+        scheduleStudyClock();
+      }, 60000 - Date.now() % 60000);
+    }
+    scheduleStudyClock();
+    document.addEventListener('visibilitychange', refreshStudyDate);
+    window.addEventListener('focus',refreshStudyDate);
 
     function getListBookId(list) {
       return list.bookId || DEFAULT_BOOK_ID;
@@ -3890,8 +4039,8 @@
       showListDialog(listText('复习模式','Review mode'),
         '<div class="ld-body"><label class="review-enable"><input id="review-enabled" type="checkbox">'+
         listText('开启复习模式','Enable review mode')+'</label><p>'+
-        listText('只复习本单词本上次标记完成的列表。标记复习完成后，学习新词前不再提醒。',
-          'Review only the last completed list in this wordbook. Mark it reviewed to stop reminders before new lists.')+'</p>'+
+        listText('上一个学习日的各组都需要复习。完成全部待复习列表和一组新词即可打卡，顺序不限。今天新学的组从明天起计入复习。',
+          'Review every list from your previous study day and finish one new list, in either order. Today’s new lists are due tomorrow.')+'</p>'+
         '<div id="review-rules"><label class="ld-field" for="review-book">'+listText('单词本','Wordbook')+
         '</label><select id="review-book"></select><p>'+
         listText('不复习：不把这组推荐为旧组。<br>直接背：开始这组时不弹窗。',
@@ -4012,6 +4161,7 @@
       document.getElementById('wordbook-breadcrumb-name').textContent = activeBook?.name || '';
       const lists = getBookLists(activeWordbookId);
       const lastCompleted = getLastCompletedList(lists);
+      const groups = reviewGroups(lists);
       if (listDialog.open && ld('.ld-export')) refreshExportMarks(lists,lastCompleted);
       document.getElementById('wordbook-summary').textContent = window.vocabI18n.translate(`${lists.length} 个列表 · ${lists.reduce((sum,list) => sum + (list.words?.length || 0),0)} 个单词`);
       const newContainer = document.getElementById('new-lists');
@@ -4035,7 +4185,7 @@
         document.getElementById(`section-stats-${type}`).textContent = window.vocabI18n.language === 'en' ? `${completed} of ${sorted.length} lists marked complete` : `${sorted.length} 组中，${completed} 组已完成`;
         const half = Math.ceil(sorted.length / 2);
         sorted.forEach((list,index) => {
-          const row = createListRow(list, type, list === lastCompleted);
+          const row = createListRow(list, type, list === lastCompleted, groups);
           if (showListDates) {
             const date = document.createElement('span');
             date.className = 'list-created';
@@ -4060,7 +4210,7 @@
       }, null);
     }
 
-    function createListRow(list, type, isLastCompleted = false) {
+    function createListRow(list, type, isLastCompleted = false, groups = reviewGroups(getBookLists(getListBookId(list)))) {
       const row = document.createElement('div');
       row.className = 'list-item';
       const leftWrap = document.createElement('div');
@@ -4100,30 +4250,34 @@
         const check = document.createElement('span');
         check.className = 'study-check';
         check.textContent = '✓';
-        check.title = '这组已背诵完成；每天仍需点击“背诵完成”才算当天打卡';
+        check.title = '这组已背诵完成';
         check.setAttribute('aria-label', '已背诵完成');
         actions.appendChild(check);
       }
       actions.appendChild(previewBtn);
       actions.appendChild(deleteBtn);
       const studyButton = document.createElement('button');
-      const opensReview = isLastCompleted && canReview(list);
+      const upcoming = groups.upcoming.includes(list);
+      const opensReview = upcoming || groups.previous.includes(list);
       studyButton.className = 'list-study'; studyButton.type = 'button';
       studyButton.textContent = opensReview ? '复习 →' : '学习 →';
       studyButton.addEventListener('click', event => { event.stopPropagation(); startModeSelection(list); });
       actions.appendChild(studyButton);
       row.appendChild(actions);
-      if (isLastCompleted) {
+      if (isLastCompleted || opensReview) {
         row.classList.add('is-last-completed');
         const badge = document.createElement('span');
         badge.className = 'list-last-completed';
-        const label = document.createElement('span');
-        label.textContent = '上次背诵';
-        badge.appendChild(label);
+        if (isLastCompleted) {
+          const label = document.createElement('span');
+          label.textContent = '上次背诵';
+          badge.appendChild(label);
+        }
         if (opensReview) {
           const status = document.createElement('span');
-          status.className = 'review-badge';
-          status.textContent = isReviewed(list) ? '已复习' : '待复习';
+          const reviewed = isReviewed(list);
+          status.className = 'review-badge' + (upcoming ? ' upcoming' : reviewed ? '' : ' pending');
+          status.textContent = upcoming ? '即将复习' : reviewed ? '已复习' : '待复习';
           badge.appendChild(status);
         }
         row.appendChild(badge);
@@ -4138,8 +4292,9 @@
     let reviewSetup = null;
     function directReviewFor(list) {
       if (!list?.studyCompletedAt) return null;
-      const last = getLastCompletedList(getBookLists(getListBookId(list)));
-      return last?.docId === list.docId && canReview(last) ? {list:{...last},direct:true} : null;
+      const {upcoming,previous} = reviewGroups(getBookLists(getListBookId(list)));
+      const match = [...upcoming,...previous].find(item=>item.docId===list.docId);
+      return match ? {list:{...match},direct:true} : null;
     }
 
     function startModeSelection(list) {
@@ -4233,11 +4388,9 @@
       return !!list?.words?.length && reviewMode.enabled !== false && !reviewMode.skip?.includes(list.docId);
     }
 
-    function reviewCandidate(target) {
-      if (target.type !== 'new' || target.studyCompletedAt || reviewMode.direct?.includes(target.docId)) return null;
-      const previous = getLastCompletedList(getBookLists(getListBookId(target)));
-      if (!canReview(previous) || previous.docId===target.docId || isReviewed(previous)) return null;
-      return previous;
+    function reviewCandidates(target) {
+      if (reviewMode.enabled===false || target.type !== 'new' || target.studyCompletedAt || reviewMode.direct?.includes(target.docId)) return [];
+      return reviewGroups(getBookLists(getListBookId(target))).due.filter(item=>item.docId!==target.docId);
     }
 
     function validateStudyTarget() {
@@ -4259,9 +4412,9 @@
     }
 
     function isCurrentReview(target, previous) {
-      if (!target) return false;
-      const latest = getLastCompletedList(getBookLists(getListBookId(target)));
-      return canReview(latest) && latest.docId===previous.docId && matchesReview(latest,previous);
+      if (!target || getListBookId(target)!==getListBookId(previous)) return false;
+      const latest = directReviewFor(previous)?.list;
+      return !!latest && matchesReview(latest,previous);
     }
 
     async function setReviewCompleted(completed) {
@@ -4275,23 +4428,39 @@
       }
       studySaving = true;
       renderCompletionControls();
-      // Tie the review to this study completion, not a calendar day or a reusable list number.
-      const reviewedStudyAt = completed ? list.studyCompletedAt : null;
       try {
         const ref = doc(db,'users',user.uid,'lists',list.docId);
         const saved = await runTransaction(db,async tx => {
           const snapshot = await tx.get(ref);
           if (!snapshot.exists() || !matchesReview(snapshot.data(),list) ||
               reviewSetup!==setup || !isCurrentReview(currentList,list)) return false;
-          tx.update(ref,{reviewedStudyAt});
-          return true;
+          const state = await readStudyDay(tx,user.uid);
+          const bookId = getListBookId(list);
+          const {previous} = reviewGroups(getBookLists(bookId),state.today,state.zone);
+          if (!previous.some(item=>item.docId===list.docId)) return false;
+          const reviewMark = {
+            reviewedStudyAt: completed ? list.studyCompletedAt : null,
+            reviewCompletedAt: completed ? state.now : null,
+            reviewGeneration: completed ? state.generation : null
+          };
+          const checkedIn = completed && await settleStudyDay(tx,user.uid,state,bookId,null,list.docId);
+          tx.update(ref,reviewMark);
+          return {reviewMark,checkedIn};
         });
         if (auth.currentUser!==user || reviewSetup!==setup) return;
         if (!saved) return showModal('列表已变化，请重新选择。');
-        list.reviewedStudyAt = reviewedStudyAt;
+        const {reviewMark,checkedIn} = saved;
+        Object.assign(list,reviewMark);
         const latest = getBookLists(getListBookId(list)).find(item=>item.docId===list.docId);
-        if (matchesReview(latest,list)) latest.reviewedStudyAt = reviewedStudyAt;
-        if (completed && !setup.direct && modePage.classList.contains('active')) leaveReview();
+        if (matchesReview(latest,list)) Object.assign(latest,reviewMark);
+        if (completed && !setup.direct && modePage.classList.contains('active')) {
+          const next = reviewCandidates(currentList)[0];
+          if (next) {
+            setup.list = {...next};
+            showStudyOptions(selectedMode,selectedOrder,selectedStudyLayout);
+          } else leaveReview();
+        }
+        if (checkedIn) showModal('复习和新词都已完成，今日打卡成功！');
       } catch {
         if (auth.currentUser===user) showModal('复习标记保存失败，请重试。');
       } finally {
@@ -4315,12 +4484,38 @@
         }
         return openStudyPage(reviewSetup.list);
       }
-      const previous = reviewCandidate(target);
-      if (!previous) return openStudyPage();
-      const snapshot = {...previous};
+      const candidates = reviewCandidates(target);
+      if (!candidates.length) return openStudyPage();
+      showReviewPrompt(target,candidates);
+    }
+
+    function showReviewPrompt(target, candidates) {
       const prompt = document.getElementById('review-prompt');
-      document.getElementById('review-previous').textContent = getListDisplayName(previous,previous.type);
-      document.getElementById('review-count').textContent = previous.words.length+'个';
+      const choices = document.getElementById('review-choices');
+      choices.innerHTML = '';
+      let snapshot;
+      for (const list of candidates) {
+        const item = {...list};
+        const choice = document.createElement(candidates.length>1 ? 'button' : 'div');
+        choice.className = 'review-summary';
+        const name = document.createElement('strong');
+        name.textContent = getListDisplayName(list,list.type);
+        const count = document.createElement('span');
+        count.textContent = list.words.length+'个';
+        choice.appendChild(name);
+        choice.appendChild(count);
+        if (!snapshot) snapshot = item;
+        if (candidates.length>1) {
+          choice.type = 'button';
+          choice.setAttribute('aria-pressed',String(snapshot===item));
+          choice.onclick = () => {
+            snapshot = item;
+            for (const row of choices.children) row.setAttribute('aria-pressed',String(row===choice));
+          };
+        }
+        choices.appendChild(choice);
+      }
+      choices.scrollTop = 0;
       document.getElementById('review-target').textContent = getListDisplayName(target,target.type);
       document.getElementById('review-cancel').onclick = () => prompt.close();
       document.getElementById('review-direct').onclick = () => {
@@ -4330,7 +4525,7 @@
       document.getElementById('review-first').onclick = () => {
         prompt.close();
         if (currentList !== target || !validateStudyTarget()) return;
-        if (!isCurrentReview(target,snapshot) || !reviewCandidate(target)) {
+        if (!isCurrentReview(target,snapshot) || !reviewCandidates(target).some(list=>list.docId===snapshot.docId)) {
           return showModal('列表已变化，请重新选择。');
         }
         reviewSetup = {list:snapshot, direct:false, mode:selectedMode, order:selectedOrder, layout:selectedStudyLayout};
