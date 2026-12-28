@@ -721,7 +721,7 @@
     .checkin-flame { filter:grayscale(1) !important; opacity:.55; }
     .checkin-book-art { display:none; }
     #checkin-status { font-size:14px; }
-    .checkin-days { padding-top:16px; margin-top:18px; border-top:1px solid var(--soft-border); }
+    .checkin-days { flex:1 1 190px; max-width:290px; margin:0; }
     .checkin-day { background:transparent; border-radius:8px; padding:6px 1px; }
     .checkin-date { font-size:12px; color:inherit; opacity:.8; }
     .checkin-mark { width:28px; height:28px; background:transparent; }
@@ -817,7 +817,7 @@
     .overview-intro { font-size:20px; margin-bottom:30px; }
     #checkin-card,.continue-card { padding:28px; min-height:360px; }
     #checkin-card h2,.continue-card h2 { font-size:22px; font-weight:650; }
-    .checkin-hero { min-height:166px; }
+    .checkin-hero { min-height:0; margin-top:16px; }
     .checkin-hero > div { width:100%; min-width:0; }
     .checkin-summary { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:14px 20px; }
     .checkin-count,html[lang="en"] .checkin-count { flex-wrap:nowrap; font-weight:600; gap:12px; }
@@ -827,8 +827,8 @@
     .streak-unit { font-size:25px; font-weight:450; letter-spacing:-.4px; }
     #checkin-warning-icon { font-size:19px; }
     #checkin-status { font-size:16px; line-height:1.5; margin-top:18px; }
-    .checkin-days { padding-top:20px; margin-top:12px; }
-    .checkin-date { font-size:14px; }.checkin-mark { width:32px; height:32px; font-size:18px; }
+    .checkin-date { font-size:13px; }
+    .checkin-mark { width:28px; height:28px; font-size:16px; }
     .continue-card .eyebrow { margin:0 0 12px; font-size:12px; }.continue-card h2 { margin-bottom:26px; }
     #continue-book { font-size:29px; line-height:1.3; margin:4px 0 10px; }
     #continue-list { font-size:17px; margin:0 0 6px; }#continue-count { color:var(--muted); font-size:16px; margin:0 0 24px; }
@@ -929,41 +929,42 @@
     .report-title { font-size:23px; }.report-text-block,.report-section p,.report-list { font-size:16px; line-height:1.7; }
     #checkin-card[data-state="active"] .checkin-flame path { fill:#ed5136; fill-opacity:1; }
     #checkin-card[data-progress="partial"] .checkin-flame path { fill:url(#task-flame); fill-opacity:1; }
-    .checkin-meter { width:clamp(132px,32%,180px); min-width:max-content; display:grid; grid-template-columns:1fr auto; gap:9px 12px; align-items:baseline; }
-    .checkin-task-label { font-size:14px; font-weight:500; opacity:.78; }
-    #checkin-progress { font-size:18px; font-weight:600; font-variant-numeric:tabular-nums; white-space:nowrap; }
-    .checkin-track { display:flex; gap:4px; grid-column:1/-1; }
-    .checkin-track span { flex:1; height:6px; border-radius:4px; background:linear-gradient(to right,#ed5136 var(--filled),transparent var(--filled)),color-mix(in srgb,currentColor 14%,transparent); }
     #checkin-card { container:streak / inline-size; }
-    #checkin-tasks { margin-top:14px; }
-    #checkin-task-list { max-height:132px; overflow-y:auto; scrollbar-width:thin; }
-    .daily-task { display:flex; align-items:center; min-height:33px; gap:10px; padding:5px 0; font-size:15px; line-height:1.45; overflow-wrap:anywhere; }
-    .daily-task-copy { min-width:0; display:flex; flex-wrap:wrap; align-items:baseline; gap:0 9px; }
-    .daily-task-book { font-size:13px; opacity:.72; }
-    @container streak (max-width:360px) {
-      .daily-task-book { flex-basis:100%; font-size:12px; }
-      #checkin-task-list { max-height:155px; }
-    }
-    .daily-task-mark { display:grid; place-items:center; flex:none; width:17px; height:17px; border-radius:50%; border:1.5px solid currentColor; opacity:.48; }
+    #checkin-tasks { margin-top:22px; padding-top:19px; border-top:1px solid var(--soft-border); }
+    .checkin-meter { display:flex; align-items:center; gap:12px; margin-bottom:7px; }
+    .checkin-task-label { margin:0 auto 0 0; font-size:17px; font-weight:650; line-height:1.4; }
+    #checkin-progress { font-size:15px; font-weight:600; font-variant-numeric:tabular-nums; white-space:nowrap; }
+    .checkin-track { display:flex; gap:4px; width:clamp(72px,22%,126px); }
+    .checkin-track span { flex:1; height:5px; border-radius:4px; background:linear-gradient(to right,#ed5136 var(--filled),transparent var(--filled)),color-mix(in srgb,currentColor 14%,transparent); }
+    #checkin-task-list { max-height:244px; overflow-y:auto; scrollbar-width:thin; }
+    .daily-task { display:flex; align-items:center; min-height:49px; gap:12px; padding:9px 0; font-size:15px; line-height:1.35; overflow-wrap:anywhere; }
+    .daily-task + .daily-task { border-top:1px solid var(--soft-border); }
+    .daily-task-copy { min-width:0; display:grid; gap:3px; }
+    .daily-task-label { font-weight:500; }
+    .daily-task-book { font-size:13px; opacity:.7; }
+    .daily-task-mark { display:grid; place-items:center; flex:none; width:18px; height:18px; border-radius:50%; border:1.5px solid currentColor; opacity:.45; }
     .daily-task.done .daily-task-mark { background:var(--list-accent); color:var(--panel); border:0; font-size:12px; font-weight:700; opacity:1; }
-    .daily-task.done .daily-task-label { opacity:.72; }
-    .daily-task-kind { margin-left:auto; padding-right:4px; opacity:.75; font-size:13px; white-space:nowrap; }
-    .checkin-hero:has(#checkin-tasks:not([hidden])) { padding-block:8px; }
+    .daily-task.done .daily-task-label { opacity:.75; }
+    .daily-task-kind { margin-left:auto; padding:4px 8px; min-width:76px; text-align:center; border-radius:7px; background:color-mix(in srgb,currentColor 7%,transparent); font-size:12px; font-weight:500; white-space:nowrap; }
+    .daily-task.done .daily-task-kind { color:var(--list-accent); }
     #checkin-tasks:not([hidden]) + #checkin-status { margin-top:10px; font-size:14px; }
-    @container streak (max-width:360px) {
+    @container streak (max-width:400px) {
       .checkin-summary { gap:12px; }
       .checkin-count,html[lang="en"] .checkin-count { gap:7px; }
-      .checkin-summary .checkin-flame { width:34px; height:44px; }
-      .checkin-summary .streak-number { font-size:50px; }
-      .checkin-summary .streak-unit { font-size:20px; }
+      .checkin-summary .checkin-flame { width:32px; height:42px; }
+      .checkin-summary .streak-number { font-size:46px; }
+      .checkin-summary .streak-unit { font-size:19px; }
       #checkin-count { gap:5px; }
-      .checkin-meter { width:112px; gap:6px; }
-      .checkin-task-label { font-size:12px; }
-      #checkin-progress { font-size:16px; }
-    }
-    @container streak (max-width:275px) {
-      .checkin-meter { width:100%; }
-      .checkin-summary { margin-top:10px; }
+      .checkin-days { flex-basis:166px; max-width:none; gap:3px; }
+      .checkin-day { gap:5px; padding:2px 0; }
+      .checkin-summary .checkin-date { font-size:11px; }
+      .checkin-mark { width:24px; height:24px; font-size:14px; }
+      #checkin-tasks { margin-top:16px; padding-top:16px; }
+      .checkin-meter { gap:8px; }
+      .checkin-task-label { font-size:16px; }
+      .daily-task { gap:9px; font-size:14px; }
+      .daily-task-book { font-size:12px; }
+      .daily-task-kind { min-width:68px; padding:4px 6px; }
     }
     @media(max-width:1200px) { .list-study { font-size:13px; }.list-actions { gap:3px; } .list-copy { padding-left:34px; }.list-name { font-size:17px; } }
     @media(max-width:1000px) { #app-sidebar { width:200px; }.view:not(#auth-page) { margin-left:200px; padding:30px; }.overview-top { grid-template-columns:1fr; }#wordbook-page .list-container { grid-template-columns:1fr; }#wordbook-page .list-item { grid-column:1 !important; grid-row:auto !important; } }
@@ -972,7 +973,7 @@
       #app-sidebar nav button { gap:5px; font-size:11px; padding:8px 6px; min-height:42px; }#app-sidebar nav svg { width:18px; height:18px; }
       #sidebar-footer { gap:0; border:0; }.sidebar-brand { margin:0 4px 0 0; }
       #main-page header h1 { font-size:36px; }.overview-intro { font-size:16px; }
-      #checkin-card,.continue-card { min-height:0; padding:22px; }.checkin-hero { min-height:140px; }.streak-number { font-size:64px; }.streak-unit { font-size:26px; }.checkin-flame { width:36px; height:52px; }
+      #checkin-card,.continue-card { min-height:0; padding:22px; }.streak-number { font-size:64px; }.streak-unit { font-size:26px; }.checkin-flame { width:36px; height:52px; }
       #checkin-card h2,.continue-card h2 { font-size:20px; }#checkin-status { font-size:15px; }.checkin-date { font-size:12px; }
       #continue-book { font-size:26px; }#continue-study { min-width:0; width:100%; }.overview-calendar { grid-template-columns:1fr; }.calendar-cell span { font-size:14px; }
       .library-heading { flex-wrap:wrap; }.library-heading h1,#wordbook-page header h1,#mode-page header h1 { font-size:29px; }.library-heading .wordbook-create-row { margin-left:auto; }
@@ -1250,6 +1251,98 @@
       .setting-meta { font-size:12px; }
     }
   </style>
+<style>
+  #insights .month-nav button,#insights .insights-info { border:0; background:none; color:var(--muted); cursor:pointer; margin:0; padding:0; display:grid; place-items:center; }
+  #insights .month-nav button:hover:not(:disabled),#insights .insights-info:hover { background:var(--panel-dark); color:var(--text); }
+  #insights { display:block; padding-inline:0; border-top:1px solid var(--panel-light); padding-top:24px; margin-top:30px; }
+  #insights .insights-head,#insights .month-nav,#insights .insights-heading { display:flex; align-items:center; justify-content:space-between; gap:10px; }
+  #insights .insights-heading h2 { font:600 24px/1.35 var(--font-display); margin:0; letter-spacing:-.5px; }
+  #insights .insights-info { width:24px; height:26px; border-radius:50%; }
+  #insights .month-nav { gap:8px; }
+  #insights .month-nav strong { text-align:center; min-width:145px; font-weight:550; font-size:16px; }
+  #insights .month-nav button { height:36px; width:36px; border-radius:50%; color:var(--text); }
+  #insights .month-nav button:disabled { opacity:.27; cursor:default; }
+  #insights .insights-body { display:grid; grid-template-columns:minmax(0, .86fr) minmax(0,1.14fr); gap:clamp(28px,4.5vw,88px); align-items:start; margin-top:22px; }
+  #insights .stats { margin:0; display:grid; grid-template-columns:1fr 1fr; row-gap:0; align-items:stretch; }
+  #insights .stat { min-width:0; padding:22px 4px 20px 2px; }
+  #insights .stat:nth-child(even) { padding-left:clamp(14px,2.1vw,42px); border-left:1px solid var(--soft-border); }
+  #insights .stat:nth-child(-n+2) { border-bottom:1px solid var(--soft-border); }
+  #insights .stat dt { display:flex; gap:9px; align-items:center; color:var(--muted); font-size:14px; font-weight:500; line-height:1.35; }
+  #insights .stat dt svg { color:var(--list-accent); width:18px; height:18px; flex:none; stroke-width:1.65; }
+  #insights .stat dd { margin:11px 0 0; font-size:clamp(34px,3vw,48px); font-weight:600; line-height:1.08; font-variant-numeric:tabular-nums; letter-spacing:-1.4px; }
+  #insights .stat dd span { margin-left:6px; font-size:15px; letter-spacing:0; color:var(--muted); font-weight:400; }
+  #insights .calendar-weekdays { border:none; padding-bottom:10px; font-size:13px; }
+  #insights .calendar-grid { row-gap:6px; }
+  #insights .date-slot { display:grid; place-items:center; }
+  #insights .month-day { border:none; background:none; cursor:pointer; margin:0; padding:0; color:var(--text); font-size:14px; height:34px; width:34px; border-radius:50%; font-weight:450; font-variant-numeric:tabular-nums; }
+  #insights .month-day.done,#insights .key.done { color:var(--bg); background:var(--text); }
+  #insights .month-day:disabled { color:var(--muted); opacity:.48; cursor:default; }
+  #insights .month-day.today,#insights .key.today { outline:1px solid var(--text); outline-offset:1px; }
+  #insights .month-day:not(:disabled):hover { background:var(--list-accent); color:var(--panel); }
+  #insights .month-key { display:flex; justify-content:center; gap:22px; align-items:center; color:var(--muted); font-size:12px; margin-top:17px; }
+  #insights .month-key span { display:flex; align-items:center; gap:8px; }
+  #insights .key { width:9px; height:9px; border-radius:50%; display:inline-block; }
+  #insights [hidden],#calendar-status:empty { display:none; }
+  #calendar-status { font-size:13px; color:var(--muted); margin:10px 0 0; }
+  #insights .insights-range { display:flex; gap:2px; background:var(--panel-dark); border-radius:10px; padding:3px; margin-left:auto; }
+  #insights .insights-range button { margin:0; border:0; border-radius:7px; padding:7px 13px; background:none; font-size:13px; color:var(--muted); cursor:pointer; }
+  #insights .insights-range button[aria-pressed="true"] { color:var(--text); background:var(--panel); font-weight:600; box-shadow:0 1px 4px #0001; }
+  #insights .stat dd small { display:inline-block; font-weight:450; font-size:14px; letter-spacing:0; color:var(--muted); line-height:1.6; white-space:nowrap; }
+  #insights .stat dd span { display:inline-block; margin-right:6px; }
+  #insights .stat dd small::before { content:"·"; margin-right:6px; }
+  #insights .stat dd { display:flex; flex-wrap:wrap; align-items:baseline; }
+  #insights-periods { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; max-height:300px; overflow:auto; padding:3px; }
+  #insights-periods button { display:grid; gap:3px; margin:0; padding:9px 3px; color:var(--text); background:var(--panel); border:1px solid var(--soft-border); border-radius:10px; font-weight:550; cursor:pointer; font-size:14px; }
+  #insights-periods button:not(:disabled):hover { border-color:var(--list-accent); }
+  #insights-periods button:disabled { opacity:.4; cursor:default; }
+  #insights-periods small { font-weight:400; font-size:12px; color:var(--muted); }
+  .insights-summary { font-variant-numeric:tabular-nums; }
+  .insights-summary div { display:flex; justify-content:space-between; gap:10px; padding:10px 0; }
+  .insights-summary div+div { border-top:1px solid var(--soft-border); }
+  @media(max-width:1210px) {
+    #insights .insights-body { gap:32px; grid-template-columns:1fr 1.18fr; }
+    #insights .stat dt { font-size:13px; gap:5px; }
+    #insights .stat:nth-child(even) { padding-left:14px; }
+  }
+  @media(max-width:1100px) {
+    #insights .insights-body { grid-template-columns:1fr; gap:24px; }
+    #insights .stats { grid-template-columns:repeat(4,1fr); }
+    #insights .stat:nth-child(n) { padding:4px 6px 5px 12px; border-bottom:none; border-left:1px solid var(--soft-border); }
+    #insights .stat:first-child { padding-left:0; border:none; }
+    #insights .stat dt { min-height:35px; }
+    #insights .stat dd { margin-top:4px; }
+  }
+  @media(max-width:850px) {
+    #insights .insights-head { flex-wrap:wrap; }
+    #insights .insights-range button { padding:6px 9px; }
+  }
+  @media(max-width:700px) {
+    #insights { margin-top:24px; padding-top:20px; }
+    #insights .insights-head { flex-wrap:wrap; gap:10px; }
+    #insights .insights-heading h2 { font-size:21px; }
+    #insights .insights-heading { gap:4px; }
+    #insights .insights-body { margin-top:10px; gap:22px; }
+    #insights .month-nav { gap:2px; }
+    #insights .month-nav strong { font-size:14px; min-width:112px; }
+    #insights .insights-head .month-nav { justify-content:space-between; width:100%; }
+    #insights .stats { grid-template-columns:1fr 1fr; }
+    #insights .stat:nth-child(n) { padding:12px 4px 14px 0; border:0; }
+    #insights .stat:nth-child(even) { padding-left:15px; border-left:1px solid var(--soft-border); }
+    #insights .stat:nth-child(-n+2) { border-bottom:1px solid var(--soft-border); }
+    #insights .stat dt { min-height:24px; font-size:13px; gap:7px; }
+    #insights .stat dd { font-size:32px; margin-top:6px; }
+    #insights .stat dd span { font-size:13px; }
+    #insights .month-day { width:31px; height:31px; font-size:13px; }
+  }
+  @media(max-width:455px) {
+    #insights .insights-range { margin:0; width:100%; }
+    #insights .insights-range button { flex:1; }
+    #insights .insights-range button { padding:7px; font-size:13px; }
+    #insights .stat dd small { font-size:13px; }
+    #insights .stat dd span { margin-inline:4px; }
+    #insights .stat dd small::before { margin-right:4px; }
+  }
+</style>
 </head>
 <body>
 
@@ -1282,8 +1375,8 @@
     <div id="sidebar-footer">
       <button id="home-settings-toggle" type="button" title="设置" aria-label="设置"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 3h4l.6 2.3 1.6.9 2.4-.6 2 3.5-1.7 1.8v2.2l1.7 1.8-2 3.5-2.4-.6-1.6.9L14 21h-4l-.6-2.3-1.6-.9-2.4.6-2-3.5 1.7-1.8v-2.2L3.4 9.1l2-3.5 2.4.6 1.6-.9ZM15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0Z"/></svg><span>设置</span></button>
       <div id="release-info">
-        <strong id="app-version">v11.0</strong>
-        <div><span>更新时间</span> <time id="release-time" datetime="2026-12-28T18:00:00Z">2026-12-28 18:00</time></div>
+        <strong id="app-version">v11.1</strong>
+        <div><span>更新时间</span> <time id="release-time" datetime="2026-12-28T18:38:00Z">2026-12-28 18:38</time></div>
       </div>
     </div>
   </aside>
@@ -1325,21 +1418,21 @@
               </svg>
               <span id="checkin-count">0天</span><span id="checkin-warning-icon" role="img" aria-label="即将断签" hidden>⚠️</span>
             </div>
-            <div class="checkin-meter" id="checkin-meter" hidden>
-              <span class="checkin-task-label">今日任务</span>
-              <span id="checkin-progress" role="progressbar" aria-label="今日任务进度" aria-valuemin="0" hidden></span>
-              <span class="checkin-track" id="checkin-track" aria-hidden="true"></span>
-            </div>
+            <div id="checkin-days" class="checkin-days" aria-label="含今天在内的最近5天打卡记录"></div>
           </div>
           <div id="checkin-tasks" hidden>
-            <div id="checkin-task-list" role="list" aria-label="今日任务"></div>
+            <div class="checkin-meter" id="checkin-meter" hidden>
+              <h3 class="checkin-task-label" id="checkin-task-title">今日任务</h3>
+              <span class="checkin-track" id="checkin-track" aria-hidden="true"></span>
+              <span id="checkin-progress" role="progressbar" aria-label="今日任务进度" aria-valuemin="0" hidden></span>
+            </div>
+            <div id="checkin-task-list" role="list" aria-labelledby="checkin-task-title"></div>
           </div>
           <p id="checkin-status" role="status">正在读取打卡记录…</p>
           <button id="retry-checkin" class="ai-btn secondary" type="button" hidden>重新读取</button>
         </div>
         <span class="checkin-book-art" aria-hidden="true">📖</span>
       </div>
-      <div id="checkin-days" class="checkin-days" aria-label="含今天在内的最近5天打卡记录"></div>
     </section>
     <section class="continue-card">
       <h2>继续学习</h2><p class="eyebrow">最近打开</p>
@@ -1348,9 +1441,39 @@
       <p class="subtle">进入单词本后，自由选择要学习的 List。</p>
     </section>
     </div>
-    <section class="overview-calendar" aria-labelledby="calendar-title">
-      <div><h2 id="calendar-title">打卡日历</h2><p class="subtle">回看每一次学习。</p><div class="calendar-navigation"><button id="calendar-prev" class="icon-btn" type="button" aria-label="上个月">←</button><strong id="calendar-month" data-user-content></strong><button id="calendar-next" class="icon-btn" type="button" aria-label="下个月">→</button></div><p class="calendar-legend"><span>● 已打卡</span><span>○ 今天</span></p></div>
-      <div><p id="calendar-status" class="subtle" role="status"></p><div class="calendar-weekdays"><span>周一</span><span>周二</span><span>周三</span><span>周四</span><span>周五</span><span>周六</span><span>周日</span></div><div id="calendar-grid" class="calendar-grid"></div></div>
+    <section class="overview-calendar" id="insights" aria-labelledby="insights-title">
+      <div class="insights-head">
+        <div class="insights-heading"><h2 id="insights-title"><span>学习统计</span></h2>
+          <button class="insights-info" id="insights-info" title="统计说明" aria-label="统计说明"><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0ZM12 11v5m0-9v.4"/></svg></button>
+        </div>
+        <div class="insights-range" role="group" aria-label="统计范围">
+          <button data-range="month" aria-pressed="true">月</button>
+          <button data-range="year" aria-pressed="false">年</button>
+          <button data-range="all" aria-pressed="false">全部时间</button>
+        </div>
+        <div class="month-nav">
+          <button id="calendar-prev" aria-label="上个月"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m15 6-6 6 6 6"/></svg></button>
+          <strong id="calendar-month" aria-live="polite"></strong>
+          <button id="calendar-next" aria-label="下个月"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></button>
+        </div>
+      </div>
+      <p id="calendar-status" role="status"></p>
+      <div class="insights-body">
+        <dl class="stats">
+          <div class="stat"><dt><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h18v16H3zM7 3v4M17 3v4M3 10h18m-12 5 2 2 4-4"/></svg><span>打卡天数</span></dt><dd id="stat-checkins"></dd></div>
+          <div class="stat"><dt><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5C8 2 4 3 2 4v16c3-2 7-2 10 0 3-2 7-2 10 0V4c-3-1-7-2-10 1Zm0 0v15"/></svg><span>新学单词</span></dt><dd id="stat-words"></dd></div>
+          <div class="stat"><dt><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2c0 6-6 8-6 13a8 8 0 0 0 16 0c0-3-1-5-3-7 0 2-1 3-2 4 1-5-2-8-5-10Zm2 11c0 2-3 3-3 5a3 3 0 0 0 6 0c0-2-1-4-3-5Z"/></svg><span>最长连续打卡</span></dt><dd id="stat-best"></dd></div>
+          <div class="stat"><dt><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10a8 8 0 1 1 2 8M4 5v5h5m0 2 2 2 4-4"/></svg><span>完成复习</span></dt><dd id="stat-reviews"></dd></div>
+        </dl>
+        <div>
+          <div id="insights-periods" hidden></div>
+          <div id="insights-month">
+            <div class="calendar-weekdays"><span>周一</span><span>周二</span><span>周三</span><span>周四</span><span>周五</span><span>周六</span><span>周日</span></div>
+            <div class="calendar-grid" id="calendar-grid"></div>
+            <div class="month-key"><span><i class="key done"></i><span>已打卡</span></span><span><i class="key today"></i><span>今天</span></span></div>
+          </div>
+        </div>
+      </div>
     </section>
   </div>
   <div id="library-page" class="view">
@@ -1840,6 +1963,9 @@
         '今天可以练习，明天才能标记复习完成。':'Practice today. You can mark this review as completed tomorrow.',
         '只有点击「标记复习完成」才算复习成功。':'Select “Mark as review completed” to count this review.',
         '今日任务':'Today’s tasks', '复习':'Review', '学习一组新词':'Study one new list',
+        '学习统计':'Learning Insights', '统计范围':'Date range', '统计说明':'About these metrics',
+        '打卡天数':'Check-ins', '最长连续打卡':'Best streak', '新学单词':'New words', '完成复习':'Lists reviewed',
+        '月':'Month', '年':'Year', '全部时间':'All time', '今天':'Today', '上一年':'Previous year', '下一年':'Next year',
         '待完成':'To do', '手动打卡':'Manual check-in', '已打卡':'Checked in',
         '复习完毕':'Reviewed', '已学完':'Studied',
         '今日任务进度':"Today's task progress",
@@ -2269,7 +2395,7 @@
       const month = new Date(Date.UTC(current.getUTCFullYear(), current.getUTCMonth() + offset, 1));
       const leading = (month.getUTCDay() + 6) % 7;
       const length = new Date(Date.UTC(month.getUTCFullYear(), month.getUTCMonth() + 1, 0)).getUTCDate();
-      const done = new Set(days.filter(day => day.date <= today && Object.values(day.completions || {}).some(record => (Number(record.streakGeneration) || 0) === generation)).map(day => day.date));
+      const done = new Set(days.filter(day => day.date <= today && Object.values(day.completions || {}).some(record => generation===null || (Number(record.streakGeneration) || 0) === generation)).map(day => day.date));
       const cells = Array.from({ length: leading }, () => null);
       for (let n = 1; n <= length; n++) {
         const date = new Date(Date.UTC(month.getUTCFullYear(), month.getUTCMonth(), n)).toISOString().slice(0, 10);
@@ -2278,31 +2404,202 @@
       return { month, cells };
     }
 
-    function renderOverviewCalendar() {
-      const today = studyDateKey();
-      const { month, cells } = buildOverviewMonth(studyDays, studyGeneration, today, overviewMonthOffset);
-      const english = window.vocabI18n.language === 'en';
-      document.getElementById('calendar-month').textContent = new Intl.DateTimeFormat(english ? 'en-GB' : 'zh-CN', { month:'long', year:'numeric', timeZone:'UTC' }).format(month);
-      document.getElementById('calendar-next').disabled = overviewMonthOffset >= 0;
-      const status = document.getElementById('calendar-status');
-      status.textContent = studyError || (!studyLoaded ? window.vocabI18n.translate('尚未读取打卡记录') : '');
-      const grid = document.getElementById('calendar-grid');
-      grid.replaceChildren();
-      for (const cell of cells) {
-        const node = document.createElement('div');
-        node.className = 'calendar-cell';
-        if (cell) {
-          node.className += `${studyLoaded && !studyError && cell.done ? ' done' : ''}${cell.today ? ' today' : ''}${cell.future ? ' future' : ''}`;
-          const day = document.createElement('span');
-          day.textContent = String(cell.day);
-          node.appendChild(day);
-          node.setAttribute('aria-label', `${cell.date} · ${!studyLoaded || studyError ? window.vocabI18n.translate('尚未读取打卡记录') : window.vocabI18n.translate(cell.done ? '● 已打卡' : '未打卡')}`);
-        } else node.setAttribute('aria-hidden', 'true');
-        grid.appendChild(node);
+    // Credit a new list only on its first recorded study, before slicing into periods.
+    function learningActivity(days, lists, today) {
+      const activity = new Map(), learned = new Set(), logged = new Set();
+      const entry = date => {
+        if (!activity.has(date)) activity.set(date,{date,checked:false,studies:[],reviews:[]});
+        return activity.get(date);
+      };
+      for (const day of [...days].sort((a,b)=>a.date.localeCompare(b.date))) {
+        if (day.date>today || !/^\d{4}-\d{2}-\d{2}$/.test(day.date)) continue;
+        const row = entry(day.date);
+        if (Object.keys(day.completions || {}).length) row.checked = true;
+        const sizes = {...day.newWordCounts};
+        // Older records predate size snapshots and identify new lists by their stored title.
+        for (const [id,record] of Object.entries({...day.pendingStudies,...day.completions})) {
+          if (record.source!=='manual' && /^(?:新单词list|New Words List )\d+$/i.test(record.listName)) {
+            sizes[id] ??= record.wordCount;
+          }
+        }
+        for (const [id,count] of Object.entries(sizes)) {
+          if (learned.has(id)) continue;
+          learned.add(id);
+          row.studies.push(count);
+        }
+        for (const [id,review] of Object.entries(day.reviewLog || {})) {
+          logged.add(id+':'+review.completedAt);
+          row.reviews.push(review.wordCount);
+        }
+      }
+      // Legacy lists only retain the most recent review. Today's list size is not historical evidence.
+      for (const list of lists) {
+        if (!list.reviewedStudyAt || !Number.isFinite(list.reviewCompletedAt) ||
+            logged.has(list.docId+':'+list.reviewCompletedAt)) continue;
+        const date = studyDateKey(new Date(list.reviewCompletedAt));
+        if (date<=today) entry(date).reviews.push(null);
+      }
+      return [...activity.values()].sort((a,b)=>a.date.localeCompare(b.date));
+    }
+
+    function learningSummary(activity, prefix) {
+      let checkins = 0, best = 0, run = 0, last = null;
+      const studies = [], reviews = [];
+      for (const row of activity) {
+        if (!row.date.startsWith(prefix)) continue;
+        studies.push(...row.studies);
+        reviews.push(...row.reviews);
+        if (!row.checked) continue;
+        const day = studyDayNumber(row.date);
+        run = day===last+1 ? run+1 : 1;
+        last = day;
+        best = Math.max(best,run);
+        checkins++;
+      }
+      const total = sizes => {
+        const known = sizes.filter(n=>Number.isInteger(n) && n>=0);
+        return {lists:sizes.length,words:known.reduce((sum,n)=>sum+n,0),missing:sizes.length-known.length};
+      };
+      return {checkins,best,studies:total(studies),reviews:total(reviews)};
+    }
+
+    let insightsRange = 'month';
+    function insightWords({lists,words,missing}) {
+      const n = missing && missing===lists ? '—' : (missing ? '≥' : '')+words.toLocaleString();
+      return listText(n+' 词',n+(words===1 && !missing ? ' word' : ' words'));
+    }
+
+    function showLearningDetail(title, summary) {
+      showListDialog(title,'<div class="ld-body insights-summary"></div>','',null);
+      const body = ld('.insights-summary');
+      const note = (zh,en) => {
+        const p = document.createElement('p');
+        p.textContent = listText(zh,en);
+        body.appendChild(p);
+      };
+      if (summary) {
+        const row = (label,value) => {
+          const line = document.createElement('div'), number = document.createElement('strong');
+          number.textContent = value;
+          line.append(label,number);
+          body.appendChild(line);
+        };
+        row(listText('打卡状态','Check-in'),summary.checkins ? listText('已打卡','Checked in') : listText('未打卡','Not checked in'));
+        for (const [label,total] of [[listText('新学单词','New words'),summary.studies],[listText('完成复习','Lists reviewed'),summary.reviews]]) {
+          row(label,listText(total.lists+' 组',total.lists+(total.lists===1?' list':' lists'))+' · '+insightWords(total));
+        }
+      } else {
+        note('按账号时区汇总所选自然月、自然年或全部保留记录，包含所有单词本。每天成功打卡只计一次。最长连续打卡只算范围内相邻的打卡日，不含火花的宽限期。',
+          'Includes all wordbooks for the selected calendar month, year or all recorded dates in your account time zone. Each check-in day counts once. Best streak counts consecutive days within this period, without the flame’s grace period.');
+        note('新学按每组新词第一次标记学习完成统计，复习按每次标记复习完成统计。词数按完成时的词条数相加，不按拼写去重。即使当天还没打卡，已完成的学习和复习也会计入。',
+          'New words counts the first recorded study completion of each new list. Each marked review counts once. Words are entries at completion, including repeats across lists. Both count even on days without a check-in.');
+      }
+      if (!summary || summary.studies.missing || summary.reviews.missing) {
+        note('旧版只能追溯部分复习记录。缺失词数显示为 —，部分已知时显示 ≥ 和已知总数。',
+          'Older review history may be incomplete. A dash means word counts are unavailable. ≥ shows the known minimum.');
       }
     }
-    document.getElementById('calendar-prev').addEventListener('click', () => { overviewMonthOffset = Math.max(-1200, overviewMonthOffset - 1); renderOverviewCalendar(); });
-    document.getElementById('calendar-next').addEventListener('click', () => { overviewMonthOffset = Math.min(0, overviewMonthOffset + 1); renderOverviewCalendar(); });
+
+    function renderOverviewCalendar() {
+      const el = id => document.getElementById(id);
+      const today = studyDateKey(), monthly = insightsRange==='month', yearly = insightsRange==='year';
+      const ready = studyLoaded && !studyError && reviewListsReady;
+      const days = ready ? studyDays : [];
+      const {month,cells} = buildOverviewMonth(days,null,today,overviewMonthOffset);
+      const ym = month.toISOString().slice(0,7), year = ym.slice(0,4);
+      const activity = learningActivity(days,ready ? allLists : [],today);
+      const summary = learningSummary(activity,monthly ? ym : yearly ? year : '');
+      const format = (date,options) => new Intl.DateTimeFormat(listText('zh-CN','en-GB'),{...options,timeZone:'UTC'}).format(date);
+      for (const button of document.querySelectorAll('#insights [data-range]')) {
+        button.setAttribute('aria-pressed',String(button.dataset.range===insightsRange));
+      }
+      el('calendar-month').parentElement.hidden = !monthly && !yearly;
+      el('calendar-month').textContent = monthly ? format(month,{month:'long',year:'numeric'}) : year;
+      el('calendar-prev').setAttribute('aria-label',monthly ? '上个月' : '上一年');
+      el('calendar-next').setAttribute('aria-label',monthly ? '下个月' : '下一年');
+      el('calendar-prev').disabled = overviewMonthOffset<=-1200;
+      el('calendar-next').disabled = monthly ? overviewMonthOffset>=0 : year>=today.slice(0,4);
+      const status = el('calendar-status');
+      status.textContent = studyError || (!ready ? listText('正在读取学习记录…','Loading learning records…') : '');
+      if (ready && (summary.reviews.missing || summary.studies.missing)) {
+        status.textContent = listText('部分历史词数缺失，— 表示未知，≥ 表示已知的最少词数。','Some older word counts are missing. — means unknown, ≥ shows the known minimum.');
+      }
+      function metric(id,n,total) {
+        const value = el('stat-'+id);
+        value.textContent = ready ? n.toLocaleString() : '—';
+        if (!ready) return;
+        const unit = document.createElement('span');
+        unit.textContent = total ? listText('组',n===1?'list':'lists') : listText('天',n===1?'day':'days');
+        value.appendChild(unit);
+        if (total) {
+          const count = document.createElement('small');
+          count.textContent = insightWords(total);
+          value.appendChild(count);
+        }
+      }
+      metric('checkins',summary.checkins);
+      metric('best',summary.best);
+      metric('words',summary.studies.lists,summary.studies);
+      metric('reviews',summary.reviews.lists,summary.reviews);
+      const grid = el('calendar-grid'), periods = el('insights-periods');
+      el('insights-month').hidden = !monthly;
+      periods.hidden = monthly;
+      periods.replaceChildren();
+      grid.replaceChildren();
+      if (!monthly) {
+        if (!ready) return;
+        const years = new Set([today.slice(0,4),...activity.map(row=>row.date.slice(0,4))]);
+        const keys = yearly ? Array.from({length:12},(_,i)=>year+'-'+String(i+1).padStart(2,'0')) : [...years].sort().reverse();
+        for (const key of keys) {
+          const button = document.createElement('button'), detail = document.createElement('small');
+          button.textContent = yearly ? format(new Date(key+'-01T00:00Z'),{month:'short'}) : key;
+          button.disabled = key>today;
+          const n = activity.filter(row=>row.checked && row.date.startsWith(key)).length;
+          detail.textContent = button.disabled ? '—' : listText(n+' 天打卡',n+(n===1?' check-in':' check-ins'));
+          button.appendChild(detail);
+          button.onclick = () => {
+            const selected = yearly ? key : key+today.slice(4,7);
+            overviewMonthOffset = (Number(selected.slice(0,4))-Number(today.slice(0,4)))*12+Number(selected.slice(5))-Number(today.slice(5,7));
+            insightsRange = yearly ? 'month' : 'year';
+            renderOverviewCalendar();
+          };
+          periods.appendChild(button);
+        }
+        return;
+      }
+      for (const cell of cells) {
+        const slot = document.createElement('div');
+        slot.className = 'date-slot';
+        if (cell) {
+          const button = document.createElement('button');
+          button.className = 'month-day'+(cell.done?' done':'')+(cell.today?' today':'');
+          button.textContent = cell.day;
+          button.disabled = cell.future || !ready;
+          if (cell.today) button.setAttribute('aria-current','date');
+          const label = cell.done ? listText('已打卡','Checked in') : listText('未打卡','Not checked in');
+          button.setAttribute('aria-label',button.disabled ? cell.date : cell.date+' · '+label);
+          button.onclick = () => showLearningDetail(cell.date,learningSummary(activity,cell.date));
+          slot.appendChild(button);
+        }
+        grid.appendChild(slot);
+      }
+    }
+
+    document.getElementById('insights-info').onclick = () => showLearningDetail(listText('统计说明','About these metrics'));
+    for (const button of document.querySelectorAll('#insights [data-range]')) {
+      button.onclick = () => {
+        if (insightsRange==='all') overviewMonthOffset = 0;
+        insightsRange = button.dataset.range;
+        renderOverviewCalendar();
+      };
+    }
+    function shiftInsights(direction) {
+      const step = insightsRange==='year' ? 12 : 1;
+      overviewMonthOffset = Math.max(-1200,Math.min(0,overviewMonthOffset+step*direction));
+      renderOverviewCalendar();
+    }
+    document.getElementById('calendar-prev').onclick = () => shiftInsights(-1);
+    document.getElementById('calendar-next').onclick = () => shiftInsights(1);
     document.getElementById('ui-language').addEventListener('change', () => { renderOverviewDetails(); renderStudyDashboard(); renderContinueLearning(); if (currentList) renderModeContext(currentList); updateWordbookPage(); });
 
     function showPage(page) {
@@ -2447,7 +2744,8 @@
       startSpeakingCapture(user?.uid || null);
       document.getElementById('app-startup').hidden = true;
       if (user) {
-        overviewMonthOffset = 0;
+      overviewMonthOffset = 0;
+      insightsRange = 'month';
         authPage.hidden = true;
         authPage.style.display = 'none';
         themeToggle.hidden = false;
@@ -2524,6 +2822,7 @@
           if (reviewSetup) {
             const old = allLists.find(list => list.docId === reviewSetup.list.docId);
             reviewSetup.list.reviewedStudyAt = old?.reviewedStudyAt || null;
+            reviewSetup.list.reviewCompletedAt = old?.reviewCompletedAt || null;
           }
           renderCompletionControls();
         }
@@ -2731,7 +3030,10 @@
       const completions = {...day.completions};
       const waiting = Object.entries(pendingStudies).filter(([,record])=>
         record.bookId===bookId && record.streakGeneration===generation);
-      if (!study && !waiting.length) return false;
+      if (!study && !waiting.length) {
+        tx.set(ref,{...day,date:today,timeZone:zone});
+        return false;
+      }
       const {previous} = reviewGroups(getBookLists(bookId),today,zone);
       const reviews = await Promise.all(previous.filter(item=>item.docId!==reviewingId).map(async item=>{
         const saved = (await tx.get(doc(db,'users',uid,'lists',item.docId))).data();
@@ -2757,7 +3059,7 @@
           delete pendingStudies[id];
         }
       }
-      if (study || ready) tx.set(ref,{...day,date:today,timeZone:zone,completions,pendingStudies});
+      tx.set(ref,{...day,date:today,timeZone:zone,completions,pendingStudies});
       return study ? ready : promoted;
     }
 
@@ -3097,6 +3399,12 @@
             listName: getListDisplayName(latest, latest.type),
             wordCount: latest.words.length, streakGeneration:generation, completedAt
           };
+          // Freeze the first size independently of attendance, even while reviews are pending.
+          if (latest.type==='new') {
+            const counts = {...state.day.newWordCounts};
+            counts[list.docId] ??= record.wordCount;
+            state.day = {...state.day,newWordCounts:counts};
+          }
           const checkedIn = await settleStudyDay(transaction,user.uid,state,bookId,{id:list.docId,record});
           if (!settings.exists()) transaction.set(settingsRef, { timeZone: zone });
           transaction.update(listRef, { studyCompletedAt: completedAt });
@@ -4598,6 +4906,22 @@
             reviewCompletedAt: completed ? state.now : null,
             reviewGeneration: completed ? state.generation : null
           };
+          const prior = snapshot.data();
+          if (isReviewed(prior)===completed || (!completed && prior.reviewCompletedAt!==list.reviewCompletedAt)) return false;
+          if (completed) {
+            const entry = {completedAt:state.now,wordCount:prior.words.length};
+            state.day = {...state.day,reviewLog:{...state.day.reviewLog,[list.docId]:entry}};
+          } else if (prior.reviewCompletedAt) {
+            // An undo may happen on a later day. Leave attendance and all other reviews intact.
+            const date = studyDateKey(new Date(prior.reviewCompletedAt),state.zone);
+            const refDay = date===state.today ? state.ref : doc(db,'users',user.uid,'studyDays',date);
+            const day = date===state.today ? state.day : (await tx.get(refDay)).data();
+            if (day?.reviewLog?.[list.docId]?.completedAt===prior.reviewCompletedAt) {
+              const reviewLog = {...day.reviewLog};
+              delete reviewLog[list.docId];
+              tx.set(refDay,{...day,reviewLog});
+            }
+          }
           const checkedIn = completed && await settleStudyDay(tx,user.uid,state,bookId,null,list.docId);
           tx.update(ref,reviewMark);
           return {reviewMark,checkedIn};
