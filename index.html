@@ -189,7 +189,6 @@
     .wordbook-card-header { display: flex; justify-content: space-between; gap: 12px; }
     .wordbook-card h3 { margin: 0; font-size: 18px; word-break: break-word; }
     .wordbook-card-meta { margin-top: 12px; color: var(--muted); font-size: 13px; }
-    .wordbook-card-actions { display: flex; gap: 7px; }
     .wordbook-empty { color: var(--muted); padding: 18px 0; }
     .import-section { margin-bottom: 24px; }
     .import-btn {
@@ -618,10 +617,34 @@
     .checkin-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
     #checkin-card h2 { margin: 0; color: inherit; font-size: 20px; }
     .checkin-settings { position: relative; }
-    #checkin-settings-toggle { color: inherit; font-size: 24px; padding: 6px; border-radius: 10px; }
-    #checkin-settings-menu { position: absolute; z-index: 5; top: 100%; right: 0; min-width: 200px; padding: 8px; border-radius: 14px; background: var(--panel); color: var(--text); box-shadow: 0 8px 24px #0002; }
-    #checkin-settings-menu button { display: block; text-align: left; width: 100%; padding: 12px; color: inherit; border-radius: 8px; }
-    #checkin-settings-menu button:hover { background: var(--panel-dark); }
+    #checkin-settings-toggle, .wordbook-card-actions summary {
+      display:grid; place-items:center; width:36px; height:36px; padding:0; border-radius:9px;
+      color:inherit; background:transparent; cursor:pointer;
+    }
+    #checkin-settings-toggle:is(:hover,[aria-expanded="true"]) { background:var(--soft-border); }
+    .action-menu {
+      position:absolute; right:0; top:calc(100% + 6px); z-index:5; width:max-content;
+      padding:5px; border:1px solid var(--panel-light); border-radius:13px;
+      background:var(--panel); color:var(--text); box-shadow:0 3px 6px #00000006,0 10px 30px #00000017;
+    }
+    #checkin-settings-menu { min-width:min(228px,100cqi); max-width:100cqi; }
+    .action-menu button {
+      display:flex; align-items:center; gap:11px; width:100%; min-height:40px;
+      margin:0; padding:9px 12px; border:0; border-radius:8px; cursor:pointer;
+      font-family:inherit; font-size:14px; font-weight:500; line-height:1.4;
+      text-align:left; color:inherit; background:none;
+    }
+    .action-menu svg, #checkin-settings-toggle svg {
+      flex:none; width:17px; height:17px; fill:none; stroke:currentColor;
+      stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round;
+    }
+    .action-menu svg { color:var(--muted); }
+    .action-menu hr { margin:4px 8px; border:0; border-top:1px solid var(--soft-border); }
+    .action-menu button:enabled:is(:hover,:focus-visible) { background:var(--panel-dark); }
+    .action-menu button:disabled { opacity:.5; cursor:default; }
+    .action-menu .action-danger, .action-menu .action-danger svg { color:var(--danger); }
+    .action-menu .action-danger:enabled:is(:hover,:focus-visible) { background:color-mix(in srgb,var(--danger) 9%,transparent); }
+    @media (pointer:coarse) { .action-menu button { min-height:44px; } }
     .checkin-heading { z-index: 3; }
     .checkin-hero { display: flex; align-items: center; justify-content: space-between; min-height: 140px; gap: 16px; margin-top: 8px; }
     .checkin-count { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; font-size: clamp(48px, 6vw, 76px); font-weight: 800; line-height: 1.15; letter-spacing: -2px; }
@@ -753,7 +776,6 @@
     .wordbook-card { background:var(--panel); padding:26px; border-radius:10px; border-color:var(--panel-light); }
     .wordbook-card:hover { transform:none; border-color:var(--muted); }
     .wordbook-card h3 { font-size:20px; }
-    .wordbook-card-actions { flex-wrap:wrap; justify-content:flex-end; }
     .ai-btn,#import-page button,#start-study,.mode-btn,.order-btn,.study-layout-btn,#complete-study,.back-btn { border-radius:8px; }
     .ai-btn { padding:10px 16px; font-size:14px; min-height:40px; }
     .ai-btn.secondary,.mode-btn,.order-btn,.study-layout-btn { border:1px solid var(--panel-light); background:var(--panel); color:var(--text); }
@@ -848,12 +870,14 @@
     .book-cover { display:block; width:44px; height:62px; border-radius:3px 6px 6px 3px; background:var(--text); opacity:.8; position:relative; flex-shrink:0; box-shadow:inset 4px 0 0 #ffffff25,inset -3px 0 0 #ffffff20; }
     .book-cover:after { content:''; position:absolute; left:8px; top:0; bottom:0; border-left:1px solid var(--bg); opacity:.5; }
     .wordbook-card:nth-child(even) .book-cover { opacity:.45; }.wordbook-card h3 { font-size:23px; }.wordbook-card-meta { margin-top:8px; font-size:15px; }
-    .entry-arrow { font-size:30px; color:var(--muted); margin-right:38px; }
+    .entry-arrow { font-size:30px; color:var(--muted); margin-right:44px; }
     .wordbook-card-actions { position:absolute; right:20px; top:50%; transform:translateY(-50%); z-index:4; display:block; }
-    .wordbook-card-actions summary { list-style:none; cursor:pointer; font-size:25px; padding:4px 10px; border-radius:6px; }
+    .wordbook-card-actions summary { list-style:none; color:var(--muted); }
     .wordbook-card-actions summary::-webkit-details-marker { display:none; }
-    .wordbook-card-actions[open] { background:var(--panel); border:1px solid var(--panel-light); border-radius:8px; padding:4px; box-shadow:0 8px 20px var(--shadow); }
-    .wordbook-card-actions[open] .icon-btn { display:block; padding:10px 20px; width:100%; text-align:left; }
+    .wordbook-card-actions[open] { z-index:5; }
+    .wordbook-card-actions[open] summary, .wordbook-card-actions summary:hover { background:var(--panel-dark); color:var(--text); }
+    .wordbook-card-actions .action-menu { min-width:162px; }
+    .wordbook-card-actions .action-menu.above { top:auto; bottom:calc(100% + 6px); }
     .breadcrumb { display:flex; align-items:center; gap:10px; color:var(--muted); font-size:14px; margin-bottom:18px; flex-wrap:wrap; }
     .breadcrumb .icon-btn { padding:0; font:inherit; }.breadcrumb span[data-user-content] { overflow-wrap:anywhere; }
     #wordbook-page header { margin-bottom:6px; }#wordbook-page header h1 { font-family:Georgia,'Songti SC',serif; font-size:46px; font-weight:700; letter-spacing:-1px; }
@@ -977,7 +1001,7 @@
       #checkin-card h2,.continue-card h2 { font-size:20px; }#checkin-status { font-size:15px; }.checkin-date { font-size:12px; }
       #continue-book { font-size:26px; }#continue-study { min-width:0; width:100%; }.overview-calendar { grid-template-columns:1fr; }.calendar-cell span { font-size:14px; }
       .library-heading { flex-wrap:wrap; }.library-heading h1,#wordbook-page header h1,#mode-page header h1 { font-size:29px; }.library-heading .wordbook-create-row { margin-left:auto; }
-      .wordbook-entry { padding:20px 14px; gap:16px; }.book-cover { width:32px; height:48px; }.wordbook-card h3 { font-size:19px; }.wordbook-card-meta { font-size:13px; }.entry-arrow { margin-right:30px; }.wordbook-card-actions { right:10px; }
+      .wordbook-entry { padding:20px 14px; gap:16px; }.book-cover { width:32px; height:48px; }.wordbook-card h3 { font-size:19px; }.wordbook-card-meta { font-size:13px; }.wordbook-card-actions { right:10px; }
       .word-section-tabs { gap:0; }.word-section-tabs button { padding:10px 8px; font-size:12px; gap:5px; }.tab-count { font-size:10px; padding:1px 5px; }
       #wordbook-page header { flex-wrap:wrap; gap:12px; }#wordbook-import { padding:8px 12px; font-size:13px; }.list-column-heading { display:grid; grid-template-columns:1fr 1fr; gap:8px; }.toolbar-spacer { display:none; }#wordbook-page .capacity-select { min-width:92px; width:100%; font-size:14px; padding:9px; }.rebalance-btn { font-size:12px; padding:9px; min-height:40px; }
       #wordbook-page .list-item { padding:14px 10px; }.list-copy { padding-left:30px; }.list-copy:before { width:22px; height:24px; }.list-actions { gap:3px; }.list-study { font-size:12px; padding-left:8px; }.list-name { font-size:16px; }.list-count { font-size:12px; }
@@ -1375,8 +1399,8 @@
     <div id="sidebar-footer">
       <button id="home-settings-toggle" type="button" title="设置" aria-label="设置"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 3h4l.6 2.3 1.6.9 2.4-.6 2 3.5-1.7 1.8v2.2l1.7 1.8-2 3.5-2.4-.6-1.6.9L14 21h-4l-.6-2.3-1.6-.9-2.4.6-2-3.5 1.7-1.8v-2.2L3.4 9.1l2-3.5 2.4.6 1.6-.9ZM15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0Z"/></svg><span>设置</span></button>
       <div id="release-info">
-        <strong id="app-version">v11.1</strong>
-        <div><span>更新时间</span> <time id="release-time" datetime="2026-12-28T18:38:00Z">2026-12-28 18:38</time></div>
+        <strong id="app-version">v11.2</strong>
+        <div><span>更新时间</span> <time id="release-time" datetime="2026-12-28T18:51:00Z">2026-12-28 18:51</time></div>
       </div>
     </div>
   </aside>
@@ -1396,12 +1420,15 @@
       <div class="checkin-heading">
         <h2 id="checkin-title">英语背诵打卡</h2>
         <div class="checkin-settings">
-          <button id="checkin-settings-toggle" class="icon-btn" type="button" aria-label="打卡设置" aria-expanded="false" aria-controls="checkin-settings-menu">⚙</button>
-          <div id="checkin-settings-menu" hidden>
-            <button id="manual-today-checkin" class="icon-btn" type="button" disabled>手动今日打卡</button>
-            <button id="cancel-today-checkin" class="icon-btn" type="button" disabled>取消今日打卡</button>
-            <button id="reset-checkin" class="icon-btn" type="button">手动重置打卡记录</button>
-            <button id="show-checkin-history" class="icon-btn" type="button">查看历史打卡记录</button>
+          <button id="checkin-settings-toggle" class="icon-btn" type="button" aria-label="打卡设置" aria-expanded="false" aria-controls="checkin-settings-menu">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 3h4l.6 2.3 1.6.9 2.4-.6 2 3.5-1.7 1.8v2.2l1.7 1.8-2 3.5-2.4-.6-1.6.9L14 21h-4l-.6-2.3-1.6-.9-2.4.6-2-3.5 1.7-1.8v-2.2L3.4 9.1l2-3.5 2.4.6 1.6-.9ZM15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0Z"/></svg>
+          </button>
+          <div id="checkin-settings-menu" class="action-menu" hidden>
+            <button id="manual-today-checkin" type="button" disabled><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 5h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2ZM8 3v4m8-4v4M3 10h18M9 15l2 2 4-4"/></svg>手动今日打卡</button>
+            <button id="cancel-today-checkin" type="button" disabled><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M9 5 4 10l5 5M4 10h10a6 6 0 0 1 0 12h-3"/></svg>取消今日打卡</button>
+            <button id="show-checkin-history" type="button"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 4v6h6M3.4 10a9 9 0 1 1 .9 6M12 7v5l3 2"/></svg>查看历史打卡记录</button>
+            <hr>
+            <button id="reset-checkin" class="action-danger" type="button"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M20 10a8 8 0 0 0-13-4L3 10m0-6v6h6m-5 4a8 8 0 0 0 13 4l4-4m0 6v-6h-6"/></svg>手动重置打卡记录</button>
           </div>
         </div>
       </div>
@@ -3525,6 +3552,7 @@
     });
     document.addEventListener('keydown', event => {
       if (event.key === 'Escape') {
+        if (!document.getElementById('checkin-settings-menu').hidden) document.getElementById('checkin-settings-toggle').focus();
         closeCheckinSettings();
         if (!document.getElementById('checkin-history-modal').classList.contains('hidden')) closeStudyHistory();
       }
@@ -3701,26 +3729,36 @@
         const actions = document.createElement('details');
         actions.className = 'wordbook-card-actions';
         const summary = document.createElement('summary');
-        summary.textContent = '…'; summary.setAttribute('aria-label', '更多操作');
+        summary.setAttribute('aria-label', '更多操作');
+        summary.innerHTML = '<svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20" fill="currentColor"><circle cx="4" cy="10" r="1.5"/><circle cx="10" cy="10" r="1.5"/><circle cx="16" cy="10" r="1.5"/></svg>';
+        const menu = document.createElement('div');
+        menu.className = 'action-menu';
+        actions.addEventListener('toggle', () => {
+          if (!actions.open) return;
+          const rect = summary.getBoundingClientRect();
+          const height = menu.offsetHeight + 12;
+          menu.classList.toggle('above', rect.bottom + height > window.innerHeight && rect.top >= height);
+        });
         actions.appendChild(summary);
         const renameButton = document.createElement('button');
-        renameButton.className = 'icon-btn';
-        renameButton.textContent = '重命名';
+        renameButton.type = 'button';
+        renameButton.innerHTML = '<svg aria-hidden="true" viewBox="0 0 24 24"><path d="m15 5 4 4M4 20l4.6-1L20 7.6a2.8 2.8 0 0 0-4-4L4.6 15 4 20Z"/></svg>重命名';
         renameButton.addEventListener('click', event => {
           event.stopPropagation();
           actions.open = false;
           renameWordbook(wordbook);
         });
         const deleteButton = document.createElement('button');
-        deleteButton.className = 'icon-btn';
-        deleteButton.textContent = '删除';
+        deleteButton.type = 'button';
+        deleteButton.className = 'action-danger';
+        deleteButton.innerHTML = '<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 6h18M9 6V3h6v3M5 6l1 13a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2l1-13M10 10v7m4-7v7"/></svg>删除';
         deleteButton.addEventListener('click', event => {
           event.stopPropagation();
           actions.open = false;
           requestDeleteWordbook(wordbook);
         });
-        actions.appendChild(renameButton);
-        actions.appendChild(deleteButton);
+        menu.append(renameButton,document.createElement('hr'),deleteButton);
+        actions.appendChild(menu);
         header.appendChild(name);
         const meta = document.createElement('div');
         meta.className = 'wordbook-card-meta';
@@ -3736,6 +3774,19 @@
         container.appendChild(card);
       });
     }
+
+    document.addEventListener('click', event => {
+      const open = document.querySelector('.wordbook-card-actions[open]');
+      if (open && !open.contains(event.target)) open.open = false;
+    });
+    document.addEventListener('keydown', event => {
+      if (event.key !== 'Escape') return;
+      const open = document.querySelector('.wordbook-card-actions[open]');
+      if (open) {
+        open.open = false;
+        open.querySelector('summary').focus();
+      }
+    });
 
     function renderAiWordbookOptions() {
       renderManualWordbookOptions();
