@@ -878,9 +878,12 @@
     .list-actions { gap:8px; }.list-actions .icon-btn { padding:4px; width:24px; min-width:24px; height:32px; }
     .preview-symbol { position:relative; }.preview-symbol:before { content:''; display:block; width:12px; height:12px; border:1.5px solid currentColor; border-radius:50%; position:absolute; left:3px; top:6px; }.preview-symbol:after { content:''; width:8px; border-top:1.5px solid currentColor; transform:rotate(45deg); position:absolute; left:13px; top:19px; }
     .list-study { background:none; border:0; border-left:1px solid var(--panel-light); padding:6px 0 6px 12px; color:var(--text); font-size:14px; font-weight:600; cursor:pointer; white-space:nowrap; }
-    #mode-page { max-width:1400px; }#mode-page header { margin-bottom:6px; }#mode-page header h1 { font-size:36px; }
-    .mode-subtitle { margin:0 0 28px; color:var(--muted); font-size:16px; }
-    #mode-page .mode-select { max-width:640px; margin:0; padding:0; border:0; background:transparent; box-shadow:none; }
+    #mode-page.view { max-width:none; }
+    #mode-page .mode-shell { max-width:760px; margin-inline:auto; }
+    #mode-page header { margin-bottom:6px; }
+    .mode-details { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px 16px; margin-bottom:24px; }
+    .mode-subtitle { margin:0; color:var(--muted); font-size:16px; overflow-wrap:anywhere; }
+    #mode-page .mode-select { max-width:none; margin:0; padding:0; border:0; background:transparent; box-shadow:none; }
     .mode-select h3 { font-size:17px; font-weight:600; margin:24px 0 12px; }
     .option-group,.study-layout-options { display:flex; flex-direction:column; border:1px solid var(--panel-light); border-radius:10px; overflow:hidden; background:var(--panel); }
     .mode-btn,.order-btn,.study-layout-btn { position:relative; padding:15px 18px 15px 48px; margin:0; border:0; border-radius:0; text-align:left; font-size:16px; min-height:52px; background:transparent; color:var(--text); }
@@ -917,7 +920,8 @@
     #complete-review { width:100%; margin:12px 0 0; min-height:48px; border-radius:8px; font-size:16px; font-weight:600; }
     #complete-review.reviewed { opacity:1; color:var(--list-accent); background:var(--list-tint); border-color:transparent; }
     #review-note { color:var(--muted); font-size:13px; margin:10px 0 0; }
-    #switch-to-study { font:inherit; font-size:14px; color:var(--muted); text-decoration:underline; text-underline-offset:3px; border:0; background:none; margin:0 0 0 auto; cursor:pointer; padding:8px; }
+    #switch-mode { display:inline-flex; align-items:center; gap:8px; min-height:38px; margin:0; padding:7px 12px; font-size:14px; font-weight:500; }
+    #switch-mode::before { content:""; width:16px; height:16px; background:currentColor; mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='black' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 6h15l-4-4M18 14H3l4 4'/%3E%3C/svg%3E") center/contain no-repeat; }
     #wordbook-library-link { display:inline-flex; align-items:center; color:var(--text); font-weight:600; padding:6px 0; }
     .report-title { font-size:23px; }.report-text-block,.report-section p,.report-list { font-size:16px; line-height:1.7; }
     #checkin-card[data-state="active"] .checkin-flame { color:#dc422c; opacity:1; }
@@ -948,8 +952,8 @@
       padding:2px 8px; border-radius:999px; background:var(--panel-light); color:var(--text);
       font-size:11px; font-weight:600; line-height:16px; white-space:nowrap;
     }
-    .list-last-completed .review-badge { background:var(--list-tint); color:var(--list-accent); margin:0; border:none; cursor:pointer; }
-    .list-last-completed .review-badge:hover { box-shadow:inset 0 0 0 1px currentColor; }
+    .list-last-completed { cursor:default; }
+    .list-last-completed .review-badge { background:var(--list-tint); color:var(--list-accent); }
     #import-page { max-width:1180px; margin-inline:auto; }
     #import-page > header { gap:16px; margin-bottom:24px; flex-wrap:wrap; }
     #import-page > header h2 { font-size:clamp(28px,3vw,38px); margin:0; }
@@ -1231,8 +1235,8 @@
     <div id="sidebar-footer">
       <button id="home-settings-toggle" type="button" title="设置" aria-label="设置"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 3h4l.6 2.3 1.6.9 2.4-.6 2 3.5-1.7 1.8v2.2l1.7 1.8-2 3.5-2.4-.6-1.6.9L14 21h-4l-.6-2.3-1.6-.9-2.4.6-2-3.5 1.7-1.8v-2.2L3.4 9.1l2-3.5 2.4.6 1.6-.9ZM15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0Z"/></svg><span>设置</span></button>
       <div id="release-info">
-        <strong id="app-version">v10.5</strong>
-        <div><span>更新时间</span> <time id="release-time" datetime="2026-12-28T00:12:00Z">2026-12-28 00:12</time></div>
+        <strong id="app-version">v10.6</strong>
+        <div><span>更新时间</span> <time id="release-time" datetime="2026-12-28T00:32:00Z">2026-12-28 00:32</time></div>
       </div>
     </div>
   </aside>
@@ -1545,36 +1549,38 @@
   </div>
 
   <div id="mode-page" class="view">
-    <div class="breadcrumb"><button id="mode-back" class="back-btn">← 返回</button><button id="mode-library-link" class="icon-btn" type="button">全部单词本</button><span aria-hidden="true">/</span><span id="mode-book" data-user-content></span><span aria-hidden="true">/</span><span id="mode-list-crumb" data-user-content></span></div>
-    <header style="display:flex; align-items:center;">
-      <h1 id="mode-heading">背诵设置</h1>
-      <button id="switch-to-study" type="button" hidden>切换到背诵模式</button>
-    </header>
-    <p class="mode-subtitle"><span id="mode-title" data-user-content>选择模式</span><span aria-hidden="true"> · </span><span id="mode-word-count" data-user-content></span></p>
-    <p id="mode-review-next" hidden></p>
-    <div class="mode-select">
-      <h3>翻译方向</h3>
-      <div class="option-group">
-      <button id="mode-en2zh" class="mode-btn">英 → 中</button>
-      <button id="mode-zh2en" class="mode-btn">中 → 英</button>
+    <div class="mode-shell">
+      <div class="breadcrumb"><button id="mode-back" class="back-btn">← 返回</button><button id="mode-library-link" class="icon-btn" type="button">全部单词本</button><span aria-hidden="true">/</span><span id="mode-book" data-user-content></span><span aria-hidden="true">/</span><span id="mode-list-crumb" data-user-content></span></div>
+      <header><h1 id="mode-heading">背诵设置</h1></header>
+      <div class="mode-details">
+        <p class="mode-subtitle"><span id="mode-title" data-user-content>选择模式</span><span aria-hidden="true"> · </span><span id="mode-word-count" data-user-content></span></p>
+        <button id="switch-mode" class="ai-btn secondary" type="button" hidden>切换到背诵模式</button>
       </div>
-      <h3 style="margin-top:20px;">顺序</h3>
-      <div class="option-group">
-      <button id="order-normal" class="order-btn" data-i18n-context="normal-order">顺序</button>
-      <button id="order-reverse" class="order-btn">逆序</button>
-      <button id="order-random" class="order-btn">随机</button>
+      <p id="mode-review-next" hidden></p>
+      <div class="mode-select">
+        <h3>翻译方向</h3>
+        <div class="option-group">
+        <button id="mode-en2zh" class="mode-btn">英 → 中</button>
+        <button id="mode-zh2en" class="mode-btn">中 → 英</button>
+        </div>
+        <h3 style="margin-top:20px;">顺序</h3>
+        <div class="option-group">
+        <button id="order-normal" class="order-btn" data-i18n-context="normal-order">顺序</button>
+        <button id="order-reverse" class="order-btn">逆序</button>
+        <button id="order-random" class="order-btn">随机</button>
+        </div>
+        <h3 id="study-layout-heading" style="margin-top:20px;">练习形式</h3>
+        <div class="study-layout-options" role="group" aria-labelledby="study-layout-heading">
+          <button id="study-layout-list" class="study-layout-btn active" type="button" aria-pressed="true">列表模式</button>
+          <button id="study-layout-card" class="study-layout-btn" type="button" aria-pressed="false">单卡片模式</button>
+        </div>
+        <button id="start-study">开始背诵</button>
+        <button id="complete-study" class="ai-btn secondary" type="button">背诵完成</button>
+        <button id="cancel-list-completion" class="ai-btn secondary" type="button" hidden>取消本组背诵完成</button>
+        <button id="complete-review" class="ai-btn secondary" type="button" hidden>标记复习完成</button>
+        <button id="unmark-review" class="ai-btn secondary" type="button" hidden>取消本组复习完成</button>
+        <p id="review-note" hidden>复习不影响背诵标记和打卡记录。</p>
       </div>
-      <h3 id="study-layout-heading" style="margin-top:20px;">练习形式</h3>
-      <div class="study-layout-options" role="group" aria-labelledby="study-layout-heading">
-        <button id="study-layout-list" class="study-layout-btn active" type="button" aria-pressed="true">列表模式</button>
-        <button id="study-layout-card" class="study-layout-btn" type="button" aria-pressed="false">单卡片模式</button>
-      </div>
-      <button id="start-study">开始背诵</button>
-      <button id="complete-study" class="ai-btn secondary" type="button">背诵完成</button>
-      <button id="cancel-list-completion" class="ai-btn secondary" type="button" hidden>取消本组背诵完成</button>
-      <button id="complete-review" class="ai-btn secondary" type="button" hidden>标记复习完成</button>
-      <button id="unmark-review" class="ai-btn secondary" type="button" hidden>取消本组复习完成</button>
-      <p id="review-note" hidden>复习不影响背诵标记和打卡记录。</p>
     </div>
   </div>
 
@@ -1763,6 +1769,7 @@
         '接下来：':'Up next: ', '先复习旧的':'Review first', '跳过复习，直接背新词':'Study new list without review',
         '开始复习':'Start reviewing', '标记复习完成':'Mark as review completed', '已复习':'Reviewed',
         '待复习':'Need review', '取消本组复习完成':'Unmark this list', '切换到背诵模式':'Switch to study mode',
+        '复习 →':'Review →', '切换到复习模式':'Switch to review mode',
         '复习不影响背诵标记和打卡记录。':'Review does not change study marks or check-ins.',
         '复习标记保存失败，请重试。':'Could not save the review mark. Please try again.',
         '复习设置保存失败':'Could not save review settings',
@@ -2676,8 +2683,9 @@
       complete.disabled = studySaving;
       const mark = document.getElementById('complete-review');
       const unmark = document.getElementById('unmark-review');
-      const switchMode = document.getElementById('switch-to-study');
-      switchMode.hidden = !reviewSetup?.direct;
+      const switchMode = document.getElementById('switch-mode');
+      switchMode.hidden = reviewSetup ? !reviewSetup.direct : !directReviewFor(currentList);
+      switchMode.textContent = reviewSetup ? '切换到背诵模式' : '切换到复习模式';
       switchMode.disabled = studySaving;
       mark.hidden = unmark.hidden = document.getElementById('review-note').hidden = !reviewSetup;
       document.getElementById('start-study').disabled = studySaving;
@@ -4099,7 +4107,9 @@
       actions.appendChild(previewBtn);
       actions.appendChild(deleteBtn);
       const studyButton = document.createElement('button');
-      studyButton.className = 'list-study'; studyButton.type = 'button'; studyButton.textContent = '学习 →';
+      const opensReview = isLastCompleted && canReview(list);
+      studyButton.className = 'list-study'; studyButton.type = 'button';
+      studyButton.textContent = opensReview ? '复习 →' : '学习 →';
       studyButton.addEventListener('click', event => { event.stopPropagation(); startModeSelection(list); });
       actions.appendChild(studyButton);
       row.appendChild(actions);
@@ -4110,28 +4120,33 @@
         const label = document.createElement('span');
         label.textContent = '上次背诵';
         badge.appendChild(label);
-        if (canReview(list)) {
-          const action = document.createElement('button');
-          action.type = 'button';
-          action.className = 'review-badge';
-          action.textContent = isReviewed(list) ? '已复习' : '待复习';
-          action.addEventListener('click', event => { event.stopPropagation(); startModeSelection(list); });
-          badge.appendChild(action);
+        if (opensReview) {
+          const status = document.createElement('span');
+          status.className = 'review-badge';
+          status.textContent = isReviewed(list) ? '已复习' : '待复习';
+          badge.appendChild(status);
         }
         row.appendChild(badge);
       }
-      row.addEventListener('click', () => startModeSelection(list));
+      row.addEventListener('click', event => {
+        if (!event.target?.closest('.list-last-completed')) startModeSelection(list);
+      });
       return row;
     }
 
     // A prompted review keeps the new list as its return destination. A direct review has none.
     let reviewSetup = null;
+    function directReviewFor(list) {
+      if (!list?.studyCompletedAt) return null;
+      const last = getLastCompletedList(getBookLists(getListBookId(list)));
+      return last?.docId === list.docId && canReview(last) ? {list:{...last},direct:true} : null;
+    }
+
     function startModeSelection(list) {
       rememberRecentStudy(list);
       currentList = list;
       currentListType = list.type;
-      const last = list.studyCompletedAt && getLastCompletedList(getBookLists(getListBookId(list)));
-      reviewSetup = last && last.docId===list.docId && canReview(last) ? {list:{...last},direct:true} : null;
+      reviewSetup = directReviewFor(list);
       studySession = null;
       showStudyOptions('en2zh', 'normal', 'list');
     }
@@ -4155,9 +4170,14 @@
       if (validateStudyTarget()) showStudyOptions(mode, order, layout);
     }
 
-    document.getElementById('switch-to-study').addEventListener('click', () => {
-      if (!reviewSetup?.direct || studySaving || !validateStudyTarget()) return;
-      reviewSetup = null;
+    document.getElementById('switch-mode').addEventListener('click', () => {
+      if (studySaving || (reviewSetup && !reviewSetup.direct) || !validateStudyTarget()) return;
+      const next = reviewSetup ? null : directReviewFor(currentList);
+      if (!reviewSetup && !next) {
+        renderCompletionControls();
+        return showModal('列表已变化，请重新选择。');
+      }
+      reviewSetup = next;
       studySession = null;
       showStudyOptions(selectedMode,selectedOrder,selectedStudyLayout);
     });
