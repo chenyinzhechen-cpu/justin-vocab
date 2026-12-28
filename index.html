@@ -637,7 +637,7 @@
     .checkin-day { min-width: 0; display: flex; flex-direction: column; gap: 6px; align-items: center; padding: 9px 2px; text-align: center; border-radius: 12px; background: #ffffff26; color: inherit; border: 1px solid transparent; }
     .checkin-date { white-space: nowrap; font-size: 13px; font-variant-numeric: tabular-nums; }
     .checkin-mark { display: grid; place-items: center; width: 23px; height: 23px; border-radius: 50%; font-size: 15px; background: #0000000a; }
-    .checkin-day.done .checkin-mark { background: var(--checkin-ink); color: #fff; }
+    .checkin-day.done .checkin-mark { background: var(--checkin-ink); color: var(--accent-contrast); }
     .checkin-day.today { border-color: currentColor; }
     #checkin-history-modal .modal-content { width: 560px; text-align: left; }
     .checkin-history-heading { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
@@ -818,12 +818,15 @@
     #checkin-card,.continue-card { padding:28px; min-height:360px; }
     #checkin-card h2,.continue-card h2 { font-size:22px; font-weight:650; }
     .checkin-hero { min-height:166px; }
-    .checkin-count,html[lang="en"] .checkin-count { font-weight:600; gap:14px; }
-    .checkin-flame { width:46px; height:62px; font-size:initial; filter:none !important; opacity:.7; }
-    #checkin-count { display:flex; align-items:baseline; gap:10px; letter-spacing:-1.5px; }
-    .streak-number { font-size:76px; line-height:1.1; font-weight:650; }
-    .streak-unit { font-size:32px; font-weight:400; letter-spacing:-.5px; }
-    #checkin-status { font-size:17px; line-height:1.5; margin-top:18px; }
+    .checkin-hero > div { width:100%; min-width:0; }
+    .checkin-summary { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:14px 20px; }
+    .checkin-count,html[lang="en"] .checkin-count { flex-wrap:nowrap; font-weight:600; gap:12px; }
+    .checkin-flame { width:48px; height:60px; filter:none !important; opacity:1; fill:currentColor; fill-opacity:.3; }
+    #checkin-count { display:flex; align-items:baseline; gap:8px; }
+    .streak-number { font-size:68px; line-height:1.05; font-weight:650; letter-spacing:-2px; }
+    .streak-unit { font-size:25px; font-weight:450; letter-spacing:-.4px; }
+    #checkin-warning-icon { font-size:19px; }
+    #checkin-status { font-size:16px; line-height:1.5; margin-top:18px; }
     .checkin-days { padding-top:20px; margin-top:12px; }
     .checkin-date { font-size:14px; }.checkin-mark { width:32px; height:32px; font-size:18px; }
     .continue-card .eyebrow { margin:0 0 12px; font-size:12px; }.continue-card h2 { margin-bottom:26px; }
@@ -924,12 +927,29 @@
     #switch-mode::before { content:""; width:16px; height:16px; background:currentColor; mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='black' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 6h15l-4-4M18 14H3l4 4'/%3E%3C/svg%3E") center/contain no-repeat; }
     #wordbook-library-link { display:inline-flex; align-items:center; color:var(--text); font-weight:600; padding:6px 0; }
     .report-title { font-size:23px; }.report-text-block,.report-section p,.report-list { font-size:16px; line-height:1.7; }
-    #checkin-card[data-state="active"] .checkin-flame { color:#dc422c; opacity:1; }
-    #checkin-card[data-state="active"] .checkin-flame path { fill:#ed5136; stroke:#cf3d28; }
-    .checkin-meter { display:inline-flex; align-items:center; gap:7px; }
-    #checkin-progress { font-size:16px; font-weight:600; font-variant-numeric:tabular-nums; letter-spacing:0; white-space:nowrap; }
-    #checkin-card[data-progress="partial"] .checkin-flame { opacity:1; }
-    #checkin-card[data-progress="partial"] .checkin-flame path { fill:url(#task-flame); stroke:#dd692c; }
+    #checkin-card[data-state="active"] .checkin-flame path { fill:#ed5136; fill-opacity:1; }
+    #checkin-card[data-progress="partial"] .checkin-flame path { fill:url(#task-flame); fill-opacity:1; }
+    .checkin-meter { width:clamp(132px,32%,180px); min-width:max-content; display:grid; grid-template-columns:1fr auto; gap:9px 12px; align-items:baseline; }
+    .checkin-task-label { font-size:14px; font-weight:500; opacity:.78; }
+    #checkin-progress { font-size:18px; font-weight:600; font-variant-numeric:tabular-nums; white-space:nowrap; }
+    .checkin-track { display:flex; gap:4px; grid-column:1/-1; }
+    .checkin-track span { flex:1; height:6px; border-radius:4px; background:linear-gradient(to right,#ed5136 var(--filled),transparent var(--filled)),color-mix(in srgb,currentColor 14%,transparent); }
+    #checkin-card { container:streak / inline-size; }
+    @container streak (max-width:360px) {
+      .checkin-summary { gap:12px; }
+      .checkin-count,html[lang="en"] .checkin-count { gap:7px; }
+      .checkin-summary .checkin-flame { width:34px; height:44px; }
+      .checkin-summary .streak-number { font-size:50px; }
+      .checkin-summary .streak-unit { font-size:20px; }
+      #checkin-count { gap:5px; }
+      .checkin-meter { width:112px; gap:6px; }
+      .checkin-task-label { font-size:12px; }
+      #checkin-progress { font-size:16px; }
+    }
+    @container streak (max-width:275px) {
+      .checkin-meter { width:100%; }
+      .checkin-summary { margin-top:10px; }
+    }
     @media(max-width:1200px) { .list-study { font-size:13px; }.list-actions { gap:3px; } .list-copy { padding-left:34px; }.list-name { font-size:17px; } }
     @media(max-width:1000px) { #app-sidebar { width:200px; }.view:not(#auth-page) { margin-left:200px; padding:30px; }.overview-top { grid-template-columns:1fr; }#wordbook-page .list-container { grid-template-columns:1fr; }#wordbook-page .list-item { grid-column:1 !important; grid-row:auto !important; } }
     @media(max-width:700px) {
@@ -1247,8 +1267,8 @@
     <div id="sidebar-footer">
       <button id="home-settings-toggle" type="button" title="设置" aria-label="设置"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 3h4l.6 2.3 1.6.9 2.4-.6 2 3.5-1.7 1.8v2.2l1.7 1.8-2 3.5-2.4-.6-1.6.9L14 21h-4l-.6-2.3-1.6-.9-2.4.6-2-3.5 1.7-1.8v-2.2L3.4 9.1l2-3.5 2.4.6 1.6-.9ZM15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0Z"/></svg><span>设置</span></button>
       <div id="release-info">
-        <strong id="app-version">v10.8</strong>
-        <div><span>更新时间</span> <time id="release-time" datetime="2026-12-28T16:51:00Z">2026-12-28 16:51</time></div>
+        <strong id="app-version">v10.9</strong>
+        <div><span>更新时间</span> <time id="release-time" datetime="2026-12-28T17:18:00Z">2026-12-28 17:18</time></div>
       </div>
     </div>
   </aside>
@@ -1279,18 +1299,22 @@
       </div>
       <div class="checkin-hero">
         <div>
-          <div id="checkin-counter" class="checkin-count" aria-label="学习连击0天">
-            <span class="checkin-meter">
-              <svg class="checkin-flame" viewBox="0 0 48 64" aria-hidden="true">
+          <div class="checkin-summary">
+            <div id="checkin-counter" class="checkin-count" aria-label="学习连击0天">
+              <svg class="checkin-flame" viewBox="0 0 48 60" aria-hidden="true">
                 <defs><linearGradient id="task-flame" x1="0" y1="0" x2="0" y2="1">
-                  <stop id="task-flame-empty" offset="1" stop-color="#ed5136" stop-opacity="0"/>
+                  <stop id="task-flame-empty" offset="1" stop-color="currentColor" stop-opacity=".3"/>
                   <stop id="task-flame-filled" offset="1" stop-color="#ed5136"/>
                 </linearGradient></defs>
-                <path d="M26 3c4 13-3 19-8 24-2-3-3-6-3-9C5 28 3 38 6 47c3 9 10 14 19 14 12 0 20-9 20-21 0-12-8-24-19-37Z" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linejoin="round"/>
+                <path fill-rule="evenodd" d="M20 2C21 17 3 21 3 37C3 49 12 58 24 58C36 58 45 49 45 37C45 29 41 23 37 19Q36 18 36 20Q36 25 32 28C35 17 29 7 22 1Q20 0 20 2ZM24 53C36 53 36 40 25 30Q24 29 24 31C23 38 15 39 15 46Q15 53 24 53Z"/>
               </svg>
+              <span id="checkin-count">0天</span><span id="checkin-warning-icon" role="img" aria-label="即将断签" hidden>⚠️</span>
+            </div>
+            <div class="checkin-meter" id="checkin-meter" hidden>
+              <span class="checkin-task-label">今日任务</span>
               <span id="checkin-progress" role="progressbar" aria-label="今日任务进度" aria-valuemin="0" hidden></span>
-            </span>
-            <span id="checkin-count">0天</span><span id="checkin-warning-icon" role="img" aria-label="即将断签" hidden>⚠️</span>
+              <span class="checkin-track" id="checkin-track" aria-hidden="true"></span>
+            </div>
           </div>
           <p id="checkin-status" role="status">正在读取打卡记录…</p>
           <button id="retry-checkin" class="ai-btn secondary" type="button" hidden>重新读取</button>
@@ -1797,6 +1821,7 @@
         '即将复习':'Upcoming review',
         '今天可以练习，明天才能标记复习完成。':'Practice today. You can mark this review as completed tomorrow.',
         '只有点击「标记复习完成」才算复习成功。':'Select “Mark as review completed” to count this review.',
+        '今日任务':'Today’s tasks',
         '今日任务进度':"Today's task progress",
         '复习完成，今天再学一组新词即可打卡。':'Review complete. Finish a new list in the same wordbook to check in.',
         '新词已学完，完成这本单词本的待复习列表即可打卡。':'New list saved. Finish all due reviews in this wordbook to check in.',
@@ -2679,7 +2704,8 @@
       const card = document.getElementById('checkin-card');
       card.dataset.progress = 'none';
       const fraction = document.getElementById('checkin-progress');
-      fraction.hidden = true;
+      const meter = document.getElementById('checkin-meter');
+      meter.hidden = fraction.hidden = true;
       const count = document.getElementById('checkin-count');
       const warnings = document.getElementById('checkin-warnings');
       const daysNode = document.getElementById('checkin-days');
@@ -2713,10 +2739,20 @@
       card.dataset.state = streak.state;
       const {status:progress,done,total} = reviewProgress(today,streak.state==='active');
       card.dataset.progress = done>0 && done<total ? 'partial' : progress;
-      fraction.hidden = !reviewListsReady || !wordbooks.length;
+      meter.hidden = fraction.hidden = !reviewListsReady || !wordbooks.length;
       fraction.textContent = `${done}/${total}`;
       fraction.setAttribute('aria-valuenow',String(done));
       fraction.setAttribute('aria-valuemax',String(total));
+      // Use one continuous bar when there would be too many narrow segments.
+      const track = document.getElementById('checkin-track');
+      track.innerHTML = '';
+      const segments = total > 8 ? 1 : total;
+      for (let i=0; i<segments; i++) {
+        const part = document.createElement('span');
+        const fill = segments === 1 ? done/total : Number(i < done);
+        part.setAttribute('style', '--filled:'+fill*100+'%');
+        track.appendChild(part);
+      }
       const offset = String((total-done)/total);
       document.getElementById('task-flame-empty').setAttribute('offset',offset);
       document.getElementById('task-flame-filled').setAttribute('offset',offset);
