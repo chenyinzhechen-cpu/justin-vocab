@@ -1321,7 +1321,8 @@
   #insights-periods button:disabled { opacity:.4; cursor:default; }
   #insights-periods small { font-weight:400; font-size:12px; color:var(--muted); }
   .insights-summary { font-variant-numeric:tabular-nums; }
-  .insights-summary div { display:flex; justify-content:space-between; gap:10px; padding:10px 0; }
+  .insights-summary div { display:flex; flex-wrap:wrap; justify-content:space-between; gap:4px 10px; padding:10px 0; }
+  .insights-summary small { flex-basis:100%; color:var(--muted); font-size:13px; }
   .insights-summary div+div { border-top:1px solid var(--soft-border); }
   @media(max-width:1210px) {
     #insights .insights-body { gap:32px; grid-template-columns:1fr 1.18fr; }
@@ -1399,8 +1400,8 @@
     <div id="sidebar-footer">
       <button id="home-settings-toggle" type="button" title="设置" aria-label="设置"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 3h4l.6 2.3 1.6.9 2.4-.6 2 3.5-1.7 1.8v2.2l1.7 1.8-2 3.5-2.4-.6-1.6.9L14 21h-4l-.6-2.3-1.6-.9-2.4.6-2-3.5 1.7-1.8v-2.2L3.4 9.1l2-3.5 2.4.6 1.6-.9ZM15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0Z"/></svg><span>设置</span></button>
       <div id="release-info">
-        <strong id="app-version">v11.2</strong>
-        <div><span>更新时间</span> <time id="release-time" datetime="2026-12-28T18:51:00Z">2026-12-28 18:51</time></div>
+        <strong id="app-version">v11.3</strong>
+        <div><span>更新时间</span> <time id="release-time" datetime="2026-12-28T19:09:00Z">2026-12-28 19:09</time></div>
       </div>
     </div>
   </aside>
@@ -2435,7 +2436,7 @@
     function learningActivity(days, lists, today) {
       const activity = new Map(), learned = new Set(), logged = new Set();
       const entry = date => {
-        if (!activity.has(date)) activity.set(date,{date,checked:false,studies:[],reviews:[]});
+        if (!activity.has(date)) activity.set(date,{date,checked:false,studies:[],reviews:[],repeats:[]});
         return activity.get(date);
       };
       for (const day of [...days].sort((a,b)=>a.date.localeCompare(b.date))) {
@@ -2444,13 +2445,18 @@
         if (Object.keys(day.completions || {}).length) row.checked = true;
         const sizes = {...day.newWordCounts};
         // Older records predate size snapshots and identify new lists by their stored title.
-        for (const [id,record] of Object.entries({...day.pendingStudies,...day.completions})) {
+        const records = {...day.pendingStudies,...day.completions};
+        for (const [id,record] of Object.entries(records)) {
           if (record.source!=='manual' && /^(?:新单词list|New Words List )\d+$/i.test(record.listName)) {
             sizes[id] ??= record.wordCount;
           }
         }
         for (const [id,count] of Object.entries(sizes)) {
-          if (learned.has(id)) continue;
+          if (learned.has(id)) {
+            const record = records[id];
+            row.repeats.push({wordCount:count,bookName:record?.bookName,listName:record?.listName});
+            continue;
+          }
           learned.add(id);
           row.studies.push(count);
         }
@@ -2471,11 +2477,12 @@
 
     function learningSummary(activity, prefix) {
       let checkins = 0, best = 0, run = 0, last = null;
-      const studies = [], reviews = [];
+      const studies = [], reviews = [], repeats = [];
       for (const row of activity) {
         if (!row.date.startsWith(prefix)) continue;
         studies.push(...row.studies);
         reviews.push(...row.reviews);
+        repeats.push(...row.repeats);
         if (!row.checked) continue;
         const day = studyDayNumber(row.date);
         run = day===last+1 ? run+1 : 1;
@@ -2487,7 +2494,8 @@
         const known = sizes.filter(n=>Number.isInteger(n) && n>=0);
         return {lists:sizes.length,words:known.reduce((sum,n)=>sum+n,0),missing:sizes.length-known.length};
       };
-      return {checkins,best,studies:total(studies),reviews:total(reviews)};
+      return {checkins,best,studies:total(studies),reviews:total(reviews),
+        repeats:total(repeats.map(record=>record.wordCount)),repeatLists:repeats};
     }
 
     let insightsRange = 'month';
@@ -2510,18 +2518,29 @@
           number.textContent = value;
           line.append(label,number);
           body.appendChild(line);
+          return line;
         };
         row(listText('打卡状态','Check-in'),summary.checkins ? listText('已打卡','Checked in') : listText('未打卡','Not checked in'));
-        for (const [label,total] of [[listText('新学单词','New words'),summary.studies],[listText('完成复习','Lists reviewed'),summary.reviews]]) {
-          row(label,listText(total.lists+' 组',total.lists+(total.lists===1?' list':' lists'))+' · '+insightWords(total));
+        const quantity = total => listText(total.lists+' 组',total.lists+(total.lists===1?' list':' lists'))+' · '+insightWords(total);
+        row(listText('新学单词','New words'),quantity(summary.studies));
+        if (summary.repeats.lists) {
+          const line = row(listText('再次背诵','Studied again'),quantity(summary.repeats));
+          for (const {bookName,listName} of summary.repeatLists) {
+            if (!bookName && !listName) continue;
+            const detail = document.createElement('small');
+            detail.setAttribute('data-user-content','');
+            detail.textContent = [bookName,listName && window.vocabI18n.translate(listName)].filter(Boolean).join(' · ');
+            line.appendChild(detail);
+          }
         }
+        row(listText('完成复习','Lists reviewed'),quantity(summary.reviews));
       } else {
         note('按账号时区汇总所选自然月、自然年或全部保留记录，包含所有单词本。每天成功打卡只计一次。最长连续打卡只算范围内相邻的打卡日，不含火花的宽限期。',
           'Includes all wordbooks for the selected calendar month, year or all recorded dates in your account time zone. Each check-in day counts once. Best streak counts consecutive days within this period, without the flame’s grace period.');
         note('新学按每组新词第一次标记学习完成统计，复习按每次标记复习完成统计。词数按完成时的词条数相加，不按拼写去重。即使当天还没打卡，已完成的学习和复习也会计入。',
           'New words counts the first recorded study completion of each new list. Each marked review counts once. Words are entries at completion, including repeats across lists. Both count even on days without a check-in.');
       }
-      if (!summary || summary.studies.missing || summary.reviews.missing) {
+      if (!summary || summary.studies.missing || summary.reviews.missing || summary.repeats.missing) {
         note('旧版只能追溯部分复习记录。缺失词数显示为 —，部分已知时显示 ≥ 和已知总数。',
           'Older review history may be incomplete. A dash means word counts are unavailable. ≥ shows the known minimum.');
       }
