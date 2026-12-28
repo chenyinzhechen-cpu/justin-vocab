@@ -913,7 +913,11 @@
     #single-study-prompt { font-family:var(--font-display); font-size:clamp(27px,3.5vw,38px); font-weight:500; line-height:1.45; }
     #single-study-answer { font-family:inherit; font-size:clamp(20px,2.5vw,27px); line-height:1.6; }
     #start-study,#complete-study,#study-finished { font-weight:600; }
-    #cancel-list-completion { display:block; width:100%; margin-top:12px; min-height:44px; font-size:15px; color:var(--muted); border:1px dashed var(--muted); }
+    #cancel-list-completion,#unmark-review { display:block; width:100%; margin-top:12px; min-height:44px; font-size:15px; color:var(--muted); border:1px dashed var(--muted); }
+    #complete-review { width:100%; margin:12px 0 0; min-height:48px; border-radius:8px; font-size:16px; font-weight:600; }
+    #complete-review.reviewed { opacity:1; color:var(--list-accent); background:var(--list-tint); border-color:transparent; }
+    #review-note { color:var(--muted); font-size:13px; margin:10px 0 0; }
+    #switch-to-study { font:inherit; font-size:14px; color:var(--muted); text-decoration:underline; text-underline-offset:3px; border:0; background:none; margin:0 0 0 auto; cursor:pointer; padding:8px; }
     #wordbook-library-link { display:inline-flex; align-items:center; color:var(--text); font-weight:600; padding:6px 0; }
     .report-title { font-size:23px; }.report-text-block,.report-section p,.report-list { font-size:16px; line-height:1.7; }
     #checkin-card[data-state="active"] .checkin-flame { color:#dc422c; opacity:1; }
@@ -939,11 +943,13 @@
   </style>
   <style>
     #wordbook-page .list-item.is-last-completed { position:relative; padding-top:32px; }
-    .list-last-completed {
-      position:absolute; top:6px; right:10px;
+    .list-last-completed { display:flex; gap:6px; position:absolute; top:6px; right:10px; align-items:center; }
+    .list-last-completed > * {
       padding:2px 8px; border-radius:999px; background:var(--panel-light); color:var(--text);
       font-size:11px; font-weight:600; line-height:16px; white-space:nowrap;
     }
+    .list-last-completed .review-badge { background:var(--list-tint); color:var(--list-accent); margin:0; border:none; cursor:pointer; }
+    .list-last-completed .review-badge:hover { box-shadow:inset 0 0 0 1px currentColor; }
     #import-page { max-width:1180px; margin-inline:auto; }
     #import-page > header { gap:16px; margin-bottom:24px; flex-wrap:wrap; }
     #import-page > header h2 { font-size:clamp(28px,3vw,38px); margin:0; }
@@ -1225,8 +1231,8 @@
     <div id="sidebar-footer">
       <button id="home-settings-toggle" type="button" title="设置" aria-label="设置"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 3h4l.6 2.3 1.6.9 2.4-.6 2 3.5-1.7 1.8v2.2l1.7 1.8-2 3.5-2.4-.6-1.6.9L14 21h-4l-.6-2.3-1.6-.9-2.4.6-2-3.5 1.7-1.8v-2.2L3.4 9.1l2-3.5 2.4.6 1.6-.9ZM15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0Z"/></svg><span>设置</span></button>
       <div id="release-info">
-        <strong id="app-version">v10.4</strong>
-        <div><span>更新时间</span> <time id="release-time" datetime="2026-12-27T20:07:00Z">2026-12-27 20:07</time></div>
+        <strong id="app-version">v10.5</strong>
+        <div><span>更新时间</span> <time id="release-time" datetime="2026-12-28T00:12:00Z">2026-12-28 00:12</time></div>
       </div>
     </div>
   </aside>
@@ -1542,6 +1548,7 @@
     <div class="breadcrumb"><button id="mode-back" class="back-btn">← 返回</button><button id="mode-library-link" class="icon-btn" type="button">全部单词本</button><span aria-hidden="true">/</span><span id="mode-book" data-user-content></span><span aria-hidden="true">/</span><span id="mode-list-crumb" data-user-content></span></div>
     <header style="display:flex; align-items:center;">
       <h1 id="mode-heading">背诵设置</h1>
+      <button id="switch-to-study" type="button" hidden>切换到背诵模式</button>
     </header>
     <p class="mode-subtitle"><span id="mode-title" data-user-content>选择模式</span><span aria-hidden="true"> · </span><span id="mode-word-count" data-user-content></span></p>
     <p id="mode-review-next" hidden></p>
@@ -1557,7 +1564,7 @@
       <button id="order-reverse" class="order-btn">逆序</button>
       <button id="order-random" class="order-btn">随机</button>
       </div>
-      <h3 id="study-layout-heading" style="margin-top:20px;">背诵模式</h3>
+      <h3 id="study-layout-heading" style="margin-top:20px;">练习形式</h3>
       <div class="study-layout-options" role="group" aria-labelledby="study-layout-heading">
         <button id="study-layout-list" class="study-layout-btn active" type="button" aria-pressed="true">列表模式</button>
         <button id="study-layout-card" class="study-layout-btn" type="button" aria-pressed="false">单卡片模式</button>
@@ -1565,6 +1572,9 @@
       <button id="start-study">开始背诵</button>
       <button id="complete-study" class="ai-btn secondary" type="button">背诵完成</button>
       <button id="cancel-list-completion" class="ai-btn secondary" type="button" hidden>取消本组背诵完成</button>
+      <button id="complete-review" class="ai-btn secondary" type="button" hidden>标记复习完成</button>
+      <button id="unmark-review" class="ai-btn secondary" type="button" hidden>取消本组复习完成</button>
+      <p id="review-note" hidden>复习不影响背诵标记和打卡记录。</p>
     </div>
   </div>
 
@@ -1694,7 +1704,7 @@
         '主导航': 'Main navigation', '总览': 'Overview', '每天一点，慢慢积累。': 'Your learning, one day at a time.',
         '全部单词本': 'Wordbooks', 'AI 整理': 'AI Organizer',
         '单词分区': 'Word sections',
-        '导入单词': 'Import words', '背诵设置': 'Study options', '更多操作': 'More actions',
+        '导入单词': 'Import words', '背诵设置': 'Study mode', '更多操作': 'More actions',
         '继续学习': 'Continue learning', '最近打开': 'Last opened', '准备学习 →': 'Prepare to study →', '学习 →': 'Study →',
         '打开单词本 →': 'Open wordbook →',
         '进入单词本后，自由选择要学习的 List。': 'Choose any list inside your wordbook.',
@@ -1735,8 +1745,8 @@
         '目前支持 deepseek-flash；ChatGPT 等其他 AI 模型需要另外接入，暂不能直接使用其 API Key。API Key 只保存在当前浏览器，不会写进网页或上传到 Firebase；调用模型时会发送给对应的 API 服务。': 'Currently supports deepseek-flash. Other models, including ChatGPT, require a separate integration; their API keys cannot be used here yet. Your API key is stored only in this browser, not in the page or Firebase. It is sent to the API provider when you use the model.',
         '输入 DeepSeek API Key（sk-...）': 'Enter your DeepSeek API key (sk-...)', '保存 Key': 'Save key', '清除': 'Clear',
         '选择模式': 'Study Options', '翻译方向': 'Translation Direction', '英 → 中': 'English → Chinese', '中 → 英': 'Chinese → English',
-        '顺序': 'Order', '逆序': 'Reverse', '随机': 'Random', '背诵模式': 'Study Mode', '列表模式': 'List', '单卡片模式': 'Single card',
-        '开始背诵': 'Start studying', '背诵完成': 'Mark as completed', '背诵': 'Study', '单卡片背诵': 'Flashcard study', '点击显示': 'Reveal answer',
+        '顺序': 'Order', '逆序': 'Reverse', '随机': 'Random', '练习形式': 'Practice format', '列表模式': 'List', '单卡片模式': 'Single card',
+        '开始背诵': 'Start studying', '背诵完成': 'Mark as study completed', '背诵': 'Study', '单卡片背诵': 'Flashcard study', '点击显示': 'Reveal answer',
         '← 返回单词本列表': '← Back to wordbooks', '取消本组背诵完成': 'Unmark this list', '取消今日打卡': 'Cancel today’s check-in',
         '手动今日打卡': 'Check in manually today',
         '确定手动记录今日打卡吗？无需完成 List，不会更改列表完成标记。': 'Check in manually today? No completed list is required. List completion marks will stay unchanged.',
@@ -1751,7 +1761,10 @@
         '上一个': 'Previous', '下一个': 'Next', '已完成': 'Done', '预览': 'Preview', '编辑单词': 'Edit words', '保存单词修改': 'Save word changes',
         '复习模式':'Review mode', '先复习上次完成的列表吗？':'Review your last completed list?',
         '接下来：':'Up next: ', '先复习旧的':'Review first', '跳过复习，直接背新词':'Study new list without review',
-        '复习设置':'Review options', '开始复习':'Start review', '完成复习':'Finish review',
+        '开始复习':'Start reviewing', '标记复习完成':'Mark as review completed', '已复习':'Reviewed',
+        '待复习':'Need review', '取消本组复习完成':'Unmark this list', '切换到背诵模式':'Switch to study mode',
+        '复习不影响背诵标记和打卡记录。':'Review does not change study marks or check-ins.',
+        '复习标记保存失败，请重试。':'Could not save the review mark. Please try again.',
         '复习设置保存失败':'Could not save review settings',
         '添加新的空单词词组集': 'Add a blank word pair', '历史打卡记录': 'Check-in History', '关闭历史打卡记录': 'Close check-in history',
         '例如：GRE 单词本': 'Example: GRE vocabulary', '单词本名称': 'Wordbook name', '取消': 'Cancel', '确定': 'Confirm',
@@ -1775,7 +1788,7 @@
         '确定将当前连击归零吗？历史打卡和列表对勾均保留；可通过“背诵完成”或“手动今日打卡”开启新连击。': 'Reset your current streak? History and list completion marks will remain. Mark a list as completed or check in manually to start a new streak.',
         '请选择有效的目标 List': 'Choose a valid target list', '目标单词本不存在': 'The target wordbook does not exist',
         '列表过多，无法安全地一次重新分组，请先联系维护者': 'Too many lists to regroup safely at once. Contact support.', '重新排列失败，原列表未修改': 'Regrouping failed. Your original lists are unchanged.',
-        '确定删除该列表吗？': 'Delete this list?', '这组已背诵完成；每天仍需点击“背诵完成”才算当天打卡': 'This list is completed. Select Mark as completed each day to check in for that day.', '已背诵完成': 'Study completed',
+        '确定删除该列表吗？': 'Delete this list?', '这组已背诵完成；每天仍需点击“背诵完成”才算当天打卡': 'This list is completed. Select Mark as study completed each day to check in for that day.', '已背诵完成': 'Study completed',
         '加入需巩固': 'Add to review', '加入Final巩固单词': 'Add to final review', '已在Final巩固单词': 'Already in final review', '是否添加至需巩固单词本？': 'Add this word to review?', '是否添加至Final巩固单词？': 'Add this word to final review?',
         '添加失败，请重试': 'Could not add word. Please retry.', '这个列表还没有单词': 'This list has no words yet', '删除这一条（保存后生效）': 'Delete this row (applied when saved)',
         '这个列表已被删除，草稿仍保留，请复制内容后重新导入': 'This list was deleted. Your draft is preserved; copy it before importing again.',
@@ -1848,7 +1861,7 @@
           [/^接下来：(.+)$/, (_, name) => 'Up next: '+translateEnglish(name)],
           [/^(新单词|需巩固单词|Final巩固单词)list(\d+)(.*)$/, (_, type, n, tail) => `${translateEnglish(type)} List ${n}${translateEnglish(tail)}`],
           [/^（(\d+)个）$/, (_, n) => ` (${n} words)`],
-          [/^ 单卡片背诵$/, () => ' · Flashcards'], [/^ 背诵$/, () => ' · Study'], [/^ 预览$/, () => ' · Preview']
+          [/^ 复习$/, () => ' · Review'], [/^ 单卡片背诵$/, () => ' · Flashcards'], [/^ 背诵$/, () => ' · Study'], [/^ 预览$/, () => ' · Preview']
         ];
         for (const [pattern, replace] of patterns) if (pattern.test(text)) return text.replace(pattern, replace);
         const trimmed = text.trim();
@@ -2072,11 +2085,11 @@
     function renderModeContext(target) {
       const list = reviewSetup?.list || target;
       const translate = window.vocabI18n.translate;
-      document.getElementById('mode-heading').textContent = reviewSetup ? '复习设置' : '背诵设置';
+      document.getElementById('mode-heading').textContent = reviewSetup ? '复习模式' : '背诵设置';
       document.getElementById('start-study').textContent = reviewSetup ? '开始复习' : '开始背诵';
       const next = document.getElementById('mode-review-next');
-      next.hidden = !reviewSetup;
-      next.textContent = reviewSetup ? '接下来：'+getListDisplayName(target,target.type) : '';
+      next.hidden = !reviewSetup || reviewSetup.direct;
+      next.textContent = next.hidden ? '' : '接下来：'+getListDisplayName(target,target.type);
       document.getElementById('mode-title').textContent = translate(getListDisplayName(list,list.type));
       document.getElementById('mode-book').textContent = wordbooks.find(book => book.id === getListBookId(list))?.name || '';
       document.getElementById('mode-list-crumb').textContent = translate(getListDisplayName(list,list.type));
@@ -2420,6 +2433,10 @@
         if (currentList && !snapshot.metadata?.hasPendingWrites) {
           const latest = allLists.find(list => list.docId === currentList.docId);
           currentList.studyCompletedAt = latest?.studyCompletedAt || null;
+          if (reviewSetup) {
+            const old = allLists.find(list => list.docId === reviewSetup.list.docId);
+            reviewSetup.list.reviewedStudyAt = old?.reviewedStudyAt || null;
+          }
           renderCompletionControls();
         }
         refreshActiveLists();
@@ -2461,6 +2478,7 @@
       preferencesUnsubscribe = onSnapshot(preferenceRef, (snapshot) => {
         if (!active()) return;
         applyReviewPreferences(snapshot.data());
+        if (wordbookPage.classList.contains('active')) updateWordbookPage();
         if (snapshot.exists()) applyTheme(snapshot.data().theme);
       });
     }
@@ -2656,6 +2674,24 @@
       const complete = document.getElementById('complete-study');
       complete.hidden = !!reviewSetup;
       complete.disabled = studySaving;
+      const mark = document.getElementById('complete-review');
+      const unmark = document.getElementById('unmark-review');
+      const switchMode = document.getElementById('switch-to-study');
+      switchMode.hidden = !reviewSetup?.direct;
+      switchMode.disabled = studySaving;
+      mark.hidden = unmark.hidden = document.getElementById('review-note').hidden = !reviewSetup;
+      document.getElementById('start-study').disabled = studySaving;
+      if (reviewSetup) {
+        const reviewed = isReviewed(reviewSetup.list);
+        mark.disabled = studySaving || reviewed;
+        mark.textContent = reviewed ? '已复习' : '标记复习完成';
+        mark.classList.toggle('reviewed',reviewed);
+        unmark.disabled = studySaving || !reviewed;
+      }
+    }
+
+    function isReviewed(list) {
+      return !!list.studyCompletedAt && list.reviewedStudyAt === list.studyCompletedAt;
     }
 
     async function cancelCurrentListCompletion() {
@@ -2755,7 +2791,7 @@
       button.disabled = true;
       button.textContent = '正在保存…';
       try {
-        const date = await runTransaction(db, async transaction => {
+        const {date,completedAt} = await runTransaction(db, async transaction => {
           const settingsRef = doc(db, 'users', user.uid, 'preferences', 'study');
           const settings = await transaction.get(settingsRef);
           const zone = settings.data()?.timeZone || studyTimeZone;
@@ -2768,20 +2804,21 @@
           const dayRef = doc(db, 'users', user.uid, 'studyDays', today);
           const day = await transaction.get(dayRef);
           const completions = { ...(day.data()?.completions || {}) };
+          const completedAt = Date.now();
           completions[list.docId] = {
             bookName: wordbooks.find(book => book.id === getListBookId(latest))?.name || '单词本',
             listName: getListDisplayName(latest, latest.type),
             wordCount: latest.words.length,
             streakGeneration: Number(settings.data()?.streakGeneration) || 0,
-            completedAt: Date.now()
+            completedAt
           };
           if (!settings.exists()) transaction.set(settingsRef, { timeZone: zone });
-          transaction.update(listRef, { studyCompletedAt: Date.now() });
+          transaction.update(listRef, { studyCompletedAt: completedAt });
           transaction.set(dayRef, { date: today, timeZone: zone, completions });
-          return today;
+          return {date:today,completedAt};
         });
         if (auth.currentUser?.uid === user.uid) {
-          if (currentList?.docId === list.docId) currentList.studyCompletedAt = Date.now();
+          if (currentList?.docId === list.docId) currentList.studyCompletedAt = completedAt;
           showModal(`${date} 背诵完成，今日打卡成功！同一天重复完成不会增加连击天数。`);
         }
       } catch (error) {
@@ -2816,7 +2853,7 @@
         showModal('本区背诵对勾已清空，历史打卡记录仍保留。');
       } catch (error) {
         showModal(`清空失败，请重试。${error.message || ''}`);
-      } finally { studySaving = false; }
+      } finally { studySaving = false; renderCompletionControls(); }
     }
 
     async function resetStudyStreak() {
@@ -2841,7 +2878,7 @@
         }
       } catch (error) {
         if (auth.currentUser?.uid === user.uid) showModal(`重置失败，原记录未修改。${error.message || '请检查网络后重试。'}`);
-      } finally { studySaving = false; }
+      } finally { studySaving = false; renderCompletionControls(); }
     }
 
     function closeCheckinSettings() {
@@ -3845,8 +3882,8 @@
       showListDialog(listText('复习模式','Review mode'),
         '<div class="ld-body"><label class="review-enable"><input id="review-enabled" type="checkbox">'+
         listText('开启复习模式','Enable review mode')+'</label><p>'+
-        listText('开始背新词前，询问是否复习这本单词本里上次标记完成的新词列表。',
-          'Before starting a new list, offer to review the last New Words list you marked as completed in this wordbook.')+'</p>'+
+        listText('只复习本单词本上次标记完成的列表。标记复习完成后，学习新词前不再提醒。',
+          'Review only the last completed list in this wordbook. Mark it reviewed to stop reminders before new lists.')+'</p>'+
         '<div id="review-rules"><label class="ld-field" for="review-book">'+listText('单词本','Wordbook')+
         '</label><select id="review-book"></select><p>'+
         listText('不复习：不把这组推荐为旧组。<br>直接背：开始这组时不弹窗。',
@@ -3865,21 +3902,22 @@
       for (const item of wordbooks) book.add(new Option(item.name,item.id));
       if (wordbooks.some(item => item.id===activeWordbookId)) book.value = activeWordbookId;
       book.onchange = () => {
-        const lists = getBookLists(book.value).filter(list => list.type==='new').sort(listOrder);
+        const lists = getBookLists(book.value).sort(listOrder);
         rows.scrollTop = 0;
-        rows.innerHTML = '<div class="review-grid"><span>'+sectionName('new')+'</span><span>'+skipLabel+'</span><span>'+directLabel+'</span></div>';
-        if (!lists.length) rows.textContent = listText('本单词本暂无新词列表','No new word lists in this wordbook.');
+        rows.innerHTML = '<div class="review-grid"><span>'+listText('列表','List')+'</span><span>'+skipLabel+'</span><span>'+directLabel+'</span></div>';
+        if (!lists.length) rows.textContent = listText('本单词本暂无列表','No lists in this wordbook.');
         for (const list of lists) {
           const row = document.createElement('div');
           row.className = 'review-grid';
           const name = document.createElement('span');
-          name.textContent = 'List '+list.id+' · '+wordQty(list.words.length);
+          name.textContent = window.vocabI18n.translate(getListDisplayName(list,list.type));
           row.append(name);
           for (const [set,caption] of [[skip,skipLabel],[direct,directLabel]]) {
             const label = document.createElement('label');
             const input = document.createElement('input');
             input.type = 'checkbox';
-            input.setAttribute('aria-label','List '+list.id+' · '+caption);
+            if (set===direct && list.type!=='new') { row.append(label); continue; }
+            input.setAttribute('aria-label',name.textContent+' · '+caption);
             input.checked = set.has(list.docId);
             input.onchange = () => input.checked ? set.add(list.docId) : set.delete(list.docId);
             label.append(input);
@@ -4069,20 +4107,31 @@
         row.classList.add('is-last-completed');
         const badge = document.createElement('span');
         badge.className = 'list-last-completed';
-        badge.textContent = '上次背诵';
+        const label = document.createElement('span');
+        label.textContent = '上次背诵';
+        badge.appendChild(label);
+        if (canReview(list)) {
+          const action = document.createElement('button');
+          action.type = 'button';
+          action.className = 'review-badge';
+          action.textContent = isReviewed(list) ? '已复习' : '待复习';
+          action.addEventListener('click', event => { event.stopPropagation(); startModeSelection(list); });
+          badge.appendChild(action);
+        }
         row.appendChild(badge);
       }
       row.addEventListener('click', () => startModeSelection(list));
       return row;
     }
 
-    // The new list remains the completion target while the old list has its own options.
+    // A prompted review keeps the new list as its return destination. A direct review has none.
     let reviewSetup = null;
     function startModeSelection(list) {
       rememberRecentStudy(list);
       currentList = list;
       currentListType = list.type;
-      reviewSetup = null;
+      const last = list.studyCompletedAt && getLastCompletedList(getBookLists(getListBookId(list)));
+      reviewSetup = last && last.docId===list.docId && canReview(last) ? {list:{...last},direct:true} : null;
       studySession = null;
       showStudyOptions('en2zh', 'normal', 'list');
     }
@@ -4098,14 +4147,20 @@
       showPage(modePage);
     }
 
-    function returnToNewList(finished) {
-      const { mode, order, layout } = reviewSetup;
+    function leaveReview() {
+      const {direct, mode, order, layout} = reviewSetup;
       reviewSetup = null;
-      if (!validateStudyTarget()) return;
-      if (finished) studySession.reviewedFor = currentList.docId;
-      else studySession = null;
-      showStudyOptions(mode, order, layout);
+      studySession = null;
+      if (direct) return showPage(wordbookPage);
+      if (validateStudyTarget()) showStudyOptions(mode, order, layout);
     }
+
+    document.getElementById('switch-to-study').addEventListener('click', () => {
+      if (!reviewSetup?.direct || studySaving || !validateStudyTarget()) return;
+      reviewSetup = null;
+      studySession = null;
+      showStudyOptions(selectedMode,selectedOrder,selectedStudyLayout);
+    });
 
     document.getElementById('mode-en2zh').addEventListener('click', function() {
       selectedMode = 'en2zh';
@@ -4154,13 +4209,14 @@
     });
     document.getElementById('single-study-prev').addEventListener('click', () => moveStudyCard(-1));
     document.getElementById('single-study-next').addEventListener('click', () => moveStudyCard(1));
+    function canReview(list) {
+      return !!list?.words?.length && reviewMode.enabled !== false && !reviewMode.skip?.includes(list.docId);
+    }
+
     function reviewCandidate(target) {
-      if (reviewMode.enabled === false || target.type !== 'new' || target.studyCompletedAt ||
-          reviewMode.direct?.includes(target.docId)) return null;
-      const bookId = getListBookId(target);
-      const lists = getBookLists(bookId).filter(list => list.type === 'new' && list.words?.length);
-      const previous = getLastCompletedList(lists);
-      if (!previous || previous.docId === target.docId || reviewMode.skip?.includes(previous.docId)) return null;
+      if (target.type !== 'new' || target.studyCompletedAt || reviewMode.direct?.includes(target.docId)) return null;
+      const previous = getLastCompletedList(getBookLists(getListBookId(target)));
+      if (!canReview(previous) || previous.docId===target.docId || isReviewed(previous)) return null;
       return previous;
     }
 
@@ -4176,25 +4232,72 @@
       return true;
     }
 
-    function isCurrentReview(target, previous) {
-      const latest = reviewCandidate(target);
-      return latest && latest.docId === previous.docId && latest.id === previous.id && equalWordData(latest.words,previous.words);
+    function matchesReview(latest, previous) {
+      return latest && latest.id===previous.id && latest.type===previous.type &&
+        getListBookId(latest)===getListBookId(previous) && latest.studyCompletedAt===previous.studyCompletedAt &&
+        equalWordData(latest.words,previous.words);
     }
 
+    function isCurrentReview(target, previous) {
+      if (!target) return false;
+      const latest = getLastCompletedList(getBookLists(getListBookId(target)));
+      return canReview(latest) && latest.docId===previous.docId && matchesReview(latest,previous);
+    }
+
+    async function setReviewCompleted(completed) {
+      const user = auth.currentUser, setup = reviewSetup;
+      if (!user || !setup || studySaving || isReviewed(setup.list)===completed) return;
+      const list = setup.list;
+      if (!validateStudyTarget()) return;
+      if (!isCurrentReview(currentList,list)) {
+        leaveReview();
+        return showModal('列表已变化，请重新选择。');
+      }
+      studySaving = true;
+      renderCompletionControls();
+      // Tie the review to this study completion, not a calendar day or a reusable list number.
+      const reviewedStudyAt = completed ? list.studyCompletedAt : null;
+      try {
+        const ref = doc(db,'users',user.uid,'lists',list.docId);
+        const saved = await runTransaction(db,async tx => {
+          const snapshot = await tx.get(ref);
+          if (!snapshot.exists() || !matchesReview(snapshot.data(),list) ||
+              reviewSetup!==setup || !isCurrentReview(currentList,list)) return false;
+          tx.update(ref,{reviewedStudyAt});
+          return true;
+        });
+        if (auth.currentUser!==user || reviewSetup!==setup) return;
+        if (!saved) return showModal('列表已变化，请重新选择。');
+        list.reviewedStudyAt = reviewedStudyAt;
+        const latest = getBookLists(getListBookId(list)).find(item=>item.docId===list.docId);
+        if (matchesReview(latest,list)) latest.reviewedStudyAt = reviewedStudyAt;
+        if (completed && !setup.direct && modePage.classList.contains('active')) leaveReview();
+      } catch {
+        if (auth.currentUser===user) showModal('复习标记保存失败，请重试。');
+      } finally {
+        studySaving = false;
+        renderCompletionControls();
+      }
+    }
+
+    document.getElementById('complete-review').addEventListener('click', () => setReviewCompleted(true));
+    document.getElementById('unmark-review').addEventListener('click', () => setReviewCompleted(false));
+
     function requestStudyStart() {
+      if (studySaving) return;
       if (!currentList?.words?.length) return openStudyPage();
       if (!validateStudyTarget()) return;
       const target = currentList;
       if (reviewSetup) {
         if (!isCurrentReview(target, reviewSetup.list)) {
-          returnToNewList(false);
+          leaveReview();
           return showModal('列表已变化，请重新选择。');
         }
         return openStudyPage(reviewSetup.list);
       }
-      if (studySession?.reviewedFor === target.docId) return openStudyPage();
       const previous = reviewCandidate(target);
       if (!previous) return openStudyPage();
+      const snapshot = {...previous};
       const prompt = document.getElementById('review-prompt');
       document.getElementById('review-previous').textContent = getListDisplayName(previous,previous.type);
       document.getElementById('review-count').textContent = previous.words.length+'个';
@@ -4207,10 +4310,10 @@
       document.getElementById('review-first').onclick = () => {
         prompt.close();
         if (currentList !== target || !validateStudyTarget()) return;
-        if (!isCurrentReview(target, previous)) {
+        if (!isCurrentReview(target,snapshot) || !reviewCandidate(target)) {
           return showModal('列表已变化，请重新选择。');
         }
-        reviewSetup = { list:previous, mode:selectedMode, order:selectedOrder, layout:selectedStudyLayout };
+        reviewSetup = {list:snapshot, direct:false, mode:selectedMode, order:selectedOrder, layout:selectedStudyLayout};
         studySession = null;
         showStudyOptions(selectedMode, selectedOrder, selectedStudyLayout);
       };
@@ -4218,7 +4321,8 @@
     }
 
     document.getElementById('study-finished').addEventListener('click', () => {
-      if (reviewSetup && studySession?.reviewing) return returnToNewList(true);
+      if (reviewSetup && !validateStudyTarget()) return;
+      studySession = null;
       showPage(modePage);
     });
     document.getElementById('start-study').addEventListener('click', requestStudyStart);
@@ -4302,10 +4406,10 @@
       studyList.scrollTop = 0;
       studySession = { list: { ...list }, items, mode: selectedMode, index: 0, showAnswer: false, reviewing:!!reviewList };
       const next = document.getElementById('study-review-next');
-      next.hidden = !reviewList;
-      next.textContent = reviewList ? '正在复习 · 接下来：'+getListDisplayName(currentList,currentList.type) : '';
-      finished.textContent = reviewList ? '完成复习' : '已完成';
-      document.getElementById('study-title').textContent = getListDisplayName(list, list.type) + (selectedStudyLayout === 'card' ? ' 单卡片背诵' : ' 背诵');
+      next.hidden = !reviewList || reviewSetup.direct;
+      next.textContent = next.hidden ? '' : '正在复习 · 接下来：'+getListDisplayName(currentList,currentList.type);
+      const suffix = reviewList ? ' 复习' : selectedStudyLayout === 'card' ? ' 单卡片背诵' : ' 背诵';
+      document.getElementById('study-title').textContent = getListDisplayName(list, list.type) + suffix;
       if (selectedStudyLayout === 'card') {
         single.appendChild(finished);
         renderSingleStudyCard();
@@ -4565,7 +4669,7 @@
     });
     document.getElementById('import-back').addEventListener('click', () => showPage(aiPage));
     document.getElementById('ai-back').addEventListener('click', () => showPage(mainPage));
-    document.getElementById('mode-back').addEventListener('click', () => reviewSetup ? returnToNewList(false) : showPage(wordbookPage));
+    document.getElementById('mode-back').addEventListener('click', () => reviewSetup ? leaveReview() : showPage(wordbookPage));
     document.getElementById('study-back').addEventListener('click', () => showPage(modePage));
     document.getElementById('preview-back').addEventListener('click', () => {
       if (previewState?.saving) return;
