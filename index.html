@@ -1400,8 +1400,8 @@
     <div id="sidebar-footer">
       <button id="home-settings-toggle" type="button" title="设置" aria-label="设置"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 3h4l.6 2.3 1.6.9 2.4-.6 2 3.5-1.7 1.8v2.2l1.7 1.8-2 3.5-2.4-.6-1.6.9L14 21h-4l-.6-2.3-1.6-.9-2.4.6-2-3.5 1.7-1.8v-2.2L3.4 9.1l2-3.5 2.4.6 1.6-.9ZM15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0Z"/></svg><span>设置</span></button>
       <div id="release-info">
-        <strong id="app-version">v11.3</strong>
-        <div><span>更新时间</span> <time id="release-time" datetime="2026-12-28T19:09:00Z">2026-12-28 19:09</time></div>
+        <strong id="app-version">v11.4</strong>
+        <div><span>更新时间</span> <time id="release-time" datetime="2026-12-28T19:22:00Z">2026-12-28 19:22</time></div>
       </div>
     </div>
   </aside>
@@ -1489,7 +1489,7 @@
       <div class="insights-body">
         <dl class="stats">
           <div class="stat"><dt><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h18v16H3zM7 3v4M17 3v4M3 10h18m-12 5 2 2 4-4"/></svg><span>打卡天数</span></dt><dd id="stat-checkins"></dd></div>
-          <div class="stat"><dt><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5C8 2 4 3 2 4v16c3-2 7-2 10 0 3-2 7-2 10 0V4c-3-1-7-2-10 1Zm0 0v15"/></svg><span>新学单词</span></dt><dd id="stat-words"></dd></div>
+          <div class="stat"><dt><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5C8 2 4 3 2 4v16c3-2 7-2 10 0 3-2 7-2 10 0V4c-3-1-7-2-10 1Zm0 0v15"/></svg><span>已学列表</span></dt><dd id="stat-words"></dd></div>
           <div class="stat"><dt><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2c0 6-6 8-6 13a8 8 0 0 0 16 0c0-3-1-5-3-7 0 2-1 3-2 4 1-5-2-8-5-10Zm2 11c0 2-3 3-3 5a3 3 0 0 0 6 0c0-2-1-4-3-5Z"/></svg><span>最长连续打卡</span></dt><dd id="stat-best"></dd></div>
           <div class="stat"><dt><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10a8 8 0 1 1 2 8M4 5v5h5m0 2 2 2 4-4"/></svg><span>完成复习</span></dt><dd id="stat-reviews"></dd></div>
         </dl>
@@ -1992,7 +1992,7 @@
         '只有点击「标记复习完成」才算复习成功。':'Select “Mark as review completed” to count this review.',
         '今日任务':'Today’s tasks', '复习':'Review', '学习一组新词':'Study one new list',
         '学习统计':'Learning Insights', '统计范围':'Date range', '统计说明':'About these metrics',
-        '打卡天数':'Check-ins', '最长连续打卡':'Best streak', '新学单词':'New words', '完成复习':'Lists reviewed',
+        '打卡天数':'Check-ins', '最长连续打卡':'Best streak', '已学列表':'Lists studied', '完成复习':'Lists reviewed',
         '月':'Month', '年':'Year', '全部时间':'All time', '今天':'Today', '上一年':'Previous year', '下一年':'Next year',
         '待完成':'To do', '手动打卡':'Manual check-in', '已打卡':'Checked in',
         '复习完毕':'Reviewed', '已学完':'Studied',
@@ -2432,33 +2432,24 @@
       return { month, cells };
     }
 
-    // Credit a new list only on its first recorded study, before slicing into periods.
+    // A list counts once per study date, even if it was completed on earlier dates.
     function learningActivity(days, lists, today) {
-      const activity = new Map(), learned = new Set(), logged = new Set();
+      const activity = new Map(), logged = new Set();
       const entry = date => {
-        if (!activity.has(date)) activity.set(date,{date,checked:false,studies:[],reviews:[],repeats:[]});
+        if (!activity.has(date)) activity.set(date,{date,checked:false,studies:[],reviews:[]});
         return activity.get(date);
       };
-      for (const day of [...days].sort((a,b)=>a.date.localeCompare(b.date))) {
+      for (const day of days) {
         if (day.date>today || !/^\d{4}-\d{2}-\d{2}$/.test(day.date)) continue;
         const row = entry(day.date);
         if (Object.keys(day.completions || {}).length) row.checked = true;
-        const sizes = {...day.newWordCounts};
-        // Older records predate size snapshots and identify new lists by their stored title.
+        // A completed study can be pending attendance, promoted, or retained only as a size snapshot.
         const records = {...day.pendingStudies,...day.completions};
-        for (const [id,record] of Object.entries(records)) {
-          if (record.source!=='manual' && /^(?:新单词list|New Words List )\d+$/i.test(record.listName)) {
-            sizes[id] ??= record.wordCount;
-          }
-        }
-        for (const [id,count] of Object.entries(sizes)) {
-          if (learned.has(id)) {
-            const record = records[id];
-            row.repeats.push({wordCount:count,bookName:record?.bookName,listName:record?.listName});
-            continue;
-          }
-          learned.add(id);
-          row.studies.push(count);
+        const sizes = day.newWordCounts || {};
+        for (const id of new Set([...Object.keys(records),...Object.keys(sizes)])) {
+          const record = records[id];
+          if (record?.source==='manual') continue;
+          row.studies.push({wordCount:sizes[id] ?? record?.wordCount,bookName:record?.bookName,listName:record?.listName});
         }
         for (const [id,review] of Object.entries(day.reviewLog || {})) {
           logged.add(id+':'+review.completedAt);
@@ -2477,12 +2468,11 @@
 
     function learningSummary(activity, prefix) {
       let checkins = 0, best = 0, run = 0, last = null;
-      const studies = [], reviews = [], repeats = [];
+      const studies = [], reviews = [];
       for (const row of activity) {
         if (!row.date.startsWith(prefix)) continue;
         studies.push(...row.studies);
         reviews.push(...row.reviews);
-        repeats.push(...row.repeats);
         if (!row.checked) continue;
         const day = studyDayNumber(row.date);
         run = day===last+1 ? run+1 : 1;
@@ -2494,8 +2484,7 @@
         const known = sizes.filter(n=>Number.isInteger(n) && n>=0);
         return {lists:sizes.length,words:known.reduce((sum,n)=>sum+n,0),missing:sizes.length-known.length};
       };
-      return {checkins,best,studies:total(studies),reviews:total(reviews),
-        repeats:total(repeats.map(record=>record.wordCount)),repeatLists:repeats};
+      return {checkins,best,studies:total(studies.map(record=>record.wordCount)),studyLists:studies,reviews:total(reviews)};
     }
 
     let insightsRange = 'month';
@@ -2522,25 +2511,22 @@
         };
         row(listText('打卡状态','Check-in'),summary.checkins ? listText('已打卡','Checked in') : listText('未打卡','Not checked in'));
         const quantity = total => listText(total.lists+' 组',total.lists+(total.lists===1?' list':' lists'))+' · '+insightWords(total);
-        row(listText('新学单词','New words'),quantity(summary.studies));
-        if (summary.repeats.lists) {
-          const line = row(listText('再次背诵','Studied again'),quantity(summary.repeats));
-          for (const {bookName,listName} of summary.repeatLists) {
-            if (!bookName && !listName) continue;
-            const detail = document.createElement('small');
-            detail.setAttribute('data-user-content','');
-            detail.textContent = [bookName,listName && window.vocabI18n.translate(listName)].filter(Boolean).join(' · ');
-            line.appendChild(detail);
-          }
+        const line = row(listText('已学列表','Lists studied'),quantity(summary.studies));
+        for (const {bookName,listName} of summary.studyLists) {
+          if (!bookName && !listName) continue;
+          const detail = document.createElement('small');
+          detail.setAttribute('data-user-content','');
+          detail.textContent = [bookName,listName && window.vocabI18n.translate(listName)].filter(Boolean).join(' · ');
+          line.appendChild(detail);
         }
         row(listText('完成复习','Lists reviewed'),quantity(summary.reviews));
       } else {
         note('按账号时区汇总所选自然月、自然年或全部保留记录，包含所有单词本。每天成功打卡只计一次。最长连续打卡只算范围内相邻的打卡日，不含火花的宽限期。',
           'Includes all wordbooks for the selected calendar month, year or all recorded dates in your account time zone. Each check-in day counts once. Best streak counts consecutive days within this period, without the flame’s grace period.');
-        note('新学按每组新词第一次标记学习完成统计，复习按每次标记复习完成统计。词数按完成时的词条数相加，不按拼写去重。即使当天还没打卡，已完成的学习和复习也会计入。',
-          'New words counts the first recorded study completion of each new list. Each marked review counts once. Words are entries at completion, including repeats across lists. Both count even on days without a check-in.');
+        note('按每天标记学习完成的列表统计。同一组在不同日期完成，每天各算一次，词数按当天记录相加。复习只统计标记复习完成的列表。手动打卡不增加学习或复习量。',
+          'Each list marked as studied counts once per day, using that day’s word count. Reviews count only when marked as completed. Manual check-ins do not add study or review activity.');
       }
-      if (!summary || summary.studies.missing || summary.reviews.missing || summary.repeats.missing) {
+      if (!summary || summary.studies.missing || summary.reviews.missing) {
         note('旧版只能追溯部分复习记录。缺失词数显示为 —，部分已知时显示 ≥ 和已知总数。',
           'Older review history may be incomplete. A dash means word counts are unavailable. ≥ shows the known minimum.');
       }
