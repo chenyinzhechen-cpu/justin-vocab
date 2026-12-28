@@ -935,6 +935,21 @@
     .checkin-track { display:flex; gap:4px; grid-column:1/-1; }
     .checkin-track span { flex:1; height:6px; border-radius:4px; background:linear-gradient(to right,#ed5136 var(--filled),transparent var(--filled)),color-mix(in srgb,currentColor 14%,transparent); }
     #checkin-card { container:streak / inline-size; }
+    #checkin-tasks { margin-top:14px; }
+    #checkin-task-list { max-height:132px; overflow-y:auto; scrollbar-width:thin; }
+    .daily-task { display:flex; align-items:center; min-height:33px; gap:10px; padding:5px 0; font-size:15px; line-height:1.45; overflow-wrap:anywhere; }
+    .daily-task-copy { min-width:0; display:flex; flex-wrap:wrap; align-items:baseline; gap:0 9px; }
+    .daily-task-book { font-size:13px; opacity:.72; }
+    @container streak (max-width:360px) {
+      .daily-task-book { flex-basis:100%; font-size:12px; }
+      #checkin-task-list { max-height:155px; }
+    }
+    .daily-task-mark { display:grid; place-items:center; flex:none; width:17px; height:17px; border-radius:50%; border:1.5px solid currentColor; opacity:.48; }
+    .daily-task.done .daily-task-mark { background:var(--list-accent); color:var(--panel); border:0; font-size:12px; font-weight:700; opacity:1; }
+    .daily-task.done .daily-task-label { opacity:.72; }
+    .daily-task-kind { margin-left:auto; padding-right:4px; opacity:.75; font-size:13px; white-space:nowrap; }
+    .checkin-hero:has(#checkin-tasks:not([hidden])) { padding-block:8px; }
+    #checkin-tasks:not([hidden]) + #checkin-status { margin-top:10px; font-size:14px; }
     @container streak (max-width:360px) {
       .checkin-summary { gap:12px; }
       .checkin-count,html[lang="en"] .checkin-count { gap:7px; }
@@ -1267,8 +1282,8 @@
     <div id="sidebar-footer">
       <button id="home-settings-toggle" type="button" title="设置" aria-label="设置"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 3h4l.6 2.3 1.6.9 2.4-.6 2 3.5-1.7 1.8v2.2l1.7 1.8-2 3.5-2.4-.6-1.6.9L14 21h-4l-.6-2.3-1.6-.9-2.4.6-2-3.5 1.7-1.8v-2.2L3.4 9.1l2-3.5 2.4.6 1.6-.9ZM15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0Z"/></svg><span>设置</span></button>
       <div id="release-info">
-        <strong id="app-version">v10.9</strong>
-        <div><span>更新时间</span> <time id="release-time" datetime="2026-12-28T17:18:00Z">2026-12-28 17:18</time></div>
+        <strong id="app-version">v11.0</strong>
+        <div><span>更新时间</span> <time id="release-time" datetime="2026-12-28T18:00:00Z">2026-12-28 18:00</time></div>
       </div>
     </div>
   </aside>
@@ -1315,6 +1330,9 @@
               <span id="checkin-progress" role="progressbar" aria-label="今日任务进度" aria-valuemin="0" hidden></span>
               <span class="checkin-track" id="checkin-track" aria-hidden="true"></span>
             </div>
+          </div>
+          <div id="checkin-tasks" hidden>
+            <div id="checkin-task-list" role="list" aria-label="今日任务"></div>
           </div>
           <p id="checkin-status" role="status">正在读取打卡记录…</p>
           <button id="retry-checkin" class="ai-btn secondary" type="button" hidden>重新读取</button>
@@ -1821,7 +1839,9 @@
         '即将复习':'Upcoming review',
         '今天可以练习，明天才能标记复习完成。':'Practice today. You can mark this review as completed tomorrow.',
         '只有点击「标记复习完成」才算复习成功。':'Select “Mark as review completed” to count this review.',
-        '今日任务':'Today’s tasks',
+        '今日任务':'Today’s tasks', '复习':'Review', '学习一组新词':'Study one new list',
+        '待完成':'To do', '手动打卡':'Manual check-in', '已打卡':'Checked in',
+        '复习完毕':'Reviewed', '已学完':'Studied',
         '今日任务进度':"Today's task progress",
         '复习完成，今天再学一组新词即可打卡。':'Review complete. Finish a new list in the same wordbook to check in.',
         '新词已学完，完成这本单词本的待复习列表即可打卡。':'New list saved. Finish all due reviews in this wordbook to check in.',
@@ -2626,26 +2646,70 @@
       const completion = checkedIn && Object.values(day?.completions || {})
         .filter(record=>(Number(record.streakGeneration)||0)===studyGeneration)
         .sort((a,b)=>a.completedAt-b.completedAt)[0];
-      let progress = checkedIn ? {status:'full',done:1,total:1} : {status:'none',done:0,total:1};
+      let progress = checkedIn ? {status:'full',done:1,total:1,study:completion} : {status:'none',done:0,total:1};
       for (const book of wordbooks) {
         if (checkedIn && book.id !== completion?.bookId) continue;
         const lists = getBookLists(book.id);
         const {previous,due} = reviewGroups(lists,today);
         // Keep reviews cleared today in the denominator until the account's midnight.
         const reviewed = previous.filter(list=>isReviewed(list) && list.reviewCompletedAt &&
-          list.reviewGeneration===studyGeneration && studyDateKey(new Date(list.reviewCompletedAt))===today).length;
-        const total = due.length + reviewed + 1;
-        if (checkedIn) return {status:'full',done:total,total};
-        const studied = lists.some(list=>waiting[list.docId]?.bookId===book.id &&
+          list.reviewGeneration===studyGeneration && studyDateKey(new Date(list.reviewCompletedAt))===today);
+        const total = due.length + reviewed.length + 1;
+        const tasks = {book,due,reviewed,total};
+        if (checkedIn) return {...tasks,status:'full',done:reviewed.length+1,study:completion};
+        const studied = lists.find(list=>waiting[list.docId]?.bookId===book.id &&
             waiting[list.docId].streakGeneration===studyGeneration &&
             waiting[list.docId].completedAt===list.studyCompletedAt);
         // Like settleStudyDay, never combine a study in one book with reviews in another.
-        if (studied && due.length) return {status:'studied',done:reviewed+1,total};
-        if (total>1 && (progress.status==='none' || reviewed/total > progress.done/progress.total)) {
-          progress = {status:due.length ? 'pending' : 'reviewed',done:reviewed,total};
+        if (studied && due.length) return {...tasks,status:'studied',done:reviewed.length+1,study:waiting[studied.docId]};
+        if (total>1 && (progress.status==='none' || reviewed.length/total > progress.done/progress.total)) {
+          progress = {...tasks,status:due.length ? 'pending' : 'reviewed',done:reviewed.length};
         }
       }
       return progress;
+    }
+
+    function renderDailyTasks({book,due=[],reviewed=[],study,status}) {
+      const list = document.getElementById('checkin-task-list');
+      list.innerHTML = '';
+      function row(label,kind,done,bookName) {
+        const item = document.createElement('div');
+        item.className = done ? 'daily-task done' : 'daily-task';
+        item.setAttribute('role','listitem');
+        const mark = document.createElement('span');
+        mark.className = 'daily-task-mark';
+        mark.setAttribute('role','img');
+        mark.setAttribute('aria-label',done ? '已完成' : '待完成');
+        mark.textContent = done ? '✓' : '';
+        item.appendChild(mark);
+        const copy = document.createElement('span');
+        copy.className = 'daily-task-copy';
+        const name = document.createElement('span');
+        name.className = 'daily-task-label';
+        name.textContent = label;
+        copy.appendChild(name);
+        if (bookName) {
+          const source = document.createElement('span');
+          source.className = 'daily-task-book';
+          source.setAttribute('data-user-content','');
+          source.textContent = bookName;
+          copy.appendChild(source);
+        }
+        item.appendChild(copy);
+        if (kind) {
+          const tag = document.createElement('span');
+          tag.className = 'daily-task-kind';
+          tag.textContent = kind;
+          item.appendChild(tag);
+        }
+        list.appendChild(item);
+      }
+      for (const task of due) row(getListDisplayName(task,task.type),'复习',false,book.name);
+      if (!study && status!=='full') row('学习一组新词','背诵',false);
+      for (const task of reviewed) row(getListDisplayName(task,task.type),'复习完毕',true,book.name);
+      if (study?.source==='manual') row('手动打卡','',true);
+      else if (study?.listName) row(study.listName,'已学完',true,book?.name || study.bookName);
+      else if (study || status==='full') row('已打卡','',true);
     }
 
     async function readStudyDay(tx, uid) {
@@ -2705,7 +2769,9 @@
       card.dataset.progress = 'none';
       const fraction = document.getElementById('checkin-progress');
       const meter = document.getElementById('checkin-meter');
-      meter.hidden = fraction.hidden = true;
+      const tasks = document.getElementById('checkin-tasks');
+      tasks.hidden = meter.hidden = fraction.hidden = true;
+      status.hidden = false;
       const count = document.getElementById('checkin-count');
       const warnings = document.getElementById('checkin-warnings');
       const daysNode = document.getElementById('checkin-days');
@@ -2737,9 +2803,14 @@
         expired: '重新开始，今天背一组吧。'
       };
       card.dataset.state = streak.state;
-      const {status:progress,done,total} = reviewProgress(today,streak.state==='active');
+      const daily = reviewProgress(today,streak.state==='active');
+      const {status:progress,done,total} = daily;
       card.dataset.progress = done>0 && done<total ? 'partial' : progress;
-      meter.hidden = fraction.hidden = !reviewListsReady || !wordbooks.length;
+      tasks.hidden = meter.hidden = fraction.hidden = !reviewListsReady || !wordbooks.length;
+      if (!tasks.hidden) {
+        renderDailyTasks(daily);
+        status.hidden = !['caution','danger'].includes(streak.state);
+      }
       fraction.textContent = `${done}/${total}`;
       fraction.setAttribute('aria-valuenow',String(done));
       fraction.setAttribute('aria-valuemax',String(total));
@@ -2759,7 +2830,8 @@
       count.textContent = `${streak.count}天`;
       decorateStreakCounter(count,streak.count);
       document.getElementById('checkin-counter').setAttribute('aria-label', `学习连击${streak.count}天`);
-      status.textContent = progress === 'reviewed' ? '复习完成，今天再学一组新词即可打卡。'
+      status.textContent = ['caution','danger'].includes(streak.state) ? messages[streak.state]
+        : progress === 'reviewed' ? '复习完成，今天再学一组新词即可打卡。'
         : progress === 'studied' ? '新词已学完，完成这本单词本的待复习列表即可打卡。'
         : progress === 'pending' ? '完成待复习列表和一组新词即可打卡，顺序不限。' : messages[streak.state];
       document.getElementById('checkin-warning-icon').hidden = !['caution', 'danger'].includes(streak.state);
