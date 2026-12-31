@@ -288,6 +288,9 @@
     }
     #import-page button { padding: 10px; font-size: 14px; }
     .ai-workspace { display: grid; gap: 18px; }
+    .ai-workspace,.ai-report-package,.ai-report-bubble { grid-template-columns:minmax(0,1fr); }
+    .ai-report-pair > *, .ai-package-controls, .ai-history-bar { min-width:0; }
+    #ai-target-wordbook { max-width:100%; }
     .ai-report-package {
       background: var(--panel);
       border: 1px solid var(--panel-light);
@@ -538,19 +541,8 @@
     }
     .mode-btn.active, .order-btn.active, .study-layout-btn.active { background: var(--accent); color: var(--accent-contrast); }
     #start-study { margin-top: 16px; width: 100%; }
-    #study-single { max-width: 720px; margin: 0 auto; padding: 28px; background: var(--panel); border: 1px solid var(--panel-light); border-radius: 20px; }
-    .single-study-meta { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; color: var(--muted); font-size: 14px; }
-    #single-study-prompt { display: grid; place-items: center; min-height: 140px; margin: 16px 0; font-size: clamp(24px, 4vw, 36px); line-height: 1.5; text-align: center; overflow-wrap: anywhere; white-space: pre-wrap; }
-    #single-study-answer { display: block; width: 100%; min-height: 100px; padding: 20px; border: 1px solid var(--panel-light); border-radius: 14px; background: var(--panel-dark); color: var(--muted); font: inherit; font-size: clamp(20px, 3vw, 28px); line-height: 1.6; overflow-wrap: anywhere; white-space: pre-wrap; cursor: pointer; }
-    #single-study-answer.show { color: var(--text); }
-    .single-study-nav { display: grid; grid-template-columns: 1fr 1fr 44px; gap: 12px; margin-top: 24px; }
-    .single-study-nav > button { margin: 0; padding: 12px 8px; border-radius: 12px; }
-    #single-study-ghost .ghost-btn { width: 44px; height: 44px; padding: 0; border: 1px solid var(--panel-light); border-radius: 12px; background: var(--panel-dark); }
-    .single-study-nav button:disabled { opacity: .4; cursor: default; }
     #study-finished { display: block; width: calc(100% - 24px); margin: 18px 12px 12px; padding: 14px; border-radius: 12px; font: inherit; font-weight: 600; }
-    #study-single #study-finished { width: 100%; margin: 20px 0 0; }
-    @media (max-width: 480px) { #study-single { padding: 20px; } .single-study-nav { gap: 8px; } }
-    #study-page #study-list, #preview-page #preview-list {
+    #study-page #study-list {
       background: var(--panel);
       border: 1px solid var(--panel-light);
       border-radius: 14px;
@@ -560,26 +552,20 @@
     #study-page #study-list { scrollbar-gutter: stable; }
     .study-row { display: grid; grid-template-columns: 50px minmax(0, 1fr) minmax(0, 1fr) 40px; align-items: stretch; border-bottom: 1px solid var(--panel-light); }
     .study-row > * { min-width: 0; }
-    .study-row:last-child, .preview-row:last-child { border-bottom: none; }
-    .study-row span, .study-row div, .preview-row div { padding: 10px; word-break: break-word; width: 100%; }
+    .study-row:last-child { border-bottom: none; }
+    .study-row span, .study-row div { padding: 10px; word-break: break-word; width: 100%; }
     .study-index { text-align: center; color: var(--muted); }
-    .study-prompt, .study-answer, .preview-en, .preview-zh { background: var(--panel-dark); }
+    .study-prompt, .study-answer { background: var(--panel-dark); }
     .study-prompt, .study-answer { border-radius: 10px; min-height: 46px; white-space: pre-wrap; overflow-wrap: anywhere; }
     .study-answer { cursor: pointer; color: var(--muted); }
     .study-answer.show { color: var(--text); }
     .ghost-btn { text-align: center; font-size: 20px; cursor: pointer; color: var(--muted); transition: color 0.2s ease; }
     .ghost-btn:hover { color: var(--accent); }
-    .preview-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 44px; border-bottom: 1px solid var(--panel-light); background: var(--panel-dark); }
-    #preview-list.editing .preview-row { background: var(--panel-light); }
-    #preview-page #preview-list { max-height: calc(100vh - 200px); }
-    #preview-add { margin: 12px; }
     .preview-row .preview-field { position: relative; padding: 0; min-width: 0; }
     .preview-row .preview-text { padding: 10px; white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.2; min-height: 39.2px; }
     #preview-list.editing .preview-text { visibility: hidden; }
     .preview-input { position: absolute; inset: 0; width: 100%; height: 100%; min-height: 0; margin: 0; padding: 10px; border: 0; border-radius: 0; color: var(--text); background: transparent; resize: none; font: inherit; line-height: 1.2; overflow-wrap: anywhere; word-break: break-word; }
     [hidden] { display: none !important; }
-    .preview-toolbar { display: flex; gap: 12px; align-items: center; margin-bottom: 16px; }
-    .preview-toolbar button { font-size: 24px; }
     .file-import-control { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-bottom: 16px; }
     .file-import-control .ai-btn { margin: 0; cursor: pointer; }
     .file-input-native { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); }
@@ -598,8 +584,10 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      border: none;
-      border-left: 1px solid var(--panel-light);
+      grid-column:-2;
+      padding:0;
+      min-width:0;
+      border:none;
       background: transparent;
       color: var(--muted);
       cursor: pointer;
@@ -699,9 +687,15 @@
     body { font-size:15px; line-height:1.5; -webkit-font-smoothing:antialiased; }
     button,input,select,textarea { font-family:inherit; }
     button { touch-action:manipulation; }
+    /* Keep plain actions centered without overriding left-aligned rows and navigation. */
+    :where(.login-container button,.ai-btn,.back-btn,.icon-btn,.mode-btn,.order-btn,.study-layout-btn,
+           #start-study,.import-section button,.modal-actions button,.ld-footer button,.ld-close,.ld-filters button) {
+      display:inline-flex; align-items:center; justify-content:center; vertical-align:middle; line-height:1.3;
+    }
+    :where(button,summary) > svg { display:block; flex-shrink:0; }
     button:focus-visible,a:focus-visible { outline:2px solid var(--muted); outline-offset:3px; }
     #app-sidebar { display:none; position:fixed; inset:0 auto 0 0; width:220px; padding:32px 18px 24px; border-right:1px solid var(--soft-border); background:var(--panel-dark); z-index:50; }
-    :root[data-screen]:not([data-screen="auth"]) #app-sidebar { display:flex; flex-direction:column; }
+    :root:where([data-screen]:not([data-screen="auth"])) #app-sidebar { display:flex; flex-direction:column; }
     .sidebar-brand { display:flex; align-items:center; gap:13px; margin:0 14px 42px; }
     .brand-mark { object-fit:contain; filter:brightness(0) invert(1); }
     :root[data-theme="light"] .brand-mark { filter:none; }
@@ -803,7 +797,6 @@
     #start-study,#complete-study { width:100%; margin:16px 0 0; min-height:44px; }
     .study-prompt,.study-answer { border-radius:0; background:transparent; }
     .study-answer { border-left:1px solid var(--panel-light); }
-    #single-study-answer { background:var(--panel-dark); border-radius:8px; }
     .modal-content { box-shadow:0 16px 60px #0002; }
     @media(min-width:1450px) { .lists-container { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); } }
     @media(max-width:1100px) { #app-sidebar { width:180px; padding-left:10px; padding-right:10px; } .view:not(#auth-page) { margin-left:180px; padding:28px 24px; } .overview-top { grid-template-columns:1fr; } .overview-calendar { gap:22px; grid-template-columns:1fr 1.6fr; } .ai-report-pair { grid-template-columns:1fr; } }
@@ -821,7 +814,7 @@
       .wordbook-section-header { flex-wrap:wrap; } .lists-container { display:block; } .list-column { margin-bottom:30px; }
       .list-column-heading .rebalance-btn { min-height:34px; } .list-item { padding:12px; } .icon-btn { min-width:30px; min-height:34px; }
       .study-row { grid-template-columns:30px minmax(0,1fr) minmax(0,1fr) 30px; font-size:14px; } .study-row span,.study-row div { padding:10px 6px; }
-      #mode-page .mode-select { padding:20px; } .preview-row { font-size:14px; } .preview-text,.preview-input { padding:8px !important; }
+      #mode-page .mode-select { padding:20px; }
       .ai-actions { gap:8px; } .ai-package-header { flex-wrap:wrap; } .ai-history-bar { flex-wrap:wrap; } .ai-import-card { padding:18px; }
     }
     @media(prefers-reduced-motion:reduce) { * { transition:none !important; scroll-behavior:auto !important; } }
@@ -867,9 +860,11 @@
     .wordbook-card { position:relative; display:flex; align-items:center; padding:0; min-height:130px; }
     .wordbook-entry { display:flex; flex:1; align-items:center; gap:24px; padding:24px; border:0; border-radius:10px; background:transparent; color:var(--text); text-align:left; cursor:pointer; min-width:0; }
     .wordbook-entry:hover { background:var(--panel-dark); }.wordbook-copy { flex:1; min-width:0; }
-    .book-cover { display:block; width:44px; height:62px; border-radius:3px 6px 6px 3px; background:var(--text); opacity:.8; position:relative; flex-shrink:0; box-shadow:inset 4px 0 0 #ffffff25,inset -3px 0 0 #ffffff20; }
-    .book-cover:after { content:''; position:absolute; left:8px; top:0; bottom:0; border-left:1px solid var(--bg); opacity:.5; }
-    .wordbook-card:nth-child(even) .book-cover { opacity:.45; }.wordbook-card h3 { font-size:23px; }.wordbook-card-meta { margin-top:8px; font-size:15px; }
+    .book-cover { --cloth:#34564b; display:block; width:64px; aspect-ratio: .79; border-radius:4px 5px 5px 4px; background:var(--cloth); position:relative; flex-shrink:0; box-shadow:inset 4px 0 0 #0002,inset 8px 0 0 #fff1,inset 0 -2px 0 #15150940,inset 0 -5px 0 #eee3ca; }
+    .cloth-1 { --cloth:#49586a; } .cloth-2 { --cloth:#884f3e; } .cloth-3 { --cloth:#605258; } .cloth-4 { --cloth:#6a6347; }
+    .book-cover:before { content:''; position:absolute; inset:32% 31% 39% 40%; background:#efdfb9; mask:url("brand/sayfolio-mark.svg") center/contain no-repeat; }
+    .book-cover:after { content:''; position:absolute; bottom:-3px; right:20%; width:10%; height:12%; background:#bd6536; clip-path:polygon(0 0,100% 0,100% 100%,50% 70%,0 100%); }
+    wordbook-card h3 { font-size:23px; }.wordbook-card-meta { margin-top:8px; font-size:15px; }
     .entry-arrow { font-size:30px; color:var(--muted); margin-right:44px; }
     .wordbook-card-actions { position:absolute; right:20px; top:50%; transform:translateY(-50%); z-index:4; display:block; }
     .wordbook-card-actions summary { list-style:none; color:var(--muted); }
@@ -888,10 +883,7 @@
     .tab-count { background:var(--panel-dark); padding:2px 8px; font-size:12px; font-weight:500; border-radius:20px; }
     .list-column-heading { justify-content:flex-start; gap:14px; padding:0 0 16px; }.list-column-heading h2 { display:none; }.toolbar-spacer { flex:1; }
     #wordbook-page .capacity-select { max-width:none; min-width:150px; min-height:44px; padding:10px 14px; font-size:16px; appearance:auto; background:var(--panel); border-color:var(--muted); border-radius:7px; }
-    .rebalance-btn,#wordbook-import { padding:10px 16px; min-height:44px; font-size:15px; font-weight:500; background:var(--panel); border:1px solid var(--muted); }
-    #wordbook-import { --action-icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 16V3m-5 5 5-5 5 5M4 14v7h16v-7'/%3E%3C/svg%3E"); }
-    [id^="clear-study-"] { --action-icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7m4-7v7'/%3E%3C/svg%3E"); }
-    #wordbook-import:before,[id^="clear-study-"]:before { content:''; display:inline-block; width:19px; height:19px; vertical-align:-4px; margin-right:8px; background:currentColor; -webkit-mask:var(--action-icon) center/contain no-repeat; mask:var(--action-icon) center/contain no-repeat; }
+    .rebalance-btn { padding:10px 16px; min-height:44px; font-size:15px; font-weight:500; background:var(--panel); border:1px solid var(--muted); }
     .section-stats { color:var(--muted); font-size:14px; margin:16px 0; }
     .toolbar-total { color:var(--muted); font-size:14px; white-space:nowrap; }
     #wordbook-page .list-container { grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
@@ -901,23 +893,27 @@
     .list-copy:before { content:''; position:absolute; left:0; width:26px; height:28px; background:var(--text); border:0; border-radius:0; -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28' fill='none' stroke='black' stroke-width='1.8' stroke-linejoin='round'%3E%3Cpath d='M14 6C10 3 5 3 2 5v19c4-2 8-2 12 1 4-3 8-3 12-1V5c-3-2-8-2-12 1v19'/%3E%3C/svg%3E") center/contain no-repeat; mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28' fill='none' stroke='black' stroke-width='1.8' stroke-linejoin='round'%3E%3Cpath d='M14 6C10 3 5 3 2 5v19c4-2 8-2 12 1 4-3 8-3 12-1V5c-3-2-8-2-12 1v19'/%3E%3C/svg%3E") center/contain no-repeat; }
     .list-copy:after { content:none; }
     .list-name { font-family:Georgia,'Songti SC',serif; font-size:18px; font-weight:600; line-height:1.35; }.list-count { margin:0; font-size:14px; }
-    .study-check { display:inline-grid; place-items:center; background:var(--text); color:var(--bg); width:23px; height:23px; border-radius:50%; font-size:15px; flex-shrink:0; }
-    .list-actions { gap:8px; }.list-actions .icon-btn { padding:4px; width:24px; min-width:24px; height:32px; }
-    .preview-symbol { position:relative; }.preview-symbol:before { content:''; display:block; width:12px; height:12px; border:1.5px solid currentColor; border-radius:50%; position:absolute; left:3px; top:6px; }.preview-symbol:after { content:''; width:8px; border-top:1.5px solid currentColor; transform:rotate(45deg); position:absolute; left:13px; top:19px; }
-    .list-study { background:none; border:0; border-left:1px solid var(--panel-light); padding:6px 0 6px 12px; color:var(--text); font-size:14px; font-weight:600; cursor:pointer; white-space:nowrap; }
+    .study-check { display:inline-grid; place-items:center; background:var(--text); color:var(--bg); width:23px; height:23px; border-radius:50%; font-size:15px; line-height:1; flex-shrink:0; }
+    .list-actions { align-items:center; gap:4px; }
+    .list-actions .icon-btn { padding:0; width:30px; min-width:30px; height:36px; line-height:1; border-radius:6px; }
+    .preview-symbol::before {
+      content:''; width:18px; height:18px; background:currentColor;
+      mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' stroke='black' stroke-width='1.35' stroke-linecap='round' fill='none'%3E%3Ccircle cx='8.5' cy='8.5' r='6.5'/%3E%3Cpath d='M13.25 13.25 18 18'/%3E%3C/svg%3E") center/contain no-repeat;
+    }
+    .list-study { display:inline-flex; align-items:center; justify-content:flex-end; background:none; border:0; border-left:1px solid var(--panel-light); padding:0 0 0 12px; min-height:36px; color:var(--text); font-size:14px; line-height:1.3; font-weight:600; cursor:pointer; white-space:nowrap; }
+    .list-study:lang(en) { min-width:5.75em; }
     #mode-page.view { max-width:none; }
     #mode-page .mode-shell { max-width:760px; margin-inline:auto; }
     #mode-page header { margin-bottom:6px; }
     .mode-details { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px 16px; margin-bottom:24px; }
     .mode-subtitle { margin:0; color:var(--muted); font-size:16px; overflow-wrap:anywhere; }
-    #mode-page .mode-select { max-width:none; margin:0; padding:0; border:0; background:transparent; box-shadow:none; }
+    #mode-page .mode-select { max-width:none; margin:0; padding:24px 28px; border:1px solid var(--panel-light); background:var(--panel); border-radius:14px; box-shadow:none; }
+    #mode-page .mode-select h3:first-child { margin-top:0; }
     .mode-select h3 { font-size:17px; font-weight:600; margin:24px 0 12px; }
-    .option-group,.study-layout-options { display:flex; flex-direction:column; border:1px solid var(--panel-light); border-radius:10px; overflow:hidden; background:var(--panel); }
-    .mode-btn,.order-btn,.study-layout-btn { position:relative; padding:15px 18px 15px 48px; margin:0; border:0; border-radius:0; text-align:left; font-size:16px; min-height:52px; background:transparent; color:var(--text); }
-    .mode-btn + .mode-btn,.order-btn + .order-btn,.study-layout-btn + .study-layout-btn { border-top:1px solid var(--panel-light); }
-    .mode-btn:before,.order-btn:before,.study-layout-btn:before { content:''; width:17px; height:17px; border:1px solid var(--muted); border-radius:50%; position:absolute; top:50%; left:18px; transform:translateY(-50%); }
-    .mode-btn.active,.order-btn.active,.study-layout-btn.active { background:var(--panel-dark); color:var(--text); }
-    .mode-btn.active:after,.order-btn.active:after,.study-layout-btn.active:after { content:''; width:9px; height:9px; border-radius:50%; background:var(--text); position:absolute; left:22px; top:50%; transform:translateY(-50%); }
+    .option-group,.study-layout-options { display:flex; gap:4px; padding:4px; border-radius:9px; background:var(--panel-dark); }
+    .mode-select :is(.option-group,.study-layout-options) button { flex:1; min-width:0; padding:8px; min-height:40px; border:0; border-radius:6px; text-align:center; color:var(--muted); background:transparent; font-size:15px; margin:0; cursor:pointer; }
+    .mode-select :is(.option-group,.study-layout-options) button.active { font-weight:600; background:var(--panel); color:var(--text); box-shadow:0 1px 3px var(--shadow); }
+    .mode-select :is(.option-group,.study-layout-options) button:hover:not(.active) { color:var(--text); }
     #start-study,#complete-study { font-size:16px; min-height:48px; }#start-study { margin-top:26px; }
     button:disabled { opacity:.4; cursor:default; }
     /* Editorial headings, readable study content and quieter utility labels across every view. */
@@ -934,14 +930,20 @@
     .ai-batch-tools .ai-btn { font-size:13px; min-height:34px; padding:6px 10px; }
     .ai-generate-card:has(#ai-generated-preview:not([hidden])) > .ai-note:first-of-type { display:none; }
     .ai-source-count.is-generated { background:transparent; border:1px solid var(--panel-light); }
-    .mode-btn,.order-btn,.study-layout-btn { font-size:17px; }
-    .mode-btn.active,.order-btn.active,.study-layout-btn.active { font-weight:600; }
+    #preview-ai-pending { margin:0; color:inherit; border:1px solid transparent; line-height:1.5; }
+    #preview-ai-pending:disabled { opacity:1; }
+    #preview-ai-pending:enabled { cursor:pointer; color:var(--list-accent); background:var(--list-tint); }
+    #preview-ai-pending:enabled::after { content:''; width:5px; height:5px; border:solid currentColor; border-width:1.5px 1.5px 0 0; transform:rotate(45deg); margin-right:2px; }
+    #preview-ai-pending:enabled:hover { border-color:currentColor; }
+    #pending-lines { margin:0; padding:0 24px 0 52px; max-height:55dvh; overflow:auto; overscroll-behavior:contain; }
+    #pending-lines li { padding:12px 0 12px 4px; white-space:pre-wrap; overflow-wrap:anywhere; line-height:1.55; }
+    #pending-lines li+li { border-top:1px solid var(--report-border); }
+    #pending-lines li::marker { color:var(--muted); font-size:13px; font-variant-numeric:tabular-nums; }
     #study-title { font-family:var(--font-display); font-size:28px; }
     .study-prompt { font-family:var(--font-display); font-size:20px; font-weight:500; line-height:1.5; }
     .study-answer { font-size:17px; line-height:1.6; }.study-answer.show { font-weight:500; }
     .study-index,.single-study-meta { color:var(--muted); font-size:14px; font-weight:500; }
-    #single-study-prompt { font-family:var(--font-display); font-size:clamp(27px,3.5vw,38px); font-weight:500; line-height:1.45; }
-    #single-study-answer { font-family:inherit; font-size:clamp(20px,2.5vw,27px); line-height:1.6; }
+    .prompt-copy,#single-study-prompt { font-family:var(--font-display); font-size:clamp(31px,3.05vw,51px); font-weight:500; line-height:1.33; }
     #start-study,#complete-study,#study-finished { font-weight:600; }
     #cancel-list-completion,#unmark-review { display:block; width:100%; margin-top:12px; min-height:44px; font-size:15px; color:var(--muted); border:1px dashed var(--muted); }
     #complete-review { width:100%; margin:12px 0 0; min-height:48px; border-radius:8px; font-size:16px; font-weight:600; }
@@ -998,7 +1000,11 @@
       .daily-task-kind { min-width:68px; padding:4px 6px; }
     }
     @media(max-width:1200px) { .list-study { font-size:13px; }.list-actions { gap:3px; } .list-copy { padding-left:34px; }.list-name { font-size:17px; } }
-    @media(max-width:1000px) { #app-sidebar { width:200px; }.view:not(#auth-page) { margin-left:200px; padding:30px; }.overview-top { grid-template-columns:1fr; }#wordbook-page .list-container { grid-template-columns:1fr; }#wordbook-page .list-item { grid-column:1 !important; grid-row:auto !important; } }
+    @media(max-width:1000px) { #app-sidebar { width:200px; }.view:not(#auth-page) { margin-left:200px; padding:30px; }.overview-top { grid-template-columns:1fr; }}
+    @media(max-width:1160px) {
+      #wordbook-page .list-container { grid-template-columns:1fr; }
+      #wordbook-page .list-item { grid-column:1 !important; grid-row:auto !important; }
+    }
     @media(max-width:700px) {
       #app-sidebar { width:100%; height:64px; padding:8px 10px; }.view:not(#auth-page) { margin-left:0; padding:88px 18px 28px; }
       #app-sidebar nav button { gap:5px; font-size:11px; padding:8px 6px; min-height:42px; }#app-sidebar nav svg { width:18px; height:18px; }
@@ -1010,21 +1016,44 @@
       .library-heading { flex-wrap:wrap; }.library-heading h1,#wordbook-page header h1,#mode-page header h1 { font-size:29px; }.library-heading .wordbook-create-row { margin-left:auto; }
       .wordbook-entry { padding:20px 14px; gap:16px; }.book-cover { width:32px; height:48px; }.wordbook-card h3 { font-size:19px; }.wordbook-card-meta { font-size:13px; }.wordbook-card-actions { right:10px; }
       .word-section-tabs { gap:0; }.word-section-tabs button { padding:10px 8px; font-size:12px; gap:5px; }.tab-count { font-size:10px; padding:1px 5px; }
-      #wordbook-page header { flex-wrap:wrap; gap:12px; }#wordbook-import { padding:8px 12px; font-size:13px; }.list-column-heading { display:grid; grid-template-columns:1fr 1fr; gap:8px; }.toolbar-spacer { display:none; }#wordbook-page .capacity-select { min-width:92px; width:100%; font-size:14px; padding:9px; }.rebalance-btn { font-size:12px; padding:9px; min-height:40px; }
+      #wordbook-page header { flex-wrap:wrap; gap:12px; }.list-column-heading { display:grid; grid-template-columns:1fr 1fr; gap:8px; }.toolbar-spacer { display:none; }#wordbook-page .capacity-select { min-width:92px; width:100%; font-size:14px; padding:9px; }.rebalance-btn { font-size:12px; padding:9px; min-height:40px; }
       #wordbook-page .list-item { padding:14px 10px; }.list-copy { padding-left:30px; }.list-copy:before { width:22px; height:24px; }.list-actions { gap:3px; }.list-study { font-size:12px; padding-left:8px; }.list-name { font-size:16px; }.list-count { font-size:12px; }
-      #mode-page .mode-select { padding:0; }.option-group button,.study-layout-options button { margin:0; font-size:15px; }.mode-subtitle { font-size:14px; }
+      #mode-page .mode-select { padding:18px 12px; }.option-group button,.study-layout-options button { margin:0; font-size:15px; }.mode-subtitle { font-size:14px; }
       .study-prompt { font-size:18px; }.study-answer { font-size:16px; }#study-title { font-size:23px; }
     }
   </style>
   <style>
-    #wordbook-page .list-item.is-last-completed { position:relative; padding-top:32px; }
-    .list-last-completed { display:flex; gap:6px; position:absolute; top:6px; right:10px; align-items:center; }
+    #wordbook-page .list-item.has-study-status {
+      display:grid; grid-template-columns:minmax(0,1fr) auto; row-gap:6px; padding-top:9px;
+    }
+    /* Share the card centerline across columns, even when only one side has status labels. */
+    @media(min-width:1161px) {
+      #wordbook-page .list-item.has-study-status .list-actions {
+        grid-area:1 / 2 / 3 / 3; margin-top:9px;
+      }
+    }
+    .list-last-completed {
+      grid-column:1/-1; grid-row:1; display:flex; flex-wrap:wrap; justify-content:flex-end;
+      align-items:center; gap:4px 6px; cursor:default;
+    }
     .list-last-completed > * {
       padding:2px 8px; border-radius:999px; background:var(--panel-light); color:var(--text);
       font-size:11px; font-weight:600; line-height:16px; white-space:nowrap;
     }
-    .list-last-completed { cursor:default; }
-    .list-last-completed .review-badge { background:var(--list-tint); color:var(--list-accent); }
+    .list-last-completed .study-badge,.list-last-completed .review-badge { background:var(--list-tint); color:var(--list-accent); }
+    .list-count { display:flex; align-items:center; flex-wrap:wrap; gap:3px 12px; max-width:100%; }
+    #wordbook-page .list-item:has(.latest-name) {
+      --bookmark:#a14319; box-shadow:inset 3px 0 var(--bookmark);
+    }
+    :root[data-theme="dark"] #wordbook-page .list-item:has(.latest-name) { --bookmark:#ffb282; }
+    .list-count .latest-name {
+      display:inline-flex; align-items:center; gap:5px; color:var(--bookmark); font-size:13px;
+      font-weight:600; line-height:1.4; cursor:default; overflow-wrap:anywhere;
+    }
+    .latest-name::before {
+      content:''; flex:none; width:10px; height:14px; border-radius:2px 2px 0 0;
+      background:currentColor; clip-path:polygon(0 0,100% 0,100% 100%,50% 76%,0 100%);
+    }
     .list-last-completed .review-badge.pending { background:#ffedaa; color:#715000; }
     :root[data-theme="dark"] .list-last-completed .review-badge.pending { background:#514015; color:#ffe193; }
     .list-last-completed .review-badge.upcoming { background:#dfedff; color:#2056a1; }
@@ -1069,16 +1098,16 @@
   </style>
   <style>
     .list-column-heading .rebalance-btn { display:inline-flex; align-items:center; justify-content:center; margin:0; padding:9px 13px; border-radius:7px; font-size:14px; }
-    .list-column-heading .date-toggle { background:transparent; border-color:var(--panel-light); }
+    .list-column-heading .date-toggle { background:var(--panel); border:1px solid var(--muted); }
     .list-column-heading .date-toggle[aria-pressed=true] { color:var(--list-accent); background:var(--list-tint); border-color:var(--list-accent); }
     .list-column-heading svg { width:18px; height:18px; fill:none; stroke:currentColor; stroke-width:1.65; stroke-linejoin:round; stroke-linecap:round; margin-right:8px; }
     .list-created { color:var(--muted); font-size:13px; font-variant-numeric:tabular-nums; line-height:1.35; }
     #wordbook-page .list-item.just-moved { background:var(--list-tint); }
     :root { --list-accent:#275f4b; --list-tint:#eaf2ec; }
     :root[data-theme="dark"] { --list-accent:#aad7bd; --list-tint:#263d33; }
-    body:has(#list-dialog[open],#review-prompt[open]) { overflow:hidden; }
-    #list-dialog,#review-prompt { background:var(--panel); color:var(--text); border:1px solid var(--report-border); border-radius:17px; padding:0; width:min(470px,94vw); max-height:94dvh; box-shadow:0 25px 100px #0002; overscroll-behavior:contain; margin:auto; }
-    #list-dialog::backdrop,#review-prompt::backdrop { background:#211f1b63; backdrop-filter:blur(2px); }
+    body:has(#list-dialog[open],#review-prompt[open],#preview-page[open]) { overflow:hidden; }
+    #list-dialog,#review-prompt,#preview-page { background:var(--panel); color:var(--text); border:1px solid var(--report-border); border-radius:17px; padding:0; width:min(470px,94vw); max-height:94dvh; box-shadow:0 25px 100px #0002; overscroll-behavior:contain; margin:auto; }
+    #list-dialog::backdrop,#review-prompt::backdrop,#preview-page::backdrop { background:#211f1b68; }
     #review-prompt { padding:24px; }
     #review-prompt h2 { margin:0 0 18px; font:700 25px/1.25 var(--font-display); }
     #review-choices { display:grid; gap:8px; max-height:34dvh; overflow:auto; }
@@ -1209,13 +1238,17 @@
     @media(max-width:590px) {
       #wordbook-page .rebalance-btn:not(.date-toggle) { min-height:44px; padding:7px 4px; font-size:12px; text-align:center; }
       #wordbook-page .rebalance-btn:not(.date-toggle):before,#wordbook-page .export-lists svg { display:none; }
-      #wordbook-page .organize-lists svg { display:none; }
       #list-dialog:has(.ld-export) .ld-chosen { width:100%; }
     }
-    @media(max-width:380px) {
-      #wordbook-page .list-item { flex-wrap:wrap; }
-      #wordbook-page .list-actions { margin-left:auto; }
+    @media(max-width:420px) {
+      #wordbook-page .list-item { flex-wrap:wrap; row-gap:6px; padding-bottom:8px; }
+      #wordbook-page .list-item.has-study-status { grid-template-columns:minmax(0,1fr); }
+      #wordbook-page .list-actions { margin-left:auto; gap:4px; }
+      #wordbook-page .list-actions button { min-width:44px; min-height:44px; }
+      #wordbook-page .list-actions .list-study { min-width:6em; font-size:14px; }
       #wordbook-page .list-copy { min-width:100%; }
+    }
+    @media(max-width:380px) {
       #wordbook-page .list-column-heading { gap:5px; }
       #wordbook-page .word-section-tabs button { padding-inline:4px; }
     }
@@ -1374,7 +1407,362 @@
     #insights .stat dd span { margin-inline:4px; }
     #insights .stat dd small::before { margin-right:4px; }
   }
-</style>
+  </style>
+  <style id="refined-sayfolio">
+    /* Keep the navigation, settings and release stamp in one rail. */
+    #sidebar-footer { display:grid; grid-template-columns:44px 1fr; align-items:center; gap:10px; padding-top:12px; }
+    .sidebar-tools { display:flex; justify-content:space-between; grid-column:1/-1; }
+    #sidebar-footer button { display:grid; place-items:center; cursor:pointer; width:44px; height:44px; padding:0; border:none; border-radius:8px; color:var(--muted); background:transparent; font-size:14px; }
+    #sidebar-footer button:is(:hover,[aria-current]) { background:var(--panel-light); color:var(--text); }
+    #sidebar-footer svg { width:20px; height:20px; stroke:currentColor; fill:none; stroke-width:1.65; stroke-linecap:round; stroke-linejoin:round; }
+    #home-settings-toggle span,#quick-language svg,html:lang(en) #quick-language [lang=en],html:lang(zh) #quick-language [lang=zh],
+    [data-theme=light] #quick-theme svg:last-child,[data-theme=dark] #quick-theme svg:first-child { display:none; }
+    #sidebar-footer #release-info { padding:0; border:0; font-size:11px; }
+    #sidebar-footer #release-info div span { display:none; }
+    @media(min-width:701px) {
+      #app-sidebar { width:218px; padding-inline:18px; }
+      .view:not(#auth-page) { margin-left:218px; }
+      #app-sidebar nav button { min-height:46px; font-size:15px; gap:12px; padding:12px; }
+      #app-sidebar nav svg { width:20px; height:20px; }
+      .sidebar-brand { margin-inline:6px; gap:10px; }
+      .sidebar-brand span { display:none; }
+      .sidebar-brand .brand-mark { width:34px; height:36px; }
+      .compact-rail #app-sidebar { width:80px; }
+      .compact-rail .view:not(#auth-page) { margin-left:80px; }
+
+      #app-sidebar button { position:relative; }
+      .compact-rail #app-sidebar button[aria-label]:is(:hover,:focus-visible)::after,
+      #sidebar-footer button:is(:hover,:focus-visible)::after { content:attr(aria-label); position:absolute; z-index:2; left:calc(100% + 8px); top:50%; transform:translateY(-50%); color:var(--bg); background:var(--text); font-weight:500;line-height:1.4; font-size:13px; padding:6px 9px; white-space:nowrap; border-radius:6px; pointer-events:none; }
+    }
+    @media(min-width:701px) and (max-height:550px) {
+      #app-sidebar { padding-block:8px; overflow-y:auto; overflow-x:hidden; }
+      .sidebar-brand { margin-bottom:10px; }
+    }
+
+    /* Overview and the book shelf */
+    .overview-intro { display:none; }
+    #main-page header { margin-bottom:26px; }
+    #overview-date { text-transform:none; letter-spacing:.02em; font-size:14px; }
+    .recent-details { display:flex; align-items:center; flex:1; gap:clamp(16px,2vw,30px); padding:14px 0 28px; }
+    .recent-details>div { min-width:0; }
+    #recent-cover { width:clamp(84px,8vw,124px); transform:rotate(-5deg); margin-left:4px; }
+    #continue-book { font:600 clamp(22px,2vw,30px)/1.25 var(--font-display); overflow-wrap:anywhere; }
+    #continue-list { font-size:15px; }
+    #continue-count:empty { display:none; }
+    #continue-study { min-width:0; width:100%; min-height:46px; font-size:15px; }
+    #recent-list-link { cursor:pointer; font:inherit; font-size:14px; padding:12px 6px; border:0; color:var(--muted); background:none; }
+    #recent-list-link:hover { color:var(--text); }
+    .daily-task { position:relative; padding:12px 0; }
+    .daily-task-kind { min-width:0; font:inherit; font-size:13px; color:var(--muted); border:none; background:none; }
+    button.daily-task-kind { color:inherit; cursor:pointer; }
+    button.daily-task-kind:after { content:' ›'; }
+    button.daily-task-kind:before { content:''; position:absolute; inset:0; border-radius:6px; }
+    button.daily-task-kind:hover:before { background:var(--soft-border); }
+    .daily-task-book { opacity:.83; }
+    #library-page .wordbook-grid { max-width:none; gap:0; }
+    #library-page .wordbook-card { background:transparent; border:none; border-radius:0; border-top:1px solid var(--panel-light); box-shadow:none; }
+    .wordbook-card-header h3 { overflow-wrap:anywhere; }
+    #library-page .wordbook-entry { padding-left:8px; }
+    #wordbook-page .list-item { box-shadow:none; }
+    #wordbook-page #active-wordbook-title { overflow-wrap:anywhere; }
+    #wordbook-page header>div { min-width:0; }
+    #wordbook-page .list-column-heading { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+    .find-list,#preview-search { min-width:0; border:1px solid var(--panel-light); background:var(--panel); color:var(--text); font:inherit; font-size:14px; padding:8px 12px; min-height:44px; border-radius:8px; }
+    .find-list { order:-1; width:clamp(140px,16vw,220px); }
+    .toolbar-total { margin-right:auto; }
+    .list-more { position:relative; }
+    .list-more summary { list-style:none; display:grid; place-items:center; min-width:44px; height:44px; border-radius:7px; cursor:pointer; }
+    .list-more summary::-webkit-details-marker { display:none; }
+    .list-more summary svg { margin:0; stroke-width:3; }
+    .list-more[open] summary,.list-more summary:hover { background:var(--panel-dark); }
+    .list-more .action-menu { min-width:190px; max-width:86vw; }
+    .list-more .action-menu svg { margin:0; }
+    #preview-page { width:min(864px,94vw); overflow:visible; }
+    #preview-content { display:flex; flex-direction:column; max-height:min(720px,90dvh); padding:18px 24px; }
+    .preview-heading,.preview-toolbar,.preview-footer { display:flex; align-items:center; gap:12px; }
+    .preview-heading h2 { margin:0 auto 0 0; font:600 25px/1.3 var(--font-display); overflow-wrap:anywhere; }
+    #preview-back { flex:none; width:42px; height:42px; font-size:22px; border-radius:8px; }
+    .preview-toolbar { margin:10px 0 14px; min-height:44px; justify-content:space-between; }
+    .preview-summary { display:flex; align-items:center; gap:12px; min-width:0; }
+    .preview-tools { display:flex; align-items:center; justify-content:flex-end; min-height:44px; flex:none; }
+    #preview-add { min-height:44px; margin:0; }
+    #preview-meta,#preview-status,#preview-no-match { color:var(--muted); font-size:14px; }
+    #preview-meta { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+    #preview-search { width:240px; flex:none; background:var(--bg); }
+    #preview-no-match { text-align:center; padding-block:18px; }
+    #preview-list { min-height:0; overflow:auto; overscroll-behavior:contain; scrollbar-gutter:stable; }
+    /* Keep the number and action columns in both modes so text never reflows on edit. */
+    .preview-row { display:grid; grid-template-columns:32px repeat(2,minmax(0,1fr)) 32px; align-items:stretch; border-top:1px solid var(--panel-light); }
+    .preview-row::before { content:attr(data-row); font-size:13px; color:var(--muted); font-variant-numeric:tabular-nums; padding:16px 0 0 4px; }
+    .preview-field:first-child { font:19px/1.45 Georgia,'Songti SC',serif; }
+    .preview-field:nth-child(2) { font-size:16px; color:var(--muted); align-self:center; }
+    .preview-row .preview-text,.preview-row .preview-input { line-height:1.5; padding:13px 10px; color:inherit; }
+    #preview-list.editing .preview-row { background:var(--bg); }
+    #preview-list.editing .preview-field { color:var(--text); }
+    .preview-input:focus { background:var(--panel); }
+    .preview-input:focus { outline:2px solid var(--list-accent); outline-offset:-2px; }
+    .preview-footer { flex-wrap:wrap; justify-content:flex-end; border-top:1px solid var(--panel-light); padding-top:16px; gap:8px; }
+    .preview-footer button { min-height:44px; margin:0; }
+    #preview-status { margin-left:auto; white-space:nowrap; }
+    #preview-status:empty { display:none; }
+    #preview-edit[aria-pressed=true] { background:var(--panel); color:var(--text); border:1px solid var(--panel-light); }
+    #preview-edit[aria-pressed=true]:hover { background:var(--panel-dark); }
+
+    @media(max-width:820px) {
+      .ai-report-pair { grid-template-columns:minmax(0,1fr); }
+      .ai-report-bubble { padding:0; }
+      .ai-import-card { padding:12px; }
+      .ai-history-bar { gap:6px; }
+    }
+
+    /* Practice: keep the frame and controls stationary across phrases. */
+    #study-page header { gap:24px; border-bottom:1px solid var(--panel-light); padding-bottom:16px; margin-bottom:16px; }
+    #study-title { font-weight:600; line-height:1.4; font-family:inherit; font-size:17px; margin:0; overflow-wrap:anywhere; }
+    #study-single { max-width:900px; display:grid; grid-template-columns:minmax(0,1fr); margin:clamp(16px,5vh,60px) auto 0; padding:20px clamp(22px,4vw,56px) 30px; background:var(--panel); border:1px solid var(--panel-light); border-radius:16px; }
+    .single-study-meta { display:flex; align-items:center; gap:20px; font-variant-numeric:tabular-nums; }
+    #single-study-progress { font-size:18px; font-weight:600; color:var(--text); }
+    .card-progress { flex:1; height:3px; overflow:hidden; border-radius:3px; background:var(--panel-light); }
+    #card-fill { display:block; height:100%; background:var(--list-accent); transform-origin:left; }
+    #card-reading { position:relative; display:flex; flex-direction:column; height:clamp(300px,47dvh,550px); overflow-y:auto; overflow-x:hidden; scrollbar-width:thin; overscroll-behavior:contain; touch-action:pan-y pinch-zoom; overflow-anchor:none; }
+    :is(#single-study-prompt,.prompt-copy),#single-study-answer { flex:none; margin-inline:auto; width:100%; text-align:center; white-space:pre-wrap; overflow-wrap:anywhere; text-wrap:balance; }
+    :is(#single-study-prompt,.prompt-copy) { display:grid; align-items:end; padding:22px 0; min-height:54%; max-width:31ch; letter-spacing:-.02em; transform-origin:50% 85%; }
+    :is(#single-study-prompt,.prompt-copy).long-prompt { max-width:39ch; font-size:clamp(25px,2.3vw,38px); }
+    :is(#single-study-prompt,.prompt-copy):lang(zh) { line-height:1.55; letter-spacing:0; }
+    #single-study-answer { display:none; border:none; background:none; max-width:44ch; color:var(--list-accent); font:inherit; font-size:clamp(20px,1.8vw,28px); line-height:1.55; padding:8px 0 22px; cursor:pointer; }
+    #single-study-answer.show { display:block; }
+    .single-study-nav { grid-area:3 / 1; display:grid; grid-template-columns:78px minmax(0,260px) 78px; gap:16px; justify-content:center; padding-top:14px; }
+    .single-study-nav button,#study-single #study-finished { margin:0; border-radius:9px; width:100%; padding:0 6px; height:50px; display:grid; place-items:center; }
+    .single-study-nav svg { width:20px; height:20px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+    #card-toggle { border:1px solid var(--accent); cursor:pointer; background:var(--accent); color:var(--accent-contrast); font-size:16px; font-weight:600; }
+    #card-toggle[aria-expanded=true] { background:transparent; color:var(--text); border-color:var(--panel-light); }
+    #study-single #study-finished { grid-area:3 / 1; align-self:end; justify-self:end; width:78px; margin-right:max(0px,calc(50% - 224px)); font-size:14px; }
+    #study-single:has(#study-finished:not([hidden])) #single-study-next { visibility:hidden; }
+    .study-keys { display:flex; justify-content:center; gap:30px; font-size:12px; color:var(--muted); margin-top:22px; }
+    .study-keys kbd { font:inherit; border:1px solid var(--panel-light); border-radius:4px; padding:3px 6px; }
+    #study-single[hidden] ~ .study-keys { display:none; }
+    .ghost-btn { display:grid; place-items:center; width:100%; min-height:44px; padding:0; border:none; background:none; }
+    #single-study-ghost .ghost-btn { width:44px; }
+    .study-answer { font:inherit; border:0; border-left:1px solid var(--panel-light); padding:10px 14px; text-align:left; }
+    .study-row .study-answer.show { color:var(--list-accent); }
+    /* Keep the viewport width constant when native dialogs lock page scrolling. */
+    html { scrollbar-gutter:stable; }
+    #app-sidebar nav button, .word-section-tabs button { position:relative; isolation:isolate; }
+    #app-sidebar nav button[aria-current="page"],
+    .word-section-tabs button[aria-selected="true"] { background:transparent; border-bottom-color:transparent; }
+    .nav-selection,.tab-selection {
+      pointer-events:none; position:absolute; inset:0; z-index:-1;
+      border-radius:8px; background:var(--panel-light); transform-origin:top left;
+    }
+    .tab-selection {
+      bottom:-3px; background:var(--panel-dark); border-radius:8px 8px 0 0;
+      border-bottom:3px solid var(--text);
+    }
+    .word-section-tabs button, .word-section-tabs button[aria-selected="true"] { border-bottom-width:3px; font-weight:600; }
+    .word-section-tabs button[aria-selected="true"] { text-shadow:0 0 .35px currentColor; }
+    #wordbook-page .lists-container { position:relative; }
+    #wordbook-page .tab-outgoing[hidden] {
+      position:absolute; inset:0; display:block!important;
+      overflow:clip; pointer-events:none; margin:0;
+    }
+    .tab-outgoing .list-column-heading { visibility:hidden; }
+    @media(max-width:380px) {
+      #wordbook-page .word-section-tabs button { padding-inline:3px; flex:1; justify-content:center; }
+    }
+    #card-reading .prompt-departure { position:absolute; inset:0; overflow:clip; pointer-events:none; }
+    .prompt-departure .prompt-copy { position:absolute; inset-inline:0; }
+    @media(min-width:701px) {
+      #app-sidebar { --rail-space:clamp(0px,100% - 44px,138px); }
+      #app-sidebar nav { grid-template-columns:minmax(0,1fr); }
+      #app-sidebar nav button { min-width:0; height:46px; }
+      #app-sidebar .sidebar-brand { height:38px; margin-inline:5px; flex:none; }
+      .sidebar-brand div,#app-sidebar nav span,#sidebar-footer #release-info {
+        overflow:hidden; white-space:nowrap; min-width:0;
+      }
+      #sidebar-footer { grid-template-columns:44px minmax(0,1fr); column-gap:0; }
+      #sidebar-footer #release-info { padding-left:10px; }
+      #sidebar-footer .sidebar-tools { position:relative; height:44px; }
+      #sidebar-footer .sidebar-tools button { position:absolute; bottom:0; }
+      #quick-language { left:0; }
+      #quick-theme { left:calc(var(--rail-space) / 2); }
+      #home-settings-toggle { left:var(--rail-space); }
+      .compact-rail #sidebar-footer .sidebar-tools { height:140px; }
+      .compact-rail #quick-language { transform:translateY(-96px); }
+      .compact-rail #quick-theme { transform:translateY(-48px); }
+      .compact-rail :is(.sidebar-brand div,#app-sidebar nav span,#sidebar-footer #release-info) {
+        opacity:0; visibility:hidden; pointer-events:none;
+      }
+      .compact-rail #quick-language span { display:none; }
+      .compact-rail #quick-language svg { display:block; }
+      .compact-rail #toggle-rail svg { transform:scaleX(-1); }
+      #app-sidebar #toggle-rail:hover::after { content:none; }
+    }
+    @media(min-width:701px) and (prefers-reduced-motion:no-preference) {
+      :root { --rail-time:265ms cubic-bezier(.26,.74,.21,1); }
+      #app-sidebar { transition:width var(--rail-time); }
+      #app-sidebar .sidebar-tools { transition:height var(--rail-time); }
+      #sidebar-footer .sidebar-tools button,#toggle-rail svg { transition:transform var(--rail-time); }
+      .sidebar-brand div,#app-sidebar nav span,#sidebar-footer #release-info {
+        transition:opacity 135ms 85ms ease-out,visibility 0s 75ms;
+      }
+      .compact-rail :is(.sidebar-brand div,#app-sidebar nav span,#sidebar-footer #release-info) {
+        transition:opacity 85ms ease-out,visibility 0s 85ms;
+      }
+    }
+    @media(prefers-reduced-motion:no-preference) {
+      /* Let the browser reverse an interrupted transition. Navigation never waits for it. */
+      :root {
+        --pop-in:220ms cubic-bezier(.2,.82,.32,1.12);
+        --pop-out:105ms ease-out;
+      }
+      /* The rail stays still. Clip only the moving page, not the dialog layer. */
+      .motion-stage { overflow:clip; }
+      :root:not([data-screen="auth"]) {
+        --arrive:translateY(7px);
+        --depart:translateY(-3px);
+        --travel-time:180ms;
+        --travel-ease:cubic-bezier(.2,.74,.22,1);
+        &[data-travel="forward"], &[data-travel="backward"] {
+          --sign:1;
+          --arrive:translateY(calc(14px * var(--sign)));
+          --depart:translateY(calc(-8px * var(--sign)));
+          --travel-time:195ms;
+          @media(max-width:700px) {
+            --arrive:translateX(calc(16px * var(--sign)));
+            --depart:translateX(calc(-9px * var(--sign)));
+          }
+        }
+        &[data-travel="backward"] { --sign:-1; }
+        &[data-travel="in"] {
+          --travel-time:220ms;
+          --arrive:translateX(18px);
+          --depart:translateX(-7px);
+        }
+        &[data-travel="out"] {
+          --travel-time:200ms;
+          --arrive:translateX(-14px);
+          --depart:translateX(12px);
+        }
+        &[data-travel="practice"] {
+          --travel-time:240ms;
+          --arrive:scale(.982);
+          --depart:scale(1.008);
+        }
+        &[data-travel="leave-practice"] {
+          --travel-time:200ms;
+          --arrive:scale(1.012);
+          --depart:scale(.981);
+        }
+        &[data-travel="settings"] {
+          --travel-time:220ms;
+          --travel-ease:cubic-bezier(.2,.82,.32,1.1);
+          --arrive:translateY(10px) scale(.975);
+          --depart:scale(.995);
+        }
+        &[data-travel="dismiss"] {
+          --travel-time:180ms;
+          --arrive:scale(.994);
+          --depart:translateY(7px) scale(.975);
+        }
+        .view:not(#auth-page), dialog, .modal, .action-menu {
+          transition:opacity 90ms ease-out, transform var(--pop-out),
+            display 105ms allow-discrete, overlay 105ms allow-discrete;
+        }
+        .view:not(#auth-page) { transform-origin:50% 30vh; }
+        .view:not(#auth-page,.active) {
+          position:fixed; inset:var(--exit-top,0) 0 auto;
+          transform-origin:50% calc(30vh - var(--exit-top,0px));
+          opacity:0; transform:var(--depart); pointer-events:none;
+          transition:opacity 70ms cubic-bezier(.2,.84,.28,1), transform 80ms ease-out, display 80ms allow-discrete;
+        }
+        .view.active:not(#auth-page) {
+          transition:opacity 135ms cubic-bezier(.2,.76,.32,1), transform var(--travel-time) var(--travel-ease), margin-left var(--rail-time,0s);
+        }
+        dialog[open], .modal:not(.hidden) {
+          transition:opacity 145ms ease-out, transform var(--pop-in);
+        }
+        dialog:not([open]), .modal.hidden, .action-menu[hidden], details:not([open]) > .action-menu {
+          opacity:0; pointer-events:none; interactivity:inert;
+        }
+        dialog:not([open]), .modal.hidden .modal-content { transform:translateY(5px) scale(.975); }
+        .modal-content { transition:transform var(--pop-out); }
+        .modal:not(.hidden) .modal-content { transition:transform var(--pop-in); }
+        dialog::backdrop {
+          transition:opacity 105ms ease-out, display 105ms allow-discrete, overlay 105ms allow-discrete;
+        }
+        dialog:not([open])::backdrop { opacity:0; pointer-events:none; }
+        .action-menu { transform-origin:top right; }
+        .action-menu.above { transform-origin:bottom right; }
+        .action-menu[hidden], details:not([open]) > .action-menu { transform:scale(.95); }
+        details[open] > .action-menu, #checkin-settings-menu:not([hidden]) {
+          transition:opacity 110ms ease-out, transform 160ms cubic-bezier(.2,.82,.32,1.12);
+        }
+        :is(.wordbook-card-actions,.list-more)::details-content {
+          transition:content-visibility 105ms allow-discrete;
+        }
+        @starting-style {
+          .view.active:not(#auth-page) { opacity:0; transform:var(--arrive); }
+          dialog[open], dialog[open]::backdrop, .modal:not(.hidden) { opacity:0; }
+          dialog[open], .modal:not(.hidden) .modal-content { transform:translateY(9px) scale(.958); }
+          details[open] > .action-menu, #checkin-settings-menu:not([hidden]) { opacity:0; transform:scale(.94); }
+        }
+      }
+      #card-fill { transition:transform .16s ease-out; }
+      .study-answer.show { animation:answer-in .12s ease-out; }
+      @keyframes answer-in { from { opacity:.5; } }
+    }
+    @media(max-width:700px) {
+      #app-sidebar { justify-content:space-between; padding:8px 14px; height:60px; }
+      #app-sidebar .sidebar-brand div { display:block; }
+      #app-sidebar .sidebar-brand strong { font-size:22px; }
+      #app-sidebar .sidebar-brand span,#toggle-rail { display:none!important; }
+      #app-sidebar .sidebar-brand { gap:6px; }
+      #sidebar-footer { display:block; padding:0; }
+      #app-sidebar nav { position:fixed; bottom:0; left:0; right:0; padding:5px 8px calc(5px + env(safe-area-inset-bottom)); background:var(--panel); border-top:1px solid var(--panel-light); }
+      #app-sidebar nav button { flex-direction:column; justify-content:center; min-height:52px; flex:1; font-size:12px; padding:2px; }
+      .view:not(#auth-page) { padding:80px 16px calc(88px + env(safe-area-inset-bottom)); }
+      html { scroll-padding-block:68px 84px; }
+      :root[data-screen="study-page"] #app-sidebar { display:none; }
+      #study-page.view { padding:12px 14px calc(18px + env(safe-area-inset-bottom)); }
+      #study-page header { gap:12px; padding-bottom:10px; margin-bottom:10px; }
+      #study-title { font-size:15px; }
+      #study-page #study-list { max-height:calc(100dvh - 125px - env(safe-area-inset-bottom)); }
+      .study-row .study-prompt { font-size:18px; }
+      .study-row .study-answer { padding:10px 6px; font-size:16px; }
+      #study-single { margin-top:10px; padding:10px 12px 15px; }
+      .single-study-meta { gap:9px; font-size:12px; }
+      #single-study-progress { font-size:15px; }
+      #card-reading { height:clamp(225px,calc(100dvh - 298px - env(safe-area-inset-bottom)),610px); }
+      :is(#single-study-prompt,.prompt-copy) { font-size:clamp(26px,7vw,38px); }
+      :is(#single-study-prompt,.prompt-copy).long-prompt { font-size:23px; }
+      .single-study-nav { grid-template-columns:56px minmax(0,1fr) 56px; gap:7px; }
+      #study-single #study-finished { width:56px; margin-right:0; }
+      #card-toggle { font-size:14px; }
+      .study-keys { display:none; }
+      #preview-page { max-width:96vw; }
+      #preview-content { max-height:92dvh; padding:12px 14px; }
+      .preview-heading h2 { font-size:21px; }
+      .preview-toolbar { align-items:stretch; flex-direction:column; gap:8px; min-height:0; flex:none; margin:4px 0 10px; }
+      #preview-search { width:100%; font-size:16px; }
+      .preview-row { grid-template-columns:26px minmax(0,1fr) 30px; padding-block:6px; }
+      .preview-row::before { grid-row:1/3; padding:8px 0; }
+      .preview-field { grid-column:2; }
+      .preview-field:first-child { font-size:18px; }
+      .preview-delete { grid-row:1/3; }
+      .preview-row .preview-text,.preview-row .preview-input { min-height:0; padding:5px 4px; }
+      .preview-footer { padding-top:10px; }
+      .preview-footer button { padding-inline:10px; }
+      #preview-status { font-size:13px; }
+      #wordbook-page .list-column-heading { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)) 44px; }
+      .find-list { grid-column:1/3; width:100%; font-size:16px; }
+      .list-column-heading .toolbar-total { grid-column:3; justify-self:end; align-self:center; margin:0; }
+      #wordbook-page .date-toggle { grid-column:1; justify-self:stretch; }
+      #wordbook-page .rebalance-btn { padding:6px; min-width:0; font-size:13px; }
+      #wordbook-page .rebalance-btn svg { display:none; }
+      .list-more { grid-column:3; grid-row:2; }
+      .recent-details { padding-block:6px 20px; }
+      #recent-cover { width:70px; height:auto; }
+    }
+  </style>
 </head>
 <body>
 
@@ -1399,19 +1787,25 @@
 
   <aside id="app-sidebar" aria-label="主导航">
     <div class="sidebar-brand"><img class="brand-mark" src="brand/sayfolio-mark.svg" width="40" height="42" alt="Sayfolio" /><div><strong>Sayfolio</strong><span>拾言 · Vocabulary</span></div></div>
-    <nav>
-      <button id="nav-overview" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7v10H3Zm6 10v-7h6v7"/></svg><span>总览</span></button>
-      <button id="nav-wordbooks" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5C8 2 4 3 2 4v17c3-2 7-2 10 0 3-2 7-2 10 0V4c-3-1-7-2-10 1Zm0 0v16"/></svg><span>全部单词本</span></button>
-      <button id="open-ai-organizer" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l4 4v14H6Zm9 0v5h4M9 12h7M9 16h7"/></svg><span>AI 整理</span></button>
+    <nav id="primary-navigation">
+      <button id="nav-overview" type="button" aria-label="总览"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7v10H3Zm6 10v-7h6v7"/></svg><span>总览</span></button>
+      <button id="nav-wordbooks" type="button" aria-label="全部单词本"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5C8 2 4 3 2 4v17c3-2 7-2 10 0 3-2 7-2 10 0V4c-3-1-7-2-10 1Zm0 0v16"/></svg><span>全部单词本</span></button>
+      <button id="open-ai-organizer" type="button" aria-label="AI 整理"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l4 4v14H6Zm9 0v5h4M9 12h7M9 16h7"/></svg><span>AI 整理</span></button>
     </nav>
     <div id="sidebar-footer">
-      <button id="home-settings-toggle" type="button" title="设置" aria-label="设置"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 3h4l.6 2.3 1.6.9 2.4-.6 2 3.5-1.7 1.8v2.2l1.7 1.8-2 3.5-2.4-.6-1.6.9L14 21h-4l-.6-2.3-1.6-.9-2.4.6-2-3.5 1.7-1.8v-2.2L3.4 9.1l2-3.5 2.4.6 1.6-.9ZM15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0Z"/></svg><span>设置</span></button>
+      <div class="sidebar-tools">
+        <button type="button" id="quick-language" aria-label="切换语言"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 18 0 9 9 0 1 0-18 0M3 12h18M12 3C7 7 7 17 12 21C17 17 17 7 12 3"/></svg><span lang="en">EN</span><span lang="zh">中文</span></button>
+        <button type="button" id="quick-theme" aria-label="切换外观"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.7 14A9 9 0 0 1 10 3 9 9 0 1 0 20.7 14Z"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 12a5 5 0 1 1-10 0 5 5 0 0 1 10 0M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg></button>
+        <button id="home-settings-toggle" type="button" title="设置" aria-label="设置"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 3h4l.6 2.3 1.6.9 2.4-.6 2 3.5-1.7 1.8v2.2l1.7 1.8-2 3.5-2.4-.6-1.6.9L14 21h-4l-.6-2.3-1.6-.9-2.4.6-2-3.5 1.7-1.8v-2.2L3.4 9.1l2-3.5 2.4.6 1.6-.9ZM15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0Z"/></svg><span>设置</span></button>
+      </div>
+      <button id="toggle-rail" type="button" aria-label="收起侧边栏" aria-controls="primary-navigation" aria-expanded="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h18v16H3zM9 4v16M17 9l-3 3 3 3"/></svg></button>
       <div id="release-info">
-        <strong id="app-version">v11.5</strong>
-        <div><span>更新时间</span> <time id="release-time" datetime="2026-12-29T23:32:00Z">2026-12-29 23:32</time></div>
+        <strong id="app-version">v11.6</strong>
+        <div><span>更新时间</span> <time id="release-time" datetime="2026-12-31T19:13:00Z">2026-12-31 19:13</time></div>
       </div>
     </div>
   </aside>
+  <main class="motion-stage">
   <div id="main-page" class="view">
     <header>
       <div class="overview-heading">
@@ -1474,10 +1868,14 @@
       </div>
     </section>
     <section class="continue-card">
-      <h2>继续学习</h2><p class="eyebrow">最近打开</p>
-      <h3 id="continue-book" data-user-content></h3><p id="continue-list" data-user-content></p><p id="continue-count" data-user-content></p>
+      <h2>继续学习</h2>
+      <div class="recent-details">
+        <span id="recent-cover" class="book-cover" aria-hidden="true" hidden></span>
+        <div><p class="eyebrow">最近打开</p>
+      <h3 id="continue-book" data-user-content></h3><p id="continue-list" data-user-content></p><p id="continue-count" data-user-content></p></div>
+      </div>
       <button id="continue-study" class="ai-btn" type="button">打开单词本 →</button>
-      <p class="subtle">进入单词本后，自由选择要学习的 List。</p>
+      <button id="recent-list-link" type="button" hidden><span>上次打开</span> · <span id="recent-list-name" data-user-content></span> ›</button>
     </section>
     </div>
     <section class="overview-calendar" id="insights" aria-labelledby="insights-title">
@@ -1529,7 +1927,6 @@
         <button id="wordbook-back" class="back-btn">← 返回</button>
         <h1 id="active-wordbook-title">单词本</h1>
       </div>
-      <button id="wordbook-import" class="ai-btn secondary" type="button">导入单词</button>
     </header>
     <p id="wordbook-summary" class="subtle" data-user-content></p>
     <div class="word-section-tabs" role="tablist" aria-label="单词分区"><button id="section-new" type="button" role="tab" aria-controls="column-new" aria-selected="true"><span>新单词</span><span id="section-count-new" class="tab-count"></span></button><button id="section-review" type="button" role="tab" aria-controls="column-review" aria-selected="false"><span>需巩固单词</span><span id="section-count-review" class="tab-count"></span></button><button id="section-final" type="button" role="tab" aria-controls="column-final" aria-selected="false"><span>Final巩固单词</span><span id="section-count-final" class="tab-count"></span></button></div>
@@ -1539,11 +1936,20 @@
           <h2>新单词</h2>
           <span class="toolbar-total" id="section-total-new" data-user-content></span>
           <button id="dates-new" class="rebalance-btn date-toggle" type="button" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v16H4zM4 10h16M8 3v4m8-4v4M8 14h2m4 0h2m-8 3h2"/></svg><span>显示创建时间</span></button>
-          <span class="toolbar-spacer"></span>
-          <button id="organize-new" class="rebalance-btn organize-lists" type="button" aria-haspopup="dialog" aria-controls="list-dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/></svg><span>整理列表</span></button>
+          <input id="find-new" class="find-list" type="search" placeholder="搜索列表" aria-label="搜索列表">
           <button id="export-new" class="rebalance-btn export-lists" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v6h16v-6"/></svg>导出指定列表</button>
-          <button id="clear-study-new" class="rebalance-btn" type="button">清空背诵记录</button>
+          <details class="list-more">
+            <summary aria-label="更多操作"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h1m6 0h1m6 0h1"/></svg></summary>
+            <div class="action-menu">
+              <button id="wordbook-import" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3m-5 5 5-5 5 5M4 14v6h16v-6"/></svg>导入单词</button>
+              <button id="organize-new" class="organize-lists" type="button" aria-haspopup="dialog" aria-controls="list-dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/></svg><span>整理列表</span></button>
+              <button id="jump-new" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v17m-6-6 6 6 6-6"/></svg>定位到上次背诵</button>
+              <hr>
+              <button id="clear-study-new" class="clear-marks action-danger" type="button" aria-haspopup="dialog" aria-controls="list-dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M9 6V3h6v3m4 0-1 15H6L5 6m5 4v7m4-7v7"/></svg>清空背诵记录</button>
+            </div>
+          </details>
         </div>
+        <p hidden id="empty-new" role="status">没有匹配的列表</p>
         <p id="section-stats-new" class="section-stats" data-user-content></p><div id="new-lists" class="list-container"></div>
       </div>
       <div id="column-review" class="list-column" role="tabpanel" aria-labelledby="section-review" hidden>
@@ -1551,11 +1957,20 @@
           <h2>需巩固单词</h2>
           <span class="toolbar-total" id="section-total-review" data-user-content></span>
           <button id="dates-review" class="rebalance-btn date-toggle" type="button" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v16H4zM4 10h16M8 3v4m8-4v4M8 14h2m4 0h2m-8 3h2"/></svg><span>显示创建时间</span></button>
-          <span class="toolbar-spacer"></span>
-          <button id="organize-review" class="rebalance-btn organize-lists" type="button" aria-haspopup="dialog" aria-controls="list-dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/></svg><span>整理列表</span></button>
+          <input id="find-review" class="find-list" type="search" placeholder="搜索列表" aria-label="搜索列表">
           <button id="export-review" class="rebalance-btn export-lists" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v6h16v-6"/></svg>导出指定列表</button>
-          <button id="clear-study-review" class="rebalance-btn" type="button">清空背诵记录</button>
+          <details class="list-more">
+            <summary aria-label="更多操作"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h1m6 0h1m6 0h1"/></svg></summary>
+            <div class="action-menu">
+              <button class="other-import" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3m-5 5 5-5 5 5M4 14v6h16v-6"/></svg>导入单词</button>
+              <button id="organize-review" class="organize-lists" type="button" aria-haspopup="dialog" aria-controls="list-dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/></svg><span>整理列表</span></button>
+              <button id="jump-review" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v17m-6-6 6 6 6-6"/></svg>定位到上次背诵</button>
+              <hr>
+              <button id="clear-study-review" class="clear-marks action-danger" type="button" aria-haspopup="dialog" aria-controls="list-dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M9 6V3h6v3m4 0-1 15H6L5 6m5 4v7m4-7v7"/></svg>清空背诵记录</button>
+            </div>
+          </details>
         </div>
+        <p hidden id="empty-review" role="status">没有匹配的列表</p>
         <p id="section-stats-review" class="section-stats" data-user-content></p><div id="review-lists" class="list-container"></div>
       </div>
       <div id="column-final" class="list-column" role="tabpanel" aria-labelledby="section-final" hidden>
@@ -1563,11 +1978,20 @@
           <h2>Final巩固单词</h2>
           <span class="toolbar-total" id="section-total-final" data-user-content></span>
           <button id="dates-final" class="rebalance-btn date-toggle" type="button" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v16H4zM4 10h16M8 3v4m8-4v4M8 14h2m4 0h2m-8 3h2"/></svg><span>显示创建时间</span></button>
-          <span class="toolbar-spacer"></span>
-          <button id="organize-final" class="rebalance-btn organize-lists" type="button" aria-haspopup="dialog" aria-controls="list-dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/></svg><span>整理列表</span></button>
+          <input id="find-final" class="find-list" type="search" placeholder="搜索列表" aria-label="搜索列表">
           <button id="export-final" class="rebalance-btn export-lists" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v6h16v-6"/></svg>导出指定列表</button>
-          <button id="clear-study-final" class="rebalance-btn" type="button">清空背诵记录</button>
+          <details class="list-more">
+            <summary aria-label="更多操作"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h1m6 0h1m6 0h1"/></svg></summary>
+            <div class="action-menu">
+              <button class="other-import" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3m-5 5 5-5 5 5M4 14v6h16v-6"/></svg>导入单词</button>
+              <button id="organize-final" class="organize-lists" type="button" aria-haspopup="dialog" aria-controls="list-dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/></svg><span>整理列表</span></button>
+              <button id="jump-final" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v17m-6-6 6 6 6-6"/></svg>定位到上次背诵</button>
+              <hr>
+              <button id="clear-study-final" class="clear-marks action-danger" type="button" aria-haspopup="dialog" aria-controls="list-dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M9 6V3h6v3m4 0-1 15H6L5 6m5 4v7m4-7v7"/></svg>清空背诵记录</button>
+            </div>
+          </details>
         </div>
+        <p hidden id="empty-final" role="status">没有匹配的列表</p>
         <p id="section-stats-final" class="section-stats" data-user-content></p><div id="final-lists" class="list-container"></div>
       </div>
     </div>
@@ -1647,7 +2071,7 @@
           <h3>生成口语整理报告</h3>
           <div class="ai-batch-tools">
             <output class="ai-source-count is-generated" aria-atomic="true"><span>已生成</span><strong id="ai-generated-count">0</strong></output>
-            <output class="ai-source-count" for="ai-source-input" aria-atomic="true"><span>待整理</span><strong id="ai-source-count">0</strong></output>
+            <button id="preview-ai-pending" type="button" class="ai-source-count" aria-haspopup="dialog" aria-controls="list-dialog" disabled><span>待整理</span><strong id="ai-source-count" aria-live="polite">0</strong></button>
             <button id="load-ai-pending" type="button" class="ai-btn" hidden>载入待整理</button>
           </div>
         </div>
@@ -1820,31 +2244,51 @@
     <p id="study-review-next" hidden></p>
     <div id="study-list"></div>
     <section id="study-single" aria-label="单卡片背诵" hidden>
-      <div class="single-study-meta"><span id="single-study-progress" aria-live="polite"></span><span id="single-study-direction"></span></div>
-      <div id="single-study-prompt"></div>
+      <div class="single-study-meta">
+        <span id="single-study-progress" aria-live="polite"></span>
+        <span class="card-progress" aria-hidden="true"><i id="card-fill"></i></span>
+        <span id="single-study-direction"></span><div id="single-study-ghost"></div>
+      </div>
+      <div id="card-reading">
+        <div id="single-study-prompt" aria-live="polite"></div>
       <button id="single-study-answer" type="button" aria-expanded="false">点击显示</button>
+      </div>
       <div class="single-study-nav">
-        <button id="single-study-prev" class="ai-btn secondary" type="button">上一个</button>
-        <button id="single-study-next" class="ai-btn secondary" type="button">下一个</button>
-        <div id="single-study-ghost"></div>
+        <button id="single-study-prev" class="ai-btn secondary" type="button" aria-label="上一个"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+        <button id="card-toggle" type="button" aria-controls="single-study-answer" aria-expanded="false">点击显示</button>
+        <button id="single-study-next" class="ai-btn secondary" type="button" aria-label="下一个"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
       </div>
     </section>
     <button id="study-finished" class="ai-btn" type="button" hidden>已完成</button>
+    <div class="study-keys"><span><kbd>←</kbd> <kbd>→</kbd> <span>换题</span></span><span><kbd>Space</kbd> <span>显示或隐藏答案</span></span><span><kbd>Esc</kbd> <span>返回设置</span></span></div>
   </div>
 
-  <div id="preview-page" class="view">
-    <header style="display:flex; align-items:center;">
-      <button id="preview-back" class="back-btn">← 返回</button>
-      <h2 id="preview-title">预览</h2>
-    </header>
-    <div class="preview-toolbar">
-      <button id="preview-edit" class="icon-btn" aria-label="编辑单词" aria-pressed="false">📝</button>
-      <button id="preview-save" class="icon-btn" aria-label="保存单词修改" hidden>🖨️</button>
-      <span id="preview-status" role="status"></span>
+  </main>
+  <dialog id="preview-page" aria-labelledby="preview-title">
+    <div id="preview-content">
+      <div class="preview-heading">
+        <h2 id="preview-title">预览</h2>
+        <button type="button" id="preview-back" class="icon-btn" aria-label="关闭预览" autofocus>×</button>
+      </div>
+      <div class="preview-toolbar">
+        <div class="preview-summary">
+          <span id="preview-meta" data-user-content></span>
+          <span id="preview-status" role="status"></span>
+        </div>
+        <div class="preview-tools">
+          <input type="search" id="preview-search" placeholder="查找英文或中文" aria-label="查找英文或中文">
+          <button id="preview-add" class="ai-btn secondary" hidden>添加新的空单词词组集</button>
+        </div>
+      </div>
+      <p id="preview-no-match" role="status" hidden>没有匹配的单词</p>
+      <div id="preview-list"></div>
+      <div class="preview-footer">
+        <button id="preview-close" class="ai-btn secondary" type="button">关闭</button>
+        <button id="preview-edit" class="ai-btn" type="button" aria-label="编辑单词" aria-pressed="false">编辑单词</button>
+        <button id="preview-save" class="ai-btn" type="button" aria-label="保存单词修改" hidden>保存修改</button>
+      </div>
     </div>
-    <div id="preview-list"></div>
-    <button id="preview-add" class="ai-btn secondary" hidden>添加新的空单词词组集</button>
-  </div>
+  </dialog>
 
   <div id="checkin-history-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="checkin-history-title">
     <div class="modal-content">
@@ -1875,7 +2319,7 @@
     <div class="ld-content"></div>
     <div class="ld-footer"><span class="ld-chosen" role="status"></span><button type="button" class="ld-cancel"></button><button type="button" class="ld-ok"></button></div>
   </dialog>
-  <div id="modal" class="modal hidden">
+  <div id="modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="modal-message">
     <div class="modal-content">
       <p id="modal-message"></p>
       <input id="wordbook-name-input" class="ai-input" type="text" maxlength="30" placeholder="例如：GRE 单词本" aria-label="单词本名称" hidden />
@@ -1889,6 +2333,11 @@
   <script id="ui-localization">
     function createVocabLocalization() {
       const english = {
+        '收起侧边栏':'Collapse sidebar', '展开侧边栏':'Expand sidebar', '切换语言':'Switch language', '切换外观':'Switch theme',
+        '定位到上次背诵':'Go to last study', '搜索列表':'Find a list', '查找英文或中文':'Find English or Chinese', '没有匹配的单词':'No matching words',
+        '关闭预览':'Close preview', '关闭':'Close',
+        '没有匹配的列表':'No matching lists', '上次打开':'Last opened', '换题':'Navigate', '显示或隐藏答案':'Show / hide',
+        '返回设置':'Back to options', '隐藏答案':'Hide answer', '取消编辑':'Cancel editing',
         '拾言 · Sayfolio': 'Sayfolio',
         '拾言 · Vocabulary': 'Vocabulary',
         '语言': 'Language', '界面语言': 'Interface language', '设置': 'Settings',
@@ -1916,6 +2365,7 @@
         '追加到已有列表': 'Add to an existing list', '不创建新列表；单词将追加到所选列表末尾，原有单词保留。': 'Append words to your selected list. Existing words stay unchanged; no new list is created.',
         '追加单词': 'APPEND WORDS', '待追加的单词': 'Words to append',
         '上次背诵': 'Last study completed',
+        '背诵和复习均已完成': 'Study and review completed',
         '选择 CSV 文件': 'Choose CSV file', '未选择文件': 'No file selected',
         '直接粘贴内容（每行：英文,中文）': 'Paste words (one English,Chinese pair per line)', '导入粘贴内容并分组': 'Import and group pasted words',
         '导入单词到指定 List': 'Add words to an existing list', '格式同样是每行：英文,中文。会直接追加到你选择的具体 List 末尾。': 'Use one English,Chinese pair per line. Words will be appended to the selected list.',
@@ -2199,6 +2649,77 @@
       document.getElementById('retry-startup').hidden = false;
     }, 20000);
   </script>
+  <script>
+    // UI shortcuts delegate to the same controls used by mouse and touch.
+    (() => {
+      const byId = id => document.getElementById(id);
+      const rail = byId('toggle-rail');
+      const narrow = matchMedia('(max-width:950px)');
+      let folded;
+      function syncRail() {
+        const compact = folded ?? narrow.matches;
+        document.documentElement.classList.toggle('compact-rail',compact);
+        rail.setAttribute('aria-expanded',String(!compact));
+        rail.setAttribute('aria-label',compact ? '展开侧边栏' : '收起侧边栏');
+      }
+      rail.onclick = () => { folded = rail.getAttribute('aria-expanded') === 'true'; syncRail(); };
+      narrow.addEventListener('change',syncRail);
+      syncRail();
+      byId('quick-language').onclick = () => byId(document.documentElement.lang==='en'?'lang-zh-CN':'lang-en').click();
+      byId('quick-theme').onclick = () => byId(document.documentElement.dataset.theme==='light'?'theme-dark':'theme-light').click();
+      const single = byId('study-single');
+      const reveal = byId('card-toggle');
+      const reading = byId('card-reading');
+      reveal.onclick = () => byId('single-study-answer').click();
+      function practicing() {
+        return byId('study-page').classList.contains('active') && !single.hidden &&
+          byId('modal').classList.contains('hidden') && !document.querySelector('dialog[open],.modal:not(.hidden)');
+      }
+      document.addEventListener('keydown', event => {
+        if (event.defaultPrevented || event.isComposing || event.ctrlKey || event.altKey || event.metaKey ||
+            !['ArrowLeft','ArrowRight',' ','Escape'].includes(event.key) || !practicing() ||
+            event.target.closest('input,textarea,select,[contenteditable=true],#app-sidebar')) return;
+        if (event.key===' ' && event.target.closest('button:not(#single-study-prev,#single-study-next,#card-toggle,#single-study-answer)')) return;
+        event.preventDefault();
+        if (event.repeat) return;
+        if (event.key==='Escape') return byId('study-back').click();
+        if (event.key===' ') reveal.click();
+        else byId(event.key==='ArrowRight'?'single-study-next':'single-study-prev').click();
+        reveal.focus({preventScroll:true});
+      });
+      let origin;
+      reading.addEventListener('touchstart',event => {
+        origin = event.touches.length===1 ? event.touches[0] : null;
+      },{passive:true});
+      reading.addEventListener('touchcancel',() => {origin=null});
+      reading.addEventListener('touchend',event => {
+        const first = origin;
+        origin = null;
+        if (!first || !practicing() || String(getSelection())) return;
+        const dx = event.changedTouches[0].clientX-first.clientX;
+        const dy = event.changedTouches[0].clientY-first.clientY;
+        if (Math.abs(dx)>64 && Math.abs(dx)>2*Math.abs(dy)) {
+          if (event.cancelable) event.preventDefault();
+          byId(dx<0?'single-study-next':'single-study-prev').click();
+        }
+      },{passive:false});
+      document.querySelectorAll('.list-more').forEach(menu => {
+        menu.addEventListener('click',e => {
+          if (!e.target.closest('button')) return;
+          menu.open = false;
+          if (e.target.closest('.other-import')) byId('wordbook-import').click();
+        });
+        menu.addEventListener('click',e => {
+          // Native dialogs will restore focus to the visible trigger, not a hidden menu item.
+          if (e.target.closest('button[aria-haspopup="dialog"]')) menu.querySelector('summary').focus({preventScroll:true});
+        },true);
+        document.addEventListener('click',e => { if (menu.open && !menu.contains(e.target)) menu.open=false; });
+        menu.addEventListener('keydown',e => {
+          if (e.key==='Escape') { menu.open=false; menu.querySelector('summary').focus(); }
+        });
+      });
+    })();
+  </script>
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/12.11.0/firebase-app.js";
     import {
@@ -2312,6 +2833,8 @@
     function updateSidebar(page) {
       renderOverviewDetails();
       const selected = page === mainPage ? 'nav-overview' : page === settingsPage ? 'home-settings-toggle' : [aiPage, importPage].includes(page) ? 'open-ai-organizer' : 'nav-wordbooks';
+      if (page===settingsPage) document.querySelector('.nav-selection')?.remove();
+      else moveSelection(document.getElementById(selected),'nav-selection');
       for (const id of ['nav-overview', 'nav-wordbooks', 'open-ai-organizer', 'home-settings-toggle']) {
         const button = document.getElementById(id);
         if (id === selected) button.setAttribute('aria-current', 'page');
@@ -2350,24 +2873,75 @@
       document.getElementById('mode-word-count').textContent = translate(`${list.words.length}个`);
     }
 
-    function selectWordSection(type) {
+    // Move the existing highlight, including halfway through a reversal.
+    function moveSelection(button, className, prior) {
+      const mark = document.querySelector('.'+className) || document.createElement('i');
+      mark.className=className;
+      mark.setAttribute('aria-hidden','true');
+      if (mark.parentElement===button) return;
+      const from = prior || mark.getBoundingClientRect();
+      mark.getAnimations().forEach(a=>a.cancel());
+      button.append(mark);
+      if (!from.width || reduceMotion.matches) return;
+      const to = mark.getBoundingClientRect();
+      if (!to.width || !to.height) return;
+      mark.animate([
+        {transform:'translate('+(from.left-to.left)+'px,'+(from.top-to.top)+'px) scale('+(from.width/to.width)+','+(from.height/to.height)+')'},
+        {transform:'none'}
+      ],{duration:210,easing:'cubic-bezier(.2,.73,.24,1)'});
+    }
+
+    function selectWordSection(type, userAction=false) {
+      const next = document.getElementById('section-'+type);
+      const active = document.querySelector('.word-section-tabs [aria-selected="true"]');
+      const previous = document.querySelector('.tab-selection')?.getBoundingClientRect();
+      const past = document.querySelector('.list-column:not([hidden])');
+      const tabArea = document.querySelector('.lists-container');
+      for (const item of tabArea.querySelectorAll('.tab-outgoing')) {
+        item.getAnimations().forEach(a=>a.cancel());
+        item.classList.remove('tab-outgoing');
+      }
+      const direction = userAction && active && active!==next && !reduceMotion.matches
+        ? Math.sign(next.offsetLeft-active.offsetLeft) : 0;
       for (const kind of ['new','review','final']) {
         const selected = kind === type;
-        const button = document.getElementById(`section-${kind}`);
+        const button = document.getElementById('section-'+kind);
         button.setAttribute('aria-selected', String(selected));
         button.tabIndex = selected ? 0 : -1;
-        document.getElementById(`column-${kind}`).hidden = !selected;
+        const panel = document.getElementById('column-'+kind);
+        panel.hidden = !selected;
+        panel.inert = !selected;
+      }
+      moveSelection(next,'tab-selection',direction ? previous : {width:0});
+      if (!direction) return;
+      const panel = document.getElementById('column-'+type);
+      if (past && past!==panel) {
+        past.classList.add('tab-outgoing');
+        const exit = past.animate([{opacity:1},{opacity:0,transform:'translateX('+(-direction*10)+'px)'}],
+          {duration:85,easing:'cubic-bezier(.17,.78,.26,1)',fill:'forwards'});
+        exit.onfinish = () => {
+          past.classList.remove('tab-outgoing');
+          exit.cancel();
+        };
+      }
+      // Keep the tab bar and list controls steady when the list length changes.
+      for (const row of panel.querySelectorAll('.list-container,.section-stats,[role=status]')) {
+        row.getAnimations().forEach(a=>a.cancel());
+        row.animate([
+          {opacity:0, transform:'translateX('+direction*18+'px)'},
+          {opacity:1, transform:'none'}
+        ],{duration:195,easing:'cubic-bezier(.2,.74,.22,1)'});
       }
     }
     for (const kind of ['new','review','final']) {
       const button = document.getElementById(`section-${kind}`);
-      button.addEventListener('click', () => selectWordSection(kind));
+      button.addEventListener('click', () => selectWordSection(kind,true));
       button.addEventListener('keydown', event => {
         if (!['ArrowLeft','ArrowRight','Home','End'].includes(event.key)) return;
         event.preventDefault();
         const types = ['new','review','final'];
         const index = event.key === 'Home' ? 0 : event.key === 'End' ? 2 : (types.indexOf(kind) + (event.key === 'ArrowRight' ? 1 : 2)) % 3;
-        selectWordSection(types[index]);
+        selectWordSection(types[index],true);
         document.getElementById(`section-${types[index]}`).focus();
       });
     }
@@ -2380,6 +2954,22 @@
     document.getElementById('nav-overview').addEventListener('click', () => navigateFromSidebar(mainPage));
     document.getElementById('nav-wordbooks').addEventListener('click', () => navigateFromSidebar(libraryPage));
 
+    function openListOptions(bookId, docId, dueOnly = false) {
+      const list = getBookLists(bookId).find(item => item.docId === docId);
+      if (!list?.words?.length || !wordbooks.some(book => book.id === bookId) ||
+          (dueOnly && !reviewGroups(getBookLists(bookId)).due.includes(list))) {
+        renderStudyDashboard();
+        renderContinueLearning();
+        return;
+      }
+      openWordbook(bookId);
+      selectWordSection(list.type);
+      startModeSelection(list);
+    }
+    document.getElementById('recent-list-link').onclick = () => {
+      const list = recentStudyList;
+      if (list && recentStudyUid === auth.currentUser?.uid) openListOptions(getListBookId(list),list.docId);
+    };
     let recentWordbookSession = null;
     function rememberRecentWordbook(bookId) {
       const uid = auth.currentUser?.uid;
@@ -2405,6 +2995,11 @@
       recentStudyUid = uid;
       rememberRecentWordbook(getListBookId(list));
     }
+    function bookCoverClass(id) {
+      let hash = 0;
+      for (const char of String(id)) hash = (hash * 31 + char.charCodeAt(0)) >>> 0;
+      return 'book-cover cloth-' + (hash % 5);
+    }
 
     function renderContinueLearning() {
       const uid = auth.currentUser?.uid;
@@ -2425,6 +3020,14 @@
       title.textContent = book ? book.name : window.vocabI18n.translate('先选一组单词吧');
       detail.textContent = book ? window.vocabI18n.translate(`${lists.length} 个列表 · ${lists.reduce((sum,list) => sum + (list.words?.length || 0),0)} 个单词`) : window.vocabI18n.translate('从单词本中选择一个 List。');
       document.getElementById('continue-count').textContent = '';
+
+      const cover = document.getElementById('recent-cover');
+      cover.hidden = !book;
+      if (book) cover.className = bookCoverClass(book.id);
+      const showRecent = recentStudyList && getListBookId(recentStudyList) === book?.id;
+      document.getElementById('recent-list-link').hidden = !showRecent;
+      document.getElementById('recent-list-name').textContent = showRecent
+        ? window.vocabI18n.translate(getListDisplayName(recentStudyList,recentStudyList.type)) : '';
     }
     document.getElementById('continue-study').addEventListener('click', () => {
       renderContinueLearning();
@@ -2670,16 +3273,47 @@
     document.getElementById('calendar-next').onclick = () => shiftInsights(1);
     document.getElementById('ui-language').addEventListener('change', () => { renderOverviewDetails(); renderStudyDashboard(); renderContinueLearning(); if (currentList) renderModeContext(currentList); updateWordbookPage(); });
 
+    const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
+    function pageTravel(from, to) {
+      if (to === settingsPage) return 'settings';
+      if (from === settingsPage.id) return 'dismiss';
+      if (from === modePage.id && to === studyPage) return 'practice';
+      if (from === studyPage.id && to === modePage) return 'leave-practice';
+      if ((from === importPage.id && [aiPage,wordbookPage].includes(to)) ||
+          (from === modePage.id && [wordbookPage,libraryPage].includes(to)) ||
+          (from === wordbookPage.id && to === libraryPage)) return 'out';
+      if ([wordbookPage,modePage,importPage].includes(to)) return 'in';
+      // Peer order follows the desktop rail and the mobile bottom bar.
+      const rank = id => id===mainPage.id ? 0 : [aiPage.id,importPage.id].includes(id) ? 2 : 1;
+      if (from && from!=='auth' && to && rank(from)!==rank(to.id))
+        return rank(from)<rank(to.id) ? 'forward' : 'backward';
+      return 'peer';
+    }
+
     function showPage(page) {
       closeCheckinSettings();
       if (document.documentElement.dataset.screen === 'settings-page' && page !== settingsPage) {
         closeApiPreferences();
         settingsReturnPage = null;
       }
-      [mainPage, libraryPage, wordbookPage, importPage, aiPage, settingsPage, modePage, studyPage, previewPage].forEach(p => {
-        if (p) p.classList.remove('active');
+      const previous = document.documentElement.dataset.screen;
+      if (previous !== page?.id) {
+        document.documentElement.dataset.travel = pageTravel(previous,page);
+      } else if (page === modePage && !reduceMotion.matches) {
+        // Changing review targets is a local update, not another full page.
+        const detail = modePage.querySelector('.mode-details');
+        detail.getAnimations().forEach(a=>a.cancel());
+        detail.animate([{opacity:.3,transform:'translateY(4px)'},{opacity:1,transform:'none'}],{duration:155,easing:'ease-out'});
+      }
+      const exitTop = -window.scrollY + 'px';
+      [mainPage, libraryPage, wordbookPage, importPage, aiPage, settingsPage, modePage, studyPage].forEach(p => {
+        if (!p) return;
+        // Keep the outgoing view at its current scroll position, but immediately disable its controls.
+        if (p !== page && p.id === previous) p.style.setProperty('--exit-top',exitTop);
+        p.inert = p !== page;
+        if (p === page) p.classList.add('active');
+        else p.classList.remove('active');
       });
-      if (page) page.classList.add('active');
       document.documentElement.dataset.screen = page?.id || 'auth';
       updateSidebar(page);
       window.scrollTo(0, 0);
@@ -2694,14 +3328,31 @@
     }
 
     function showModal(message, onConfirm) {
+      const preview = document.getElementById('preview-page');
+      const content = preview?.open ? document.getElementById('preview-content') : null;
+      const trigger = document.activeElement;
+      // A native dialog makes everything outside it inert, including the shared confirmation.
+      if (content) {
+        preview.appendChild(modal);
+        content.inert = true;
+      }
       document.getElementById('wordbook-name-input').hidden = true;
       modalMsg.textContent = message;
       modal.classList.remove('hidden');
-      modalConfirm.onclick = () => {
+      if (content) modalCancel.focus();
+      const dismiss = () => {
         modal.classList.add('hidden');
+        if (content) {
+          content.inert = false;
+          document.body.appendChild(modal);
+          trigger?.focus({preventScroll:true});
+        }
+      };
+      modalConfirm.onclick = () => {
+        dismiss();
         if (typeof onConfirm === 'function') return onConfirm();
       };
-      modalCancel.onclick = () => modal.classList.add('hidden');
+      modalCancel.onclick = dismiss;
     }
 
     function applyTheme(theme) {
@@ -2804,6 +3455,7 @@
 
     onAuthStateChanged(auth, async (user) => {
       const version = ++authNavigationVersion;
+      lastSeenTasks = null;
       resetListTools();
       settingsReturnPage = null;
       closeApiPreferences();
@@ -2858,6 +3510,7 @@
         currentList = null;
         studySession = null;
         reviewSetup = null;
+        if (previewPage.open) closePreview();
         previewState = null;
         currentListType = null;
         aiHistory = [];
@@ -2867,7 +3520,7 @@
         passwordInput.value = '';
         authPage.hidden = false;
         authPage.style.display = 'flex';
-        [mainPage, libraryPage, wordbookPage, importPage, aiPage, settingsPage, modePage, studyPage, previewPage].forEach(p => {
+        [mainPage, libraryPage, wordbookPage, importPage, aiPage, settingsPage, modePage, studyPage].forEach(p => {
           if (p) p.classList.remove('active');
         });
       }
@@ -3090,7 +3743,7 @@
     function renderDailyTasks({book,due=[],reviewed=[],studies,goal}) {
       const list = document.getElementById('checkin-task-list');
       list.innerHTML = '';
-      function row(label,kind,done,bookName) {
+      function row(label,kind,done,bookName,reviewId) {
         const item = document.createElement('div');
         item.className = done ? 'daily-task done' : 'daily-task';
         item.setAttribute('role','listitem');
@@ -3115,15 +3768,27 @@
         }
         item.appendChild(copy);
         if (kind) {
-          const tag = document.createElement('span');
+          const actionable = !done && taskOffset === 0;
+          const tag = document.createElement(actionable ? 'button' : 'span');
+          if (actionable) {
+            tag.type = 'button';
+            tag.onclick = () => {
+              if (reviewId) openListOptions(book.id,reviewId,true);
+              else showPage(libraryPage);
+            };
+          }
           tag.className = 'daily-task-kind';
           tag.textContent = kind;
+          if (actionable) {
+            name.id = 'task-name-' + list.children.length;
+            tag.setAttribute('aria-labelledby', name.id);
+          }
           item.appendChild(tag);
         }
         list.appendChild(item);
       }
       function reviewRow(task,done) {
-        row(task.listName || getListDisplayName(task,task.type),done?'复习完毕':'复习',done,task.bookName || book.name);
+        row(task.listName || getListDisplayName(task,task.type),done?'复习完毕':'复习',done,task.bookName || book.name, task.docId);
       }
       for (const task of due) reviewRow(task,false);
       for (let i=studies.length; i<goal; i++) row(i<goal-1?'补学一组新词':'学习一组新词','背诵',false);
@@ -3241,6 +3906,45 @@
       }
     }
 
+    // Compare only the task state last seen on Overview, not hidden redraws.
+    let lastSeenTasks, flameFrame;
+    function showTaskChange(today, daily) {
+      if (!document.getElementById('main-page').classList.contains('active') || taskOffset !== 0) return;
+      const {done,total,reviewed=[],studies=[]} = daily;
+      const ids = [...reviewed.map(r=>'review:'+r.docId),...studies.map(r=>'study:'+r.completedAt)];
+      const before = lastSeenTasks;
+      lastSeenTasks = {today,done,total,ids};
+      if (!before || before.today !== today || total !== before.total || done <= before.done || reduceMotion.matches) return;
+      const timing = {delay:70,duration:350,easing:'cubic-bezier(.2,.78,.28,1)',fill:'backwards'};
+      const marks = document.querySelectorAll('#checkin-task-list .done .daily-task-mark');
+      marks.forEach((mark,i)=>{
+        if (!before.ids.includes(ids[i])) mark.animate([
+          {opacity:0,transform:'scale(.68)'},{opacity:1,transform:'scale(1.12)',offset:.68},{opacity:1,transform:'none'}
+        ], timing);
+      });
+      const track = document.querySelectorAll('#checkin-track span');
+      for (const segment of [...track].slice(before.done,done)) {
+        segment.animate([{clipPath:'inset(0 100% 0 0)'},{clipPath:'inset(0 0 0 0)'}],timing);
+      }
+      const flame = document.querySelector('.checkin-flame');
+      flame.animate([{transform:'scale(1)'},{transform:'translateY(-2px) scale(1.055)',offset:.62},{transform:'none'}],timing);
+      const path = flame.querySelector('path');
+      const stops = flame.querySelectorAll('stop');
+      const start = performance.now()+timing.delay;
+      cancelAnimationFrame(flameFrame);
+      path.style.fill='url(#task-flame)';
+      path.style.fillOpacity=1;
+      function fill(now) {
+        let t=Math.max(0,Math.min(1,(now-start)/timing.duration));
+        if (reduceMotion.matches || lastSeenTasks?.done!==done || mainPage.inert) t=1;
+        const level = done - (done-before.done) * (1-t)**3;
+        stops.forEach(stop=>stop.setAttribute('offset',String(1-level/total)));
+        if (t<1) flameFrame=requestAnimationFrame(fill);
+        else { path.style.removeProperty('fill'); path.style.removeProperty('fill-opacity'); }
+      }
+      fill(performance.now());
+    }
+
     function renderStudyDashboard() {
       renderOverviewDetails();
       renderOverviewCalendar();
@@ -3295,6 +3999,7 @@
       const offset = String((total-done)/total);
       document.getElementById('task-flame-empty').setAttribute('offset',offset);
       document.getElementById('task-flame-filled').setAttribute('offset',offset);
+      if (!tasks.hidden) showTaskChange(today,daily);
       count.textContent = `${streak.count}天`;
       decorateStreakCounter(count,streak.count);
       document.getElementById('checkin-counter').setAttribute('aria-label', `学习连击${streak.count}天`);
@@ -3907,7 +4612,8 @@
         meta.textContent = `${lists.length} 个列表 · ${wordCount} 个单词`;
         const entry = document.createElement('button');
         entry.type = 'button'; entry.className = 'wordbook-entry';
-        const cover = document.createElement('span'); cover.className = 'book-cover'; cover.setAttribute('aria-hidden','true');
+        const cover = document.createElement('span'); cover.setAttribute('aria-hidden','true');
+        cover.className = bookCoverClass(wordbook.id);
         const copy = document.createElement('div'); copy.className = 'wordbook-copy'; copy.appendChild(header); copy.appendChild(meta);
         const arrow = document.createElement('span'); arrow.className = 'entry-arrow'; arrow.textContent = '›'; arrow.setAttribute('aria-hidden','true');
         entry.appendChild(cover); entry.appendChild(copy); entry.appendChild(arrow);
@@ -3988,6 +4694,8 @@
 
     function openWordbook(bookId) {
       if (!wordbooks.some(book => book.id === bookId)) return;
+      document.querySelectorAll('.find-list').forEach(field => { field.value = ''; });
+      selectWordSection('new');
       movedListIds.clear();
       rememberRecentWordbook(bookId);
       activeWordbookId = bookId;
@@ -4446,11 +5154,12 @@
       const byId = new Map(lists.map(list => [list.docId,list]));
       for (const status of listDialog.querySelectorAll('[data-export-status]')) {
         const list = byId.get(status.dataset.exportStatus);
-        const completed = !!list?.studyCompletedAt;
+        const completed = list && isReviewed(list);
         status.className = completed ? 'completed' : '';
-        status.textContent = !completed ? listText('未标记完成','Not marked')
-          : list === lastCompleted ? listText('✓ 上次背诵','✓ Last completed')
-          : listText('✓ 已背诵','✓ Completed');
+        const study = list === lastCompleted ? listText('上次背诵','Last study completed')
+          : listText('已背诵','Study completed');
+        status.textContent = !list?.studyCompletedAt ? listText('未标记完成','Not marked')
+          : completed ? '✓ ' + study + listText(' · 已复习',' · Reviewed') : study;
       }
     }
 
@@ -4808,6 +5517,25 @@
         document.getElementById('clear-study-'+type).onclick = () => showClearMarksDialog(type);
       }
     }
+    function filterListRows(type) {
+      const input = document.getElementById('find-'+type);
+      const query = input.value.trim().toLowerCase();
+      const rows = Array.from(document.getElementById(type+'-lists').children);
+      const shown = rows.filter(row => {
+        row.hidden = !!query && !row.querySelector('.list-name').textContent.toLowerCase().includes(query);
+        return !row.hidden;
+      });
+      const half = Math.ceil(shown.length / 2);
+      shown.forEach((row,index) => {
+        row.style.gridColumn = String(index < half ? 1 : 2);
+        row.style.gridRow = String(index % half + 1);
+      });
+      const empty = document.getElementById('empty-'+type);
+      if (empty) empty.hidden = !query || shown.length > 0;
+    }
+    for (const type of ['new','review','final']) {
+      document.getElementById('find-'+type).oninput = () => filterListRows(type);
+    }
 
     function updateWordbookPage() {
       refreshActiveLists();
@@ -4837,8 +5565,8 @@
         document.getElementById('organize-'+type).disabled = !lists.length;
         document.getElementById('export-'+type).disabled = !lists.some(list => list.words?.length);
         total.textContent = window.vocabI18n.language === 'en' ? `${sorted.length} lists` : `${sorted.length} 组`;
-        const completed = sorted.filter(list => list.studyCompletedAt).length;
-        document.getElementById(`section-stats-${type}`).textContent = window.vocabI18n.language === 'en' ? `${completed} of ${sorted.length} lists marked complete` : `${sorted.length} 组中，${completed} 组已完成`;
+        const completed = sorted.filter(isReviewed).length;
+        document.getElementById(`section-stats-${type}`).textContent = window.vocabI18n.language === 'en' ? `${completed} of ${sorted.length} lists studied and reviewed` : `${sorted.length} 组中，${completed} 组已完成背诵和复习`;
         const half = Math.ceil(sorted.length / 2);
         sorted.forEach((list,index) => {
           const row = createListRow(list, type, list === lastCompleted, groups);
@@ -4854,6 +5582,19 @@
           row.style.gridRow = String(index < half ? index+1 : index-half+1);
           container.appendChild(row);
         });
+        if (document.getElementById('find-'+type).value) filterListRows(type);
+        const jump = document.getElementById('jump-'+type);
+        jump.disabled = !lastCompleted;
+        jump.onclick = () => {
+          if (!lastCompleted) return;
+          const target = lastCompleted.type;
+          selectWordSection(target);
+          document.getElementById('find-'+target).value = '';
+          filterListRows(target);
+          const row = document.querySelector('#wordbook-page .latest-name')?.closest('.list-item');
+          row?.querySelector('.list-study').focus({preventScroll:true});
+          row?.scrollIntoView({block:'center'});
+        };
       }
       renderSpecificListOptions();
     }
@@ -4885,7 +5626,8 @@
       const actions = document.createElement('div');
       actions.className = 'list-actions';
       const previewBtn = document.createElement('button');
-      previewBtn.className = 'icon-btn';
+      previewBtn.id = 'preview-trigger-' + list.docId;
+      previewBtn.setAttribute('aria-haspopup','dialog');
       previewBtn.title = '预览';
       previewBtn.setAttribute('aria-label','预览');
       previewBtn.className = 'icon-btn preview-symbol';
@@ -4902,12 +5644,13 @@
         e.stopPropagation();
         showModal('确定删除该列表吗？', () => deleteList(list));
       });
-      if (list.studyCompletedAt) {
+      const reviewed = isReviewed(list);
+      if (reviewed) {
         const check = document.createElement('span');
         check.className = 'study-check';
         check.textContent = '✓';
-        check.title = '这组已背诵完成';
-        check.setAttribute('aria-label', '已背诵完成');
+        check.title = '背诵和复习均已完成';
+        check.setAttribute('aria-label', check.title);
         actions.appendChild(check);
       }
       actions.appendChild(previewBtn);
@@ -4920,18 +5663,22 @@
       studyButton.addEventListener('click', event => { event.stopPropagation(); startModeSelection(list); });
       actions.appendChild(studyButton);
       row.appendChild(actions);
-      if (isLastCompleted || opensReview) {
-        row.classList.add('is-last-completed');
+      if (list.studyCompletedAt) {
+        row.classList.add('has-study-status');
         const badge = document.createElement('span');
         badge.className = 'list-last-completed';
         if (isLastCompleted) {
           const label = document.createElement('span');
+          label.className = 'latest-name';
           label.textContent = '上次背诵';
-          badge.appendChild(label);
+          countSpan.appendChild(label);
         }
-        if (opensReview) {
+        const study = document.createElement('span');
+        study.className = 'study-badge';
+        study.textContent = '已背诵完成';
+        badge.appendChild(study);
+        if (opensReview || reviewed) {
           const status = document.createElement('span');
-          const reviewed = isReviewed(list);
           status.className = 'review-badge' + (upcoming ? ' upcoming' : reviewed ? '' : ' pending');
           status.textContent = upcoming ? '即将复习' : reviewed ? '已复习' : '待复习';
           badge.appendChild(status);
@@ -4939,7 +5686,7 @@
         row.appendChild(badge);
       }
       row.addEventListener('click', event => {
-        if (!event.target?.closest('.list-last-completed')) startModeSelection(list);
+        if (!event.target?.closest('.list-last-completed, .latest-name')) startModeSelection(list);
       });
       return row;
     }
@@ -5218,10 +5965,10 @@
 
     function createStudyGhost(word, list, single = false) {
       if (list.type === 'final' && !single) return null;
-      const ghost = document.createElement(single ? 'button' : 'span');
+      const ghost = document.createElement('button');
       ghost.className = 'ghost-btn';
-      ghost.textContent = '👻';
-      if (single) ghost.type = 'button';
+      ghost.type = 'button';
+      ghost.innerHTML = '<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round"><path d="M6 3h12v18l-6-4-6 4z"/></svg>';
       ghost.title = list.type === 'new' ? '加入需巩固' : list.type === 'review' ? '加入Final巩固单词' : '已在Final巩固单词';
       ghost.setAttribute('aria-label', ghost.title);
       if (list.type === 'final') {
@@ -5245,9 +5992,37 @@
       if (!studySession || selectedStudyLayout !== 'card') return;
       const index = studySession.index + delta;
       if (index < 0 || index >= studySession.items.length) return;
+      const prompt = document.getElementById('single-study-prompt');
+      const reading = document.getElementById('card-reading');
+      reading.querySelector('.prompt-departure')?.remove();
+      const interrupted = prompt.getAnimations();
+      interrupted.forEach(a=>a.cancel());
+      const direction = Math.sign(delta);
+      // Only the question moves. Never keep a revealed answer on the outgoing layer.
+      if (!reduceMotion.matches && !interrupted.length) {
+        const layer = document.createElement('div');
+        layer.className='prompt-departure';
+        layer.setAttribute('aria-hidden','true');
+        layer.inert=true;
+        const old = prompt.cloneNode(true);
+        old.removeAttribute('id');
+        old.removeAttribute('aria-live');
+        old.classList.add('prompt-copy');
+        old.style.top = (prompt.offsetTop-reading.scrollTop)+'px';
+        layer.append(old);
+        reading.append(layer);
+        const leave = layer.animate([{opacity:1},{opacity:0,transform:'translateX('+(-direction*20)+'px)'}],
+          {duration:78,easing:'cubic-bezier(.18,.7,.3,1)',fill:'forwards'});
+        leave.onfinish = leave.oncancel = () => layer.remove();
+      }
       studySession.index = index;
       studySession.showAnswer = false;
       renderSingleStudyCard();
+      if (!reduceMotion.matches) prompt.animate([
+        {opacity:0, transform:'translateX('+direction*28+'px)'},
+        {opacity:0, offset:interrupted.length ? .01 : .25},
+        {opacity:1, transform:'none'}
+      ], {duration:185,easing:'cubic-bezier(.22,.62,.33,1)'});
     }
 
     function renderSingleStudyCard() {
@@ -5258,11 +6033,25 @@
       const last = session.index === session.items.length - 1;
       document.getElementById('single-study-progress').textContent = `第 ${session.index + 1} / ${session.items.length} 条`;
       document.getElementById('single-study-direction').textContent = enToZh ? '英 → 中' : '中 → 英';
-      document.getElementById('single-study-prompt').textContent = enToZh ? word.en : word.zh;
+      const prompt = document.getElementById('single-study-prompt');
+      prompt.lang = enToZh ? 'en' : 'zh';
+      prompt.textContent = enToZh ? word.en : word.zh;
+      prompt.classList.toggle('long-prompt',prompt.textContent.length > 72);
+      document.getElementById('card-fill').style.transform = 'scaleX('+((session.index+1)/session.items.length)+')';
+      const toggle = document.getElementById('card-toggle');
+      toggle.textContent = session.showAnswer ? '隐藏答案' : '点击显示';
+      toggle.setAttribute('aria-expanded', String(session.showAnswer));
       const answer = document.getElementById('single-study-answer');
       answer.textContent = session.showAnswer ? (enToZh ? word.zh : word.en) : '点击显示';
       answer.classList.toggle('show', session.showAnswer);
       answer.setAttribute('aria-expanded', String(session.showAnswer));
+      const reading = document.getElementById('card-reading');
+      reading.scrollTop = 0;
+      if (session.showAnswer) {
+        answer.lang = enToZh ? 'zh' : 'en';
+        if (answer.offsetTop + answer.offsetHeight > reading.clientHeight) reading.scrollTop = Math.min(answer.offsetTop,reading.scrollHeight - reading.clientHeight);
+        if (!reduceMotion.matches) answer.animate([{opacity:.25,transform:'translateY(3px)'},{opacity:1,transform:'none'}],{duration:120,easing:'ease-out'});
+      }
       document.getElementById('single-study-prev').disabled = session.index === 0;
       document.getElementById('single-study-next').disabled = last;
       const ghost = document.getElementById('single-study-ghost');
@@ -5303,6 +6092,7 @@
         single.appendChild(finished);
         renderSingleStudyCard();
         showPage(studyPage);
+        document.getElementById('card-toggle').focus?.({preventScroll:true});
         return;
       }
       items.forEach((word, idx) => {
@@ -5314,11 +6104,14 @@
         const promptDiv = document.createElement('div');
         promptDiv.className = 'study-prompt';
         promptDiv.textContent = selectedMode === 'en2zh' ? word.en : word.zh;
-        const ansDiv = document.createElement('div');
+        const ansDiv = document.createElement('button');
+        ansDiv.type = 'button';
+        ansDiv.setAttribute('aria-expanded','false');
         ansDiv.className = 'study-answer';
         ansDiv.textContent = '点击显示';
         ansDiv.dataset.answer = selectedMode === 'en2zh' ? word.zh : word.en;
         ansDiv.addEventListener('click', () => {
+          ansDiv.setAttribute('aria-expanded',String(!ansDiv.classList.contains('show')));
           if (ansDiv.classList.contains('show')) {
             ansDiv.classList.remove('show');
             ansDiv.textContent = '点击显示';
@@ -5356,6 +6149,21 @@
       return !!previewState && !equalWordData(previewState.draft, previewState.original);
     }
 
+    function filterPreview() {
+      const search = document.getElementById('preview-search');
+      const query = search.value.trim().toLowerCase();
+      const list = document.getElementById('preview-list');
+      let matches = 0;
+      previewState.draft.forEach((word,index) => {
+        const found = [word.en,word.zh].some(value => String(value || '').toLowerCase().includes(query));
+        list.children[index].hidden = !found;
+        if (found) matches++;
+      });
+      document.getElementById('preview-no-match').hidden = !!matches || !query;
+      list.scrollTop = 0;
+    }
+    document.getElementById('preview-search').addEventListener('input',filterPreview);
+
     function updatePreviewControls() {
       const state = previewState;
       document.getElementById('preview-edit').disabled = !!state?.saving;
@@ -5369,20 +6177,47 @@
 
     function openPreview(list) {
       previewState = { list: { ...list }, original: structuredClone(list.words), draft: structuredClone(list.words), editing: false, saving: false };
-      document.getElementById('preview-title').textContent = getListDisplayName(list, list.type) + ' 预览';
+      document.getElementById('preview-title').textContent = getListDisplayName(list, list.type);
       renderPreview();
-      showPage(previewPage);
+      previewPage.showModal();
+      document.getElementById('preview-list').scrollTop = 0;
+    }
+
+    function closePreview() {
+      const trigger = document.getElementById('preview-trigger-' + previewState.list.docId);
+      if (modal.parentNode === previewPage) modalCancel.onclick();
+      previewPage.close();
+      previewState = null;
+      // Cloud snapshots can replace the original button while the preview is open.
+      trigger?.focus({preventScroll:true});
+    }
+
+    function requestPreviewClose() {
+      if (!previewState || previewState.saving) return;
+      if (previewHasChanges()) showModal('你还没有保存，确定保存吗？', savePreview);
+      else closePreview();
     }
 
     function renderPreview() {
       const state = previewState;
       const previewList = document.getElementById('preview-list');
-      const addButton = document.getElementById('preview-add');
+      const search = document.getElementById('preview-search');
+      const book = wordbooks.find(item => item.id === getListBookId(state.list));
+      document.getElementById('preview-meta').textContent = [book?.name,wordQty(state.draft.length)].filter(Boolean).join(' · ');
+      document.getElementById('preview-close').hidden = state.editing;
+      document.getElementById('preview-back').disabled = state.saving;
+      search.value = '';
+      search.hidden = state.editing;
+      document.getElementById('preview-no-match').hidden = true;
+      const editLabel = state.editing ? '取消编辑' : '编辑单词';
+      document.getElementById('preview-edit').textContent = editLabel;
+      document.getElementById('preview-edit').setAttribute('aria-label', editLabel);
       previewList.innerHTML = '';
       previewList.classList.toggle('editing', state.editing);
       state.draft.forEach((word, index) => {
         const row = document.createElement('div');
         row.className = 'preview-row';
+        row.setAttribute('data-row',String(index + 1));
         for (const language of ['en', 'zh']) {
           const cell = document.createElement('div');
           cell.className = 'preview-field';
@@ -5413,6 +6248,7 @@
           deleteBtn.className = 'preview-delete';
           deleteBtn.type = 'button';
           deleteBtn.title = '删除这一条（保存后生效）';
+          deleteBtn.setAttribute('aria-label',deleteBtn.title);
           deleteBtn.textContent = '×';
           deleteBtn.disabled = state.saving;
           deleteBtn.addEventListener('click', () => {
@@ -5423,7 +6259,6 @@
         }
         previewList.appendChild(row);
       });
-      previewList.appendChild(addButton);
       updatePreviewControls();
     }
 
@@ -5446,16 +6281,17 @@
           }
           transaction.update(ref, { words });
         });
+        if (state !== previewState) return;
         state.original = structuredClone(words);
         state.draft = structuredClone(words);
         state.list.words = structuredClone(words);
         state.editing = false;
         showModal('修改已保存');
       } catch (error) {
-        showModal(error.message || '保存失败，修改仍保留，请重试');
+        if (state === previewState) showModal(error.message || '保存失败，修改仍保留，请重试');
       } finally {
         state.saving = false;
-        renderPreview();
+        if (state === previewState) renderPreview();
       }
     }
 
@@ -5560,13 +6396,12 @@
     document.getElementById('ai-back').addEventListener('click', () => showPage(mainPage));
     document.getElementById('mode-back').addEventListener('click', () => reviewSetup ? leaveReview() : showPage(wordbookPage));
     document.getElementById('study-back').addEventListener('click', () => showPage(modePage));
-    document.getElementById('preview-back').addEventListener('click', () => {
-      if (previewState?.saving) return;
-      if (previewHasChanges()) showModal('你还没有保存，确定保存吗？', savePreview);
-      else {
-        previewState = null;
-        showPage(wordbookPage);
-      }
+    document.getElementById('preview-back').addEventListener('click',requestPreviewClose);
+    document.getElementById('preview-close').addEventListener('click',requestPreviewClose);
+    previewPage.addEventListener('cancel',event => {
+      event.preventDefault();
+      if (modal.parentNode === previewPage) modalCancel.onclick();
+      else requestPreviewClose();
     });
     bindListTools();
     document.getElementById('manual-target-wordbook').addEventListener('change', () => {
@@ -6936,6 +7771,7 @@ NO`;
         draftUI.next.disabled = switching;
         draftUI.next.textContent = batch?.pending ? '载入待整理' : '开始下一批';
         draftUI.generate.hidden = draftUI.clear.hidden = draftUI.save.hidden = !!batch;
+        draftUI.onPendingChange(count);
       }
       function show(message, failed = false) {
         status.textContent = message;
@@ -7152,6 +7988,7 @@ NO`;
           trackInput();
         },
         get batch() { return batch; },
+        get pendingText() { return batch?.remaining ?? input.value; },
         async advance(expected) {
           if (!uid || !ready || !expected || switching || dirty || inFlight ||
               batch?.id !== expected.id || batch.preview !== expected.preview ||
@@ -7299,13 +8136,44 @@ async function syncSpeakingCaptureBeforeClear(uid) {
         preview: document.getElementById('ai-generated-preview'), next: document.getElementById('load-ai-pending'),
         generate: document.getElementById('generate-ai-report'), clear: document.getElementById('clear-ai-source'),
         save: document.getElementById('save-ai-source'), note: document.getElementById('ai-generated-note'),
+        onPendingChange(count) {
+          document.getElementById('preview-ai-pending').disabled = count === '0';
+          if (listDialog.open && ld('#pending-lines')) renderPendingPreview();
+        },
         onAdvance() {
           resetAiProgress();
           setAiStatus('ai-generate-status', '');
         }
       }
     );
-    document.getElementById('load-ai-pending').addEventListener('click', () => {
+    function renderPendingPreview() {
+      const list = ld('#pending-lines');
+      const rows = aiSourceDraft.pendingText.split(/\r?\n/).filter(line => line.trim());
+      if (!rows.length || list.dataset.batch !== (aiSourceDraft.batch?.id ?? '')) {
+        listDialog.close();
+        return;
+      }
+      ld('h2').textContent = listText('待整理内容','Pending notes') + ' · ' + rows.length;
+      const scroll = list.scrollTop;
+      list.replaceChildren(...rows.map(line => {
+        const item = document.createElement('li');
+        item.textContent = line;
+        return item;
+      }));
+      list.scrollTop = scroll;
+    }
+
+    document.getElementById('preview-ai-pending').addEventListener('click', () => {
+      if (!auth.currentUser || !aiSourceDraft.pendingText.trim()) return;
+      const batch = aiSourceDraft.batch;
+      showListDialog(listText('待整理内容','Pending notes'),
+        '<ol id="pending-lines" tabindex="0" aria-labelledby="ld-title"></ol>',
+        listText('载入待整理','Load pending'), batch ? confirmPendingLoad : null);
+      ld('#pending-lines').dataset.batch = batch?.id ?? '';
+      renderPendingPreview();
+    });
+    document.getElementById('load-ai-pending').addEventListener('click', confirmPendingLoad);
+    function confirmPendingLoad() {
       const batch = aiSourceDraft.batch;
       if (!batch || aiGenerating) return;
       const uid = auth.currentUser?.uid;
@@ -7324,7 +8192,7 @@ async function syncSpeakingCaptureBeforeClear(uid) {
         } catch (error) { console.error(error); }
         if (auth.currentUser?.uid === uid) showModal('草稿已变更或尚未同步，请联网后核对数量再试。');
       });
-    });
+    }
     document.getElementById('ai-source-input').addEventListener('input', () => aiSourceDraft.changed());
     document.getElementById('save-ai-source').addEventListener('click', () => aiSourceDraft.save());
     window.addEventListener('online', () => aiSourceDraft.flush());
