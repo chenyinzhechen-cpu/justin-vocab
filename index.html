@@ -1126,6 +1126,9 @@
     #review-first { grid-column:1/-1; font-weight:650; }
     #review-cancel { color:var(--muted); }
     .review-enable { display:flex; gap:10px; align-items:center; font-weight:600; cursor:pointer; }
+    #review-rules { border-top:1px solid var(--report-border); }
+    #review-rules summary { padding-top:14px; cursor:pointer; font-weight:600; }
+    #review-rules summary::marker { color:var(--muted); }
     .review-exceptions { max-height:37dvh; overflow:auto; margin-top:12px; }
     .review-grid { display:grid; grid-template-columns:minmax(0,1fr) repeat(2, min(23vw,94px)); align-items:center; border-bottom:1px solid var(--report-border); font-size:14px; }
     .review-grid label { display:grid; place-items:center; cursor:pointer; min-height:46px; }
@@ -1289,6 +1292,9 @@
     .setting-choice span { display:grid; place-items:center; min-width:92px; min-height:34px; border-radius:6px; font-size:14px; color:var(--muted); }
     .setting-choice :checked + span { color:var(--text); background:var(--panel); font-weight:600; box-shadow:0 1px 4px #0002; }
     .setting-choice :focus-visible + span { outline:2px solid var(--list-accent); }
+    .goal-copy small { display:block; font-size:12px; font-weight:400; color:var(--muted); }
+    #daily-goal span { min-width:clamp(56px,16vw,92px); }
+    #daily-goal input:disabled + span { cursor:default; opacity:.65; }
     .api-content { padding:4px 20px 20px 54px; font-size:14px; }
     .api-content .ai-input { display:block; margin:8px 0; width:100%; }
     .api-content .ai-note { margin:0; line-height:1.6; }
@@ -1800,8 +1806,8 @@
       </div>
       <button id="toggle-rail" type="button" aria-label="收起侧边栏" aria-controls="primary-navigation" aria-expanded="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h18v16H3zM9 4v16M17 9l-3 3 3 3"/></svg></button>
       <div id="release-info">
-        <strong id="app-version">v11.6</strong>
-        <div><span>更新时间</span> <time id="release-time" datetime="2026-12-31T19:13:00Z">2026-12-31 19:13</time></div>
+        <strong id="app-version">v11.7</strong>
+        <div><span>更新时间</span> <time id="release-time" datetime="2026-12-31T19:27:00Z">2026-12-31 19:27</time></div>
       </div>
     </div>
   </aside>
@@ -2174,6 +2180,14 @@
       <section aria-labelledby="study-settings-title">
         <h2 id="study-settings-title">学习偏好</h2>
         <div class="setting-group">
+          <div class="setting-row">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v16H4zM4 10h16M8 3v4m8-4v4M9 15l2 2 4-4"/></svg>
+            <div class="goal-copy"><span id="goal-label">每日新学</span><small id="goal-note" aria-live="polite"></small></div>
+            <div id="daily-goal" class="setting-choice" role="radiogroup" aria-labelledby="goal-label" aria-describedby="goal-note">
+              <label><input id="goal-1" name="daily-goal" type="radio" value="1" disabled><span>1 组</span></label>
+              <label><input id="goal-2" name="daily-goal" type="radio" value="2" disabled><span>2 组</span></label>
+            </div>
+          </div>
           <button id="open-review-mode" class="setting-row forward" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h7m4 0h5M4 17h3m4 0h9M15 7a2 2 0 1 1-4 0 2 2 0 1 1 4 0ZM11 17a2 2 0 1 1-4 0 2 2 0 1 1 4 0Z"/></svg><span>复习模式</span><span id="review-setting-state" class="setting-meta"></span></button>
         </div>
       </section>
@@ -2345,6 +2359,10 @@
         '请使用邮箱注册或登录': 'Sign in or register with your email', '邮箱': 'Email', '密码': 'Password', '登录': 'Sign in', '注册': 'Register',
         '界面':'Display', '外观':'Appearance', '浅色':'Light', '深色':'Dark', '更新时间':'Updated',
         '学习偏好':'Study preferences', 'AI 服务':'AI services', '已开启':'On', '已关闭':'Off',
+        '每日新学':'New lists per day', '1 组':'1 list', '2 组':'2 lists',
+        '今天起生效':'Applies today', '明天起生效':'Applies tomorrow',
+        '正在保存目标…':'Saving goal…', '学习目标保存失败，请重试。':'Could not save the daily goal. Try again.',
+        '学习一组新词 · 1/2':'Study a new list · 1/2', '学习一组新词 · 2/2':'Study a new list · 2/2',
         '模型 API 设置':'Model API settings', '报告失败记录': 'Report failures', '切换浅色': 'Switch to light mode', '切换深色': 'Switch to dark mode', '退出登录': 'Sign out',
         '重新读取单词本': 'Reload wordbooks', 'AI 单词整理': 'AI Vocabulary Organizer', '打开 AI 单词整理': 'Open AI Organizer',
         '翻译、润色和整理口语表达，生成报告后可选择导入到任意单词本。': 'Translate, polish and organize spoken expressions, then import them into any wordbook.',
@@ -2460,6 +2478,7 @@
         '今日任务进度':"Today's task progress", '昨日任务进度':"Yesterday's task progress", '明日任务进度':"Tomorrow's task progress",
         '前一天任务':'Previous day’s tasks', '后一天任务':'Next day’s tasks',
         '昨日任务':'Yesterday’s tasks', '明日任务':'Tomorrow’s tasks', '补学一组新词':'Catch up on one new list',
+        '复习今天新学的一组词':'Review today’s new list',
         '请完成今日任务中的新词和复习后打卡。':'Finish the new lists and reviews in today’s tasks to check in.',
         '本组已保存。完成今日剩余的新词和复习即可打卡。':'List saved. Finish today’s remaining new lists and reviews to check in.',
         '复习完成，今天再学一组新词即可打卡。':'Review complete. Finish a new list in the same wordbook to check in.',
@@ -2562,6 +2581,7 @@
           [/^(\d{4}-\d{2}-\d{2} · [\s\S]* · )(\d+) 个单词$/, (_, prefix, n) => `${prefix}${n} words`],
           [/^正在复习 · 接下来：(.*)$/, (_, name) => 'Reviewing · Up next: '+translateEnglish(name)],
           [/^接下来：(.+)$/, (_, name) => 'Up next: '+translateEnglish(name)],
+          [/^复习今天新学的一组词 · (\d+\/\d+)$/, (_, n) => 'Review today’s new list · '+n],
           [/^(新单词|需巩固单词|Final巩固单词)list(\d+)(.*)$/, (_, type, n, tail) => `${translateEnglish(type)} List ${n}${translateEnglish(tail)}`],
           [/^（(\d+)个）$/, (_, n) => ` (${n} words)`],
           [/^ 复习$/, () => ' · Review'], [/^ 单卡片背诵$/, () => ' · Flashcards'], [/^ 背诵$/, () => ' · Study'], [/^ 预览$/, () => ' · Preview']
@@ -3456,6 +3476,8 @@
     onAuthStateChanged(auth, async (user) => {
       const version = ++authNavigationVersion;
       lastSeenTasks = null;
+      dailyListGoals = {};
+      goalSaving = false;
       resetListTools();
       settingsReturnPage = null;
       closeApiPreferences();
@@ -3667,13 +3689,34 @@
 
     // Keep the old one-list target through Dec 29. Carry missed work from Dec 28 into Dec 30.
     const firstCarryDay = '2026-12-30';
-    function studyTarget(date, days = studyDays) {
+    let dailyListGoals = {};
+    let goalSaving = false;
+    function dailyListGoal(date, goals=dailyListGoals) {
+      let since = '';
+      for (const start of Object.keys(goals)) {
+        if (start<=date && start>since && [1,2].includes(goals[start])) since=start;
+      }
+      return goals[since] || 1;
+    }
+
+    function studyTarget(date, days = studyDays, goals=dailyListGoals) {
       if (date < firstCarryDay) return 1;
-      let last = null, owed = 0;
+      // Sum each interval at its original rate, including dates with no study document.
+      const changes = Object.keys(goals).filter(d=>d>=firstCarryDay && d<=date && /^\d{4}-\d\d-\d\d$/.test(d)).sort();
+      function scheduled(start,end) {
+        let total=0;
+        for (const change of changes) {
+          if (change<=start || change>=end) continue;
+          total+=(studyDayNumber(change)-studyDayNumber(start))*dailyListGoal(start,goals);
+          start=change;
+        }
+        return total+(studyDayNumber(end)-studyDayNumber(start))*dailyListGoal(start,goals);
+      }
+      let next = changes[0], owed = 0;
       for (const day of days.filter(d=>d.date>='2026-12-28' && d.date<=date).sort((a,b)=>a.date.localeCompare(b.date))) {
-        if (day.studyTarget) owed = day.studyTarget-1;
-        else if (last) owed += studyDayNumber(day.date)-studyDayNumber(last)-1;
-        if (day.date===date) return owed+1;
+        if (next && next<day.date) owed+=scheduled(next,day.date);
+        const target = day.studyTarget || owed+dailyListGoal(day.date,goals);
+        if (day.date===date) return target;
         // A completed study counts even if unfinished reviews prevented attendance.
         const counts = new Map();
         for (const record of Object.values({...day.pendingStudies,...day.completions})) {
@@ -3681,10 +3724,10 @@
           counts.set(record.bookId,(counts.get(record.bookId)||0)+1);
         }
         const learned = Math.max(0,...counts.values(),Object.keys(day.newWordCounts || {}).length);
-        owed = Math.max(0,owed+1-learned);
-        last = day.date;
+        owed = Math.max(0,target-learned);
+        next = taskDate(day.date,1);
       }
-      return last ? owed+studyDayNumber(date)-studyDayNumber(last) : 1;
+      return next ? owed+scheduled(next,taskDate(date,1)) : dailyListGoal(date,goals);
     }
 
     function pastReviews(day, book, lists, previous, date) {
@@ -3740,7 +3783,19 @@
       return progress;
     }
 
-    function renderDailyTasks({book,due=[],reviewed=[],studies,goal}) {
+    // Forecast a finished day. Only the real date change can turn open tasks into backlog.
+    function projectTomorrow(today, daily) {
+      const {book} = daily;
+      const due = book ? reviewGroups(getBookLists(book.id),today).upcoming.filter(list=>!isReviewed(list)) : [];
+      const remaining = Math.max(0,daily.goal - Math.max(daily.studies.length,due.length));
+      const plannedReviews = reviewMode.enabled === false ? 0 : remaining;
+      // The Dec 30 migration included a previously agreed catch-up outside Dec 29's goal.
+      const tomorrow = taskDate(today,1);
+      const goal = tomorrow === firstCarryDay ? Math.max(1,studyTarget(firstCarryDay)-remaining) : dailyListGoal(tomorrow);
+      return {book,due,plannedReviews,studies:[],goal,done:0,total:due.length+plannedReviews+goal};
+    }
+
+    function renderDailyTasks({book,due=[],reviewed=[],studies,goal,plannedReviews=0},date) {
       const list = document.getElementById('checkin-task-list');
       list.innerHTML = '';
       function row(label,kind,done,bookName,reviewId) {
@@ -3791,7 +3846,16 @@
         row(task.listName || getListDisplayName(task,task.type),done?'复习完毕':'复习',done,task.bookName || book.name, task.docId);
       }
       for (const task of due) reviewRow(task,false);
-      for (let i=studies.length; i<goal; i++) row(i<goal-1?'补学一组新词':'学习一组新词','背诵',false);
+      for (let i=1; i<=plannedReviews; i++) {
+        const position = plannedReviews>1 ? ' · '+i+'/'+plannedReviews : '';
+        row('复习今天新学的一组词'+position,'复习',false);
+      }
+      const base = Math.min(goal,dailyListGoal(date));
+      for (let i=studies.length; i<goal; i++) {
+        const slot = i-(goal-base)+1;
+        const label = slot<=0 ? '补学一组新词' : base===1 ? '学习一组新词' : '学习一组新词 · '+slot+'/2';
+        row(label,'背诵',false);
+      }
       for (const task of reviewed) reviewRow(task,true);
       for (const study of studies) {
         if (study?.source==='manual') row('手动打卡','',true);
@@ -3815,7 +3879,7 @@
         const last = (await tx.get(doc(db,'users',uid,'studyDays',yesterday))).data();
         const history = studyDays.filter(record=>record.date<yesterday);
         if (last) history.push({...last,date:yesterday});
-        day.studyTarget = studyTarget(today,history);
+        day.studyTarget = studyTarget(today,history,settings.data()?.dailyListGoals || {});
       }
       return {settingsRef,settings,zone,generation,now,today,ref,day};
     }
@@ -3870,9 +3934,12 @@
         taskOffset = 0;
       }
       const date = taskDate(today,taskOffset);
-      const day = studyDays.find(item=>item.date===date);
-      const checked = Object.keys(day?.completions || {}).length>0;
-      const selected = taskOffset ? reviewProgress(date,checked) : daily;
+      let selected = daily;
+      if (taskOffset === 1) selected = projectTomorrow(today,daily);
+      if (taskOffset === -1) {
+        const day = studyDays.find(item=>item.date===date);
+        selected = reviewProgress(date,Object.keys(day?.completions || {}).length>0);
+      }
       const title = ['昨日任务','今日任务','明日任务'][taskOffset+1];
       document.getElementById('checkin-task-title').textContent = title;
       const forecast = window.vocabI18n?.language==='en' ? 'Projected' : '预计';
@@ -3887,7 +3954,7 @@
           renderTaskWindow(today,daily);
         };
       }
-      renderDailyTasks(selected);
+      renderDailyTasks(selected,date);
       const fraction = document.getElementById('checkin-progress');
       fraction.setAttribute('aria-label',title+'进度');
       const {done,total} = selected;
@@ -3945,7 +4012,55 @@
       fill(performance.now());
     }
 
+    function dayHasActivity(day) {
+      return !!day?.studyTarget || ['completions','pendingStudies','reviewLog','newWordCounts']
+        .some(key=>Object.keys(day?.[key] || {}).length>0);
+    }
+
+    function renderDailyGoal() {
+      const today = studyDateKey();
+      const tomorrow = taskDate(today,1);
+      const deferred = dayHasActivity(studyDays.find(day=>day.date===today)) || !!dailyListGoals[tomorrow];
+      const goal = dailyListGoal(deferred ? tomorrow : today);
+      for (const n of [1,2]) {
+        const radio = document.getElementById('goal-'+n);
+        radio.disabled = goalSaving || !studyLoaded || !!studyError;
+        radio.checked = n===goal;
+      }
+      document.getElementById('goal-note').textContent = goalSaving ? '正在保存目标…' :
+        deferred ? '明天起生效' : '今天起生效';
+    }
+
+    async function saveDailyGoal(goal) {
+      const user = auth.currentUser;
+      if (!user || goalSaving || !studyLoaded || studyError || ![1,2].includes(goal)) return;
+      goalSaving = true;
+      try {
+        await runTransaction(db,async tx=>{
+          const ref = doc(db,'users',user.uid,'preferences','study');
+          const settings = (await tx.get(ref)).data() || {};
+          const zone = settings.timeZone || studyTimeZone;
+          const today = studyDateKey(new Date(),zone);
+          const day = (await tx.get(doc(db,'users',user.uid,'studyDays',today))).data();
+          const goals = {...settings.dailyListGoals};
+          const tomorrow = taskDate(today,1);
+          const start = dayHasActivity(day) || goals[tomorrow] ? tomorrow : today;
+          if (auth.currentUser!==user || dailyListGoal(start,goals)===goal) return;
+          goals[start] = goal;
+          tx.set(ref,{...settings,timeZone:zone,dailyListGoals:goals});
+        });
+      } catch {
+        if (auth.currentUser===user) showModal('学习目标保存失败，请重试。');
+      } finally {
+        if (auth.currentUser===user) {
+          goalSaving = false;
+          renderDailyGoal();
+        }
+      }
+    }
+
     function renderStudyDashboard() {
+      renderDailyGoal();
       renderOverviewDetails();
       renderOverviewCalendar();
       const status = document.getElementById('checkin-status');
@@ -4106,6 +4221,7 @@
             } catch { fail({ code: 'invalid-time-zone' }, 'settings'); return; }
           }
           studyGeneration = Number(snapshot.data()?.streakGeneration) || 0;
+          dailyListGoals = snapshot.data()?.dailyListGoals || {};
           settingsReady = true;
           finish();
         }, error => fail(error, 'settings'));
@@ -4197,6 +4313,8 @@
           const today = studyDateKey(new Date(), zone);
           const ref = doc(db, 'users', user.uid, 'studyDays', today);
           const snapshot = await transaction.get(ref);
+          const target = snapshot.data()?.studyTarget || studyTarget(today,studyDays,settings.data()?.dailyListGoals || {});
+          if (target>1) throw new Error('Daily target changed');
           const completions = { ...(snapshot.data()?.completions || {}) };
           if (Object.values(completions).some(record => (Number(record.streakGeneration) || 0) === generation)) return;
           completions.__manual_checkin__ = { source: 'manual', streakGeneration: generation, completedAt: Date.now() };
@@ -5404,13 +5522,13 @@
       showListDialog(listText('复习模式','Review mode'),
         '<div class="ld-body"><label class="review-enable"><input id="review-enabled" type="checkbox">'+
         listText('开启复习模式','Enable review mode')+'</label><p>'+
-        listText('今天新学的组从明天起待复习，直到你标记复习完成。完成本单词本全部待复习列表和一组新词即可打卡，顺序不限。',
-          'New lists are due tomorrow and stay due until you mark each review complete. Finish all due reviews and one new list in this wordbook to check in, in either order.')+'</p>'+
-        '<div id="review-rules"><label class="ld-field" for="review-book">'+listText('单词本','Wordbook')+
+        listText('开启后，新学的组从次日起待复习。完成同一本里的新学目标和所有待复习任务即可打卡，顺序不限。',
+          'New lists are due for review the next day. Finish your study goal and all due reviews in the same wordbook, in either order.')+'</p>'+
+        '<details id="review-rules"><summary>'+listText('按组设置例外','List exceptions')+'</summary><label class="ld-field" for="review-book">'+listText('单词本','Wordbook')+
         '</label><select id="review-book"></select><p>'+
-        listText('不复习：不把这组推荐为旧组。<br>直接背：开始这组时不弹窗。',
-          'Skip review: never suggest this list for review.<br>Start directly: skip the prompt when starting this list.')+
-        '</p><div class="review-exceptions"></div></div></div>',
+        listText('不复习：这组不计入复习任务。<br>直接背：开始学这组时不弹提醒，待复习任务仍需完成。',
+          'Skip review: exclude this list from review tasks.<br>Start directly: skip the reminder when starting this list. Due reviews still count.')+
+        '</p><div class="review-exceptions"></div></details></div>',
         listText('保存设置','Save settings'),async () => {
           const settings = {enabled:enabled.checked,skip:[...skip],direct:[...direct]};
           try {
@@ -6310,6 +6428,9 @@
     });
     let settingsReturnPage = null;
     function bindSettingsNavigation() {
+      document.getElementById('daily-goal').addEventListener('change',event=>{
+        if (event.target.checked) void saveDailyGoal(Number(event.target.value));
+      });
       const release = document.getElementById('release-info');
       const mobile = window.matchMedia('(max-width:700px)');
       function placeRelease() {
