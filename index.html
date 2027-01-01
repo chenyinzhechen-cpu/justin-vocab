@@ -1891,8 +1891,8 @@
       </div>
       <button id="toggle-rail" type="button" aria-label="收起侧边栏" aria-controls="primary-navigation" aria-expanded="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h18v16H3zM9 4v16M17 9l-3 3 3 3"/></svg></button>
       <div id="release-info">
-        <strong id="app-version">v12.2</strong>
-        <div><span>更新时间</span> <time id="release-time" datetime="2027-01-01T12:06:00Z">2027-01-01 12:06</time></div>
+        <strong id="app-version">v12.3</strong>
+        <div><span>更新时间</span> <time id="release-time" datetime="2027-01-01T12:52:00Z">2027-01-01 12:52</time></div>
       </div>
     </div>
   </aside>
@@ -2169,7 +2169,6 @@
           <div class="ai-batch-tools">
             <output class="ai-source-count is-generated" aria-atomic="true"><span>已生成</span><strong id="ai-generated-count">0</strong></output>
             <button id="preview-ai-pending" type="button" class="ai-source-count" aria-haspopup="dialog" aria-controls="list-dialog" disabled><span>待整理</span><strong id="ai-source-count" aria-live="polite">0</strong></button>
-            <button id="load-ai-pending" type="button" class="ai-btn" hidden>载入待整理</button>
           </div>
         </div>
         <p class="ai-note">粘贴单词、词组、句子或段落。中文会生成英文表达，英文会翻译并润色，中英混合会检查是否正确、自然。输入较多时会自动分批整理。</p>
@@ -2180,6 +2179,7 @@
           <button id="generate-ai-report" class="ai-btn">生成报告</button>
           <button id="save-ai-source" class="ai-btn secondary" type="button">保存草稿</button>
           <button id="clear-ai-source" class="ai-btn secondary" type="button">一键清空</button>
+          <span id="ai-input-summary" class="ai-status" style="margin:0" hidden><span>输入行数</span>: <span id="ai-input-count">0</span></span>
           <span id="ai-draft-status" class="ai-status" role="status" aria-live="polite" style="margin:0;"></span>
           <div id="ai-progress-wrap" class="ai-progress-wrap" hidden>
             <div id="ai-progress" class="ai-progress" role="progressbar" aria-label="报告生成进度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
@@ -2492,9 +2492,8 @@
         '一次处理的列表过多，请减少选择。':'Too many lists in this operation. Select fewer lists.',
         '请先新建另一个单词本。':'Create another wordbook first.',
         '待整理': 'Pending',
-        '已生成': 'Generated', '载入待整理': 'Load pending', '已生成的原文': 'Generated source text',
+        '已生成': 'Generated', '输入行数': 'Input lines', '已生成的原文': 'Generated source text',
         '下方是已生成报告的原文。新收到的词会留在待整理中，不会混入这一批。': 'This input has already been processed. New words stay pending until you start the next batch.',
-        '开始下一批': 'Start next batch',
         '草稿已变更或尚未同步，请联网后核对数量再试。': 'The draft changed or is not synced. Check the counts and try again online.',
         '清空已生成的输入，开始下一批？已保存的报告和单词本不变。': 'Clear the generated input and start a new batch? Saved reports and workbooks will not change.',
         '暂时无法确认微信收件箱是否已同步，请联网后再清空。': 'Could not verify WeChat inbox sync. Reconnect before clearing the input.',
@@ -8257,17 +8256,19 @@ NO`;
         batch = ready && report && remote?.releasedReportId !== report.id && ignoredReportId !== report.id
           ? matchGeneratedBatch(lastText, report) : null;
         if (previous && !batch && remote?.releasedReportId === previous.id) draftUI.onAdvance();
-        const count = String(batch?.pending ?? lastText.split(/\r?\n/).filter(line => line.trim()).length);
+        const count = String(batch?.pending ?? 0);
+        const lines = batch ? 0 : lastText.split(/\r?\n/).filter(line => line.trim()).length;
+        draftUI.inputCount.textContent = String(lines);
+        draftUI.inputSummary.hidden = !lines;
         if (draftUI.count.textContent !== count) draftUI.count.textContent = count;
         draftUI.generated.textContent = String(batch?.generated ?? 0);
         input.hidden = !!batch;
         draftUI.preview.hidden = !batch;
         draftUI.note.hidden = !batch;
         if (draftUI.preview.value !== (batch?.preview ?? '')) draftUI.preview.value = batch?.preview ?? '';
-        draftUI.next.hidden = !batch;
-        draftUI.next.disabled = switching;
-        draftUI.next.textContent = batch?.pending ? '载入待整理' : '开始下一批';
-        draftUI.generate.hidden = draftUI.clear.hidden = draftUI.save.hidden = !!batch;
+        draftUI.generate.hidden = draftUI.save.hidden = !!batch;
+        draftUI.clear.hidden = !!batch?.pending;
+        draftUI.clear.disabled = switching;
         draftUI.onPendingChange(count);
       }
       function show(message, failed = false) {
@@ -8485,14 +8486,14 @@ NO`;
           trackInput();
         },
         get batch() { return batch; },
-        get pendingText() { return batch?.remaining ?? input.value; },
+        get pendingText() { return batch?.remaining ?? ''; },
         async advance(expected) {
           if (!uid || !ready || !expected || switching || dirty || inFlight ||
               batch?.id !== expected.id || batch.preview !== expected.preview ||
               batch.remaining !== expected.remaining || input.value !== remote?.text) return false;
           const token = session;
           switching = true;
-          draftUI.next.disabled = true;
+          draftUI.clear.disabled = true;
           try {
             // Compare revisions in the transaction; never replay a removal on newer input.
             const saved = await cloud.save(uid, batch.remaining, remote.revision, batch.id);
@@ -8505,7 +8506,7 @@ NO`;
           } finally {
             if (token === session) {
               switching = false;
-              draftUI.next.disabled = false;
+              draftUI.clear.disabled = false;
             }
           }
         },
@@ -8630,7 +8631,8 @@ async function syncSpeakingCaptureBeforeClear(uid) {
       aiDraftCloud, {
         panel: document.getElementById('ai-draft-backups'), content: document.getElementById('ai-draft-backup-text'),
         count: document.getElementById('ai-source-count'), generated: document.getElementById('ai-generated-count'),
-        preview: document.getElementById('ai-generated-preview'), next: document.getElementById('load-ai-pending'),
+        preview: document.getElementById('ai-generated-preview'),
+        inputCount: document.getElementById('ai-input-count'), inputSummary: document.getElementById('ai-input-summary'),
         generate: document.getElementById('generate-ai-report'), clear: document.getElementById('clear-ai-source'),
         save: document.getElementById('save-ai-source'), note: document.getElementById('ai-generated-note'),
         onPendingChange(count) {
@@ -8665,11 +8667,10 @@ async function syncSpeakingCaptureBeforeClear(uid) {
       const batch = aiSourceDraft.batch;
       showListDialog(listText('待整理内容','Pending notes'),
         '<ol id="pending-lines" tabindex="0" aria-labelledby="ld-title"></ol>',
-        listText('载入待整理','Load pending'), batch ? confirmPendingLoad : null);
+        listText('清空并开始下一批','Clear and start next batch'), confirmPendingLoad);
       ld('#pending-lines').dataset.batch = batch?.id ?? '';
       renderPendingPreview();
     });
-    document.getElementById('load-ai-pending').addEventListener('click', confirmPendingLoad);
     function confirmPendingLoad() {
       const batch = aiSourceDraft.batch;
       if (!batch || aiGenerating) return;
@@ -8699,6 +8700,7 @@ async function syncSpeakingCaptureBeforeClear(uid) {
     });
 
     document.getElementById('clear-ai-source').addEventListener('click', () => {
+      if (aiSourceDraft.batch) return confirmPendingLoad();
       showModal('只清空上方输入内容，并同步到同一账号的其他设备。已生成的报告和单词本保持不变。确定清空输入吗？', async () => {
         const uid = auth.currentUser?.uid;
         try { await syncSpeakingCaptureBeforeClear(uid); }
