@@ -703,13 +703,13 @@
     #ai-page .ai-package-header { border:0; padding-top:6px; gap:6px }
     #ai-page .ai-history-bar { gap:4px; font-variant-numeric:tabular-nums }
     #ai-page .ai-history-indicator { font-size:14px; color:var(--text); text-align:center; min-width:146px }
-    #ai-page :is(.ai-history-bar .ai-btn,#ai-earlier,#clear-ai-source,#copy-ai-output,#save-ai-output,#clear-ai-chat) { background:transparent; border-color:transparent; color:var(--muted); padding-inline:8px }
+    #ai-page :is(.ai-history-bar .ai-btn,#ai-earlier,#copy-ai-output,#save-ai-output,#clear-ai-chat) { background:transparent; border-color:transparent; color:var(--muted); padding-inline:8px }
     #ai-page .ai-history-bar .ai-btn { width:36px; min-height:36px; border-radius:8px }
     #ai-page #ai-earlier { font-size:13px }
     #ai-page .secondary:enabled:hover { background:var(--panel-dark); color:var(--text) }
     #ai-page :is(#ai-earlier,#copy-ai-output,#save-ai-output,.ai-history-bar .ai-btn):enabled:hover { background:var(--panel-dark); color:var(--text) }
     #ai-page :is(#delete-ai-report,#clear-ai-source,#clear-ai-chat):enabled:hover { color:var(--danger); background:color-mix(in srgb,var(--danger) 8%,transparent) }
-    #ai-page .ai-report-pair { grid-template-columns:minmax(0,1.12fr) minmax(0,1fr); gap:18px; align-items:start }
+    #ai-page .ai-report-pair { grid-template-columns:minmax(0,1.12fr) minmax(0,1fr); gap:18px; align-items:stretch }
     #ai-page .ai-report-card,#ai-page .ai-import-card { min-height:0 }
     #ai-page .ai-import-stack { display:grid; gap:18px; grid-template-columns:minmax(0,1fr) }
     #ai-page #ai-report { padding:0 6px 0 0; overflow-wrap:anywhere; max-height:min(66dvh,720px); border-top:1px solid var(--panel-light) }
@@ -719,7 +719,12 @@
     #ai-page .report-title { font-size:20px; margin-bottom:10px }
     #ai-page .report-number { color:var(--muted); background:none; font:italic 16px var(--font-display); min-width:22px }
     #ai-page .report-input-section { padding:0; border:0; background:none }
-    #ai-page #ai-import-output { flex:none; height:clamp(245px,35dvh,460px); margin:0 }
+    #ai-page #ai-import-output { flex:1 1 auto; height:clamp(245px,35dvh,460px); margin:0; resize:none; overflow-y:auto }
+    @media(min-width:1001px) {
+      /* Keep follow-up in its own row so it never stretches the notes. */
+      #ai-page .ai-import-stack { display:contents }
+      #ai-page #ai-chat-card { grid-column:2 }
+    }
     #ai-page .ai-destination { border-top:1px solid var(--panel-light); padding-top:18px }
     #ai-page #ai-target-wordbook { flex:1; min-width:110px; height:42px; padding:0 10px; margin:0 }
     #ai-page #open-import { padding:14px; font-size:14px; font-weight:500 }
@@ -1955,8 +1960,8 @@
       </div>
       <button id="toggle-rail" type="button" aria-label="收起侧边栏" aria-controls="primary-navigation" aria-expanded="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h18v16H3zM9 4v16M17 9l-3 3 3 3"/></svg></button>
       <div id="release-info">
-        <strong id="app-version">v12.4</strong>
-        <div><span>更新时间</span> <time id="release-time" datetime="2027-01-01T16:12:00Z">2027-01-01 16:12</time></div>
+        <strong id="app-version">v12.5</strong>
+        <div><span>更新时间</span> <time id="release-time" datetime="2027-01-01T16:21:00Z">2027-01-01 16:21</time></div>
       </div>
     </div>
   </aside>
