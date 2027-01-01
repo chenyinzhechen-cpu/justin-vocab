@@ -969,6 +969,10 @@
     .checkin-track { display:flex; gap:4px; width:clamp(72px,22%,126px); }
     .checkin-track span { flex:1; height:5px; border-radius:4px; background:linear-gradient(to right,#ed5136 var(--filled),transparent var(--filled)),color-mix(in srgb,currentColor 14%,transparent); }
     #checkin-task-list { max-height:244px; overflow-y:auto; scrollbar-width:thin; }
+    #extra-study { margin-top:12px; border-top:1px solid var(--soft-border); padding-top:12px; }
+    #extra-study h4 { font:inherit; font-size:15px; font-weight:600; margin:0 0 4px; }
+    #extra-count { margin-left:6px; color:var(--muted); font-variant-numeric:tabular-nums; }
+    #extra-list { max-height:210px; overflow:auto; scrollbar-width:thin; }
     .daily-task { display:flex; align-items:center; min-height:49px; gap:12px; padding:9px 0; font-size:15px; line-height:1.35; overflow-wrap:anywhere; }
     .daily-task + .daily-task { border-top:1px solid var(--soft-border); }
     .daily-task-copy { min-width:0; display:grid; gap:3px; }
@@ -1214,6 +1218,10 @@
     .ld-export [data-export-status] { display:block; font-size:12px; line-height:1.5; color:var(--muted); }
     .ld-export [data-export-status].completed { color:var(--list-accent); font-weight:600; }
     #list-dialog:has(.ld-export) { width:min(560px,94vw); }
+    .ld-clear .ld-filters { display:none; }
+    .ld-clear .ld-all { margin-top:14px; }
+    #list-dialog:has(.ld-clear) .ld-ok:enabled { background:#ad3329; border-color:#ad3329; color:white; }
+    #list-dialog:has(.ld-clear) .ld-ok:enabled:hover { background:#90281f; }
     #list-dialog:has(.ld-export) .ld-rows { height:clamp(160px,94dvh - 420px,420px); }
     @media(max-width:1080px) {
       #wordbook-page .list-column-heading { display:grid; grid-template-columns:1.1fr 1fr 1.45fr; align-items:stretch; gap:8px; }
@@ -1831,8 +1839,8 @@
       </div>
       <button id="toggle-rail" type="button" aria-label="收起侧边栏" aria-controls="primary-navigation" aria-expanded="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h18v16H3zM9 4v16M17 9l-3 3 3 3"/></svg></button>
       <div id="release-info">
-        <strong id="app-version">v11.9</strong>
-        <div><span>更新时间</span> <time id="release-time" datetime="2027-01-01T01:23:00Z">2027-01-01 01:23</time></div>
+        <strong id="app-version">v12.0</strong>
+        <div><span>更新时间</span> <time id="release-time" datetime="2027-01-01T01:46:00Z">2027-01-01 01:46</time></div>
       </div>
     </div>
   </aside>
@@ -1891,6 +1899,10 @@
               <span id="checkin-progress" role="progressbar" aria-label="今日任务进度" aria-valuemin="0" hidden></span>
             </div>
             <div id="checkin-task-list" role="list" aria-labelledby="checkin-task-title"></div>
+            <section id="extra-study" hidden>
+              <h4 id="extra-heading"><span>额外学习</span><span id="extra-count"></span></h4>
+              <div id="extra-list" role="list" aria-labelledby="extra-heading"></div>
+            </section>
           </div>
           <p id="checkin-status" role="status">正在读取打卡记录…</p>
           <button id="retry-checkin" class="ai-btn secondary" type="button" hidden>重新读取</button>
@@ -2507,6 +2519,7 @@
         '月':'Month', '年':'Year', '全部时间':'All time', '今天':'Today', '上一年':'Previous year', '下一年':'Next year',
         '待完成':'To do', '手动打卡':'Manual check-in', '已打卡':'Checked in',
         '复习完毕':'Reviewed', '已学完':'Studied',
+        '额外学习':'Extra study', '已清除所选组的完成标记，历史打卡记录仍保留。':'Selected marks cleared. Check-in history is preserved.',
         '今日任务进度':"Today's task progress", '昨日任务进度':"Yesterday's task progress", '明日任务进度':"Tomorrow's task progress",
         '前一天任务':'Previous day’s tasks', '后一天任务':'Next day’s tasks',
         '昨日任务':'Yesterday’s tasks', '明日任务':'Tomorrow’s tasks', '补学一组新词':'Catch up on one new list',
@@ -3365,6 +3378,10 @@
     }
 
     function showPage(page) {
+      if (studySession && page!==studyPage && document.documentElement.dataset.screen==='study-page') {
+        savePractice();
+        studySession = null;
+      }
       closeCheckinSettings();
       if (document.documentElement.dataset.screen === 'settings-page' && page !== settingsPage) {
         closeApiPreferences();
@@ -3838,7 +3855,7 @@
             !day?.completions?.[id] && record.bookId===book.id &&
             (past || (record.streakGeneration===studyGeneration && lists.some(list=>list.docId===id &&
               record.completedAt===list.studyCompletedAt)))).map(([,record])=>record);
-        const studies = [...credited,...pending].slice(0,goal);
+        const studies = [...credited,...pending].sort((a,b)=>a.completedAt-b.completedAt).slice(0,goal);
         const total = due.length + reviewed.length + goal;
         const done = reviewed.length + studies.length;
         const tasks = {book,due,reviewed,total,done,studies,goal};
@@ -3878,7 +3895,7 @@
     function renderDailyTasks({book,due=[],reviewed=[],studies,goal,plannedReviews=0},date) {
       const list = document.getElementById('checkin-task-list');
       list.innerHTML = '';
-      function row(label,kind,done,bookName,reviewId) {
+      function row(label,kind,done,bookName,reviewId,container=list) {
         const item = document.createElement('div');
         item.className = done ? 'daily-task done' : 'daily-task';
         item.setAttribute('role','listitem');
@@ -3909,7 +3926,7 @@
             tag.type = 'button';
             tag.onclick = () => {
               if (reviewId) openListOptions(book.id,reviewId,true);
-              else showPage(libraryPage);
+              else openDailyStudy();
             };
           }
           tag.className = 'daily-task-kind';
@@ -3920,7 +3937,7 @@
           }
           item.appendChild(tag);
         }
-        list.appendChild(item);
+        container.appendChild(item);
       }
       function reviewRow(task,done) {
         row(task.listName || getListDisplayName(task,task.type),done?'复习完毕':'复习',done,task.bookName || book.name, task.docId);
@@ -3942,6 +3959,18 @@
         else if (study?.listName) row(study.listName,'已学完',true,study.bookName || book?.name);
         else row('已打卡','',true);
       }
+      // These are actual study records, not additional requirements for the streak.
+      const extra = document.getElementById('extra-list');
+      extra.innerHTML = '';
+      const day = date===studyDateKey() && studyDays.find(item=>item.date===date);
+      const records = Object.entries({...day?.pendingStudies,...day?.completions})
+        .filter(([id,record])=>record.source!=='manual' && !studies.includes(record) &&
+          (Number(record.streakGeneration)||0)===studyGeneration && Object.hasOwn(day.newWordCounts || {},id) &&
+          (day.completions?.[id] || getBookLists(record.bookId).some(l=>l.docId===id && l.studyCompletedAt===record.completedAt)))
+        .sort((a,b)=>a[1].completedAt-b[1].completedAt);
+      document.getElementById('extra-study').hidden = !records.length;
+      document.getElementById('extra-count').textContent = String(records.length);
+      for (const [,record] of records) row(record.listName,'已学完',true,record.bookName,null,extra);
     }
 
     async function readStudyDay(tx, uid) {
@@ -4544,6 +4573,7 @@
             if (blocked === 'new') return showModal('请完成一组未背过的新词来打卡。');
             return showModal('列表已变化，请重新选择。');
           }
+          forgetPractice(list,false);
           if (currentList?.docId === list.docId) currentList.studyCompletedAt = completedAt;
           if (!checkedIn) return showModal(studyTarget(date)>1 ? '本组已保存。完成今日剩余的新词和复习即可打卡。' : '新词已学完，完成这本单词本的待复习列表即可打卡。');
           showModal(`${date} 背诵完成，今日打卡成功！同一天重复完成不会增加连击天数。`);
@@ -4571,13 +4601,14 @@
           const snapshots = await Promise.all(refs.map(ref => tx.get(ref)));
           for (const [i,snapshot] of snapshots.entries()) {
             const data = snapshot.data();
-            if (!data || getListBookId(data)!==bookId || data.type!==type || data.studyCompletedAt!==lists[i].studyCompletedAt) {
+            if (!data || getListBookId(data)!==bookId || data.type!==type || data.id!==lists[i].id ||
+                data.studyCompletedAt!==lists[i].studyCompletedAt || data.reviewCompletedAt!==lists[i].reviewCompletedAt) {
               throw new Error('列表已变化，请重新选择。');
             }
           }
           for (const ref of refs) tx.update(ref, { studyCompletedAt:null });
         });
-        showModal('本区背诵对勾已清空，历史打卡记录仍保留。');
+        showModal('已清除所选组的完成标记，历史打卡记录仍保留。');
       } catch (error) {
         showModal(`清空失败，请重试。${error.message || ''}`);
       } finally { studySaving = false; renderCompletionControls(); }
@@ -5256,14 +5287,17 @@
 
     function showClearMarksDialog(type) {
       const bookId = activeWordbookId;
-      const lists = getBookLists(bookId).filter(list => list.type===type && list.studyCompletedAt);
-      const count = lists.length;
+      const lists = getBookLists(bookId).filter(list => list.type===type && list.studyCompletedAt)
+        .map(list=>({...list})).sort((a,b)=>a.id-b.id);
+      if (!lists.length) return showModal('这个区暂无需要清空的对勾。');
+      const selected = new Set();
+      const hint = '<p>'+listText('只清除所选组的完成标记。单词、创建时间和历史打卡记录不变。',
+        'Only selected marks will be cleared. Words, creation dates and check-in history stay unchanged.')+'</p>';
       showListDialog(listText('清除完成标记','Clear completion marks'),
-        '<div class="ld-body">'+sectionName(type)+' · '+listQty(count)+'<p>'+
-        listText('只清除当前分区的完成标记。单词、创建时间和打卡记录保持不变。',
-        'Clear marks in this section only. Words, creation dates and check-in history stay unchanged.')+'</p></div>',
-        listText('确认清除','Clear marks'), () => clearStudyChecks(type,bookId,lists));
-      ld('.ld-ok').disabled = !count;
+        '<div class="ld-export ld-clear">'+listPickerMarkup(lists,hint)+'</div>',
+        listText('确认清除','Clear selected'), () => clearStudyChecks(type,bookId,lists.filter(list=>selected.has(list.docId))));
+      ld('.ld-source strong').textContent = [wordbooks.find(book=>book.id===bookId)?.name,sectionName(type)].filter(Boolean).join(' · ');
+      bindListPicker(lists,selected,type,{showCompletion:true});
     }
 
     function listPickerRow(list, selected, update) {
@@ -5965,6 +5999,103 @@
       return match ? {list:{...match},direct:true} : null;
     }
 
+    // Per-account, local checkpoints only. Store row indices, not the vocabulary or answers.
+    function practiceKey() {
+      const uid = auth.currentUser?.uid;
+      return uid ? 'sayfolioPractice:v1:'+uid : null;
+    }
+
+    function practiceHistory() {
+      try {
+        const rows = JSON.parse(localStorage.getItem(practiceKey()));
+        return Array.isArray(rows) ? rows.filter(row=>row?.docId) : [];
+      } catch { return []; }
+    }
+
+    function practiceSignature(list) {
+      const source = JSON.stringify([getListBookId(list),list.type,list.studyCompletedAt || 0,
+        list.reviewCompletedAt || 0,list.words.map(w=>[w.en,w.zh])]);
+      let hash = 2166136261;
+      for (let i=0;i<source.length;i++) hash = Math.imul(hash ^ source.charCodeAt(i),16777619);
+      return source.length+':'+hash;
+    }
+
+    function writePractice(list,reviewing,entry) {
+      const key = practiceKey();
+      if (!key || !list?.docId) return;
+      const rows = practiceHistory().filter(row=>row.docId!==list.docId || row.reviewing!==reviewing);
+      if (entry) rows.unshift(entry);
+      try {
+        if (rows.length) localStorage.setItem(key,JSON.stringify(rows.slice(0,32)));
+        else localStorage.removeItem(key);
+      } catch { /* Storage may be unavailable; never interrupt practice. */ }
+    }
+
+    function forgetPractice(list,reviewing) {
+      writePractice(list,reviewing,null);
+    }
+
+    function savePractice() {
+      const s = studySession;
+      if (!s || !s.key || s.key!==practiceKey()) return;
+      const scroll = document.getElementById(s.layout==='list'?'study-list':'card-reading').scrollTop || 0;
+      if (!s.started && !scroll) return;
+      s.started = true;
+      writePractice(s.list,s.reviewing,{
+        docId:s.list.docId,bookId:getListBookId(s.list),signature:s.signature,reviewing:s.reviewing,
+        mode:s.mode,order:s.order,layout:s.layout,positions:s.positions,index:s.index,
+        showAnswer:s.showAnswer,revealed:[...s.revealed],scroll
+      });
+    }
+
+    function validPractice(list,row) {
+      if (!list?.words?.length || !row || row.docId!==list.docId || row.bookId!==getListBookId(list) ||
+          row.signature!==practiceSignature(list)) return false;
+      const n = list.words.length;
+      const position = i=>Number.isInteger(i) && i>=0 && i<n;
+      return ['en2zh','zh2en'].includes(row.mode) && ['normal','reverse','random'].includes(row.order) &&
+        ['card','list'].includes(row.layout) && position(row.index) && typeof row.showAnswer==='boolean' &&
+        Array.isArray(row.positions) && row.positions.length===n && new Set(row.positions).size===n &&
+        row.positions.every(position) && Array.isArray(row.revealed) && row.revealed.every(position) &&
+        Number.isFinite(row.scroll) && row.scroll>=0;
+    }
+
+    function openDailyStudy() {
+      for (const row of practiceHistory()) {
+        if (row.reviewing || !wordbooks.some(book=>book.id===row.bookId)) continue;
+        const list = getBookLists(row.bookId).find(item=>item.docId===row.docId);
+        if (list?.type==='new' && !list.studyCompletedAt && validPractice(list,row)) {
+          return openListOptions(row.bookId,row.docId);
+        }
+      }
+      showPage(libraryPage);
+    }
+
+    function offerPractice() {
+      const setup = reviewSetup, target = currentList, user = auth.currentUser;
+      const list = setup?.list || target;
+      const row = practiceHistory().find(item=>item.docId===list.docId && item.reviewing===!!setup);
+      if (!user || !validPractice(list,row)) return;
+      const n = list.words.length;
+      const progress = row.layout==='card'
+        ? listText('第 '+(row.index+1)+' / '+n+' 张','Card '+(row.index+1)+' of '+n)
+        : listText('已揭晓 '+row.revealed.length+' / '+n+' 条',row.revealed.length+' of '+n+' revealed');
+      showListDialog(setup ? listText('继续上次复习？','Resume review?') : listText('继续上次背诵？','Resume studying?'),
+        '<div class="ld-body"><strong></strong><p></p></div>',listText('继续','Resume'),()=>{
+          if (auth.currentUser!==user || currentList!==target || reviewSetup!==setup || !validateStudyTarget()) return;
+          const latest = getBookLists(row.bookId).find(item=>item.docId===row.docId);
+          if (!validPractice(latest,row) || (setup && !isCurrentReview(target,list))) {
+            return showModal('列表已变化，请重新选择。');
+          }
+          applyStudyOptions(row.mode,row.order,row.layout);
+          openStudyPage(setup?.list || null,row);
+        });
+      ld('.ld-body strong').textContent = [wordbooks.find(b=>b.id===row.bookId)?.name,
+        window.vocabI18n.translate(getListDisplayName(list,list.type))].filter(Boolean).join(' · ');
+      ld('.ld-body p').textContent = (row.mode==='en2zh'?listText('英译中','English → Chinese'):listText('中译英','Chinese → English'))+' · '+progress;
+      ld('.ld-cancel').textContent = listText('重新设置','Choose settings');
+    }
+
     function startModeSelection(list) {
       rememberRecentStudy(list);
       currentList = list;
@@ -5972,9 +6103,15 @@
       reviewSetup = directReviewFor(list);
       studySession = null;
       showStudyOptions('en2zh', 'normal', 'list');
+      offerPractice();
     }
 
     function showStudyOptions(mode, order, layout) {
+      applyStudyOptions(mode,order,layout);
+      showPage(modePage);
+    }
+
+    function applyStudyOptions(mode, order, layout) {
       selectedMode = mode;
       selectedOrder = order;
       setStudyLayout(layout);
@@ -5982,7 +6119,6 @@
       setActiveOrderBtn(document.getElementById('order-'+order));
       renderModeContext(currentList);
       renderCompletionControls();
-      showPage(modePage);
     }
 
     function leaveReview() {
@@ -6003,6 +6139,7 @@
       reviewSetup = next;
       studySession = null;
       showStudyOptions(selectedMode,selectedOrder,selectedStudyLayout);
+      offerPractice();
     });
 
     document.getElementById('mode-en2zh').addEventListener('click', function() {
@@ -6049,6 +6186,8 @@
       if (!studySession) return;
       studySession.showAnswer = !studySession.showAnswer;
       renderSingleStudyCard();
+      studySession.started = true;
+      savePractice();
     });
     document.getElementById('single-study-prev').addEventListener('click', () => moveStudyCard(-1));
     document.getElementById('single-study-next').addEventListener('click', () => moveStudyCard(1));
@@ -6136,6 +6275,7 @@
         if (auth.currentUser!==user || reviewSetup!==setup) return;
         if (!saved) return showModal('列表已变化，请重新选择。');
         const {reviewMark,checkedIn} = saved;
+        forgetPractice(list,true);
         Object.assign(list,reviewMark);
         const latest = getBookLists(getListBookId(list)).find(item=>item.docId===list.docId);
         if (matchesReview(latest,list)) Object.assign(latest,reviewMark);
@@ -6144,6 +6284,7 @@
           if (next) {
             setup.list = {...next};
             showStudyOptions(selectedMode,selectedOrder,selectedStudyLayout);
+            offerPractice();
           } else leaveReview();
         }
         if (checkedIn) showModal('复习和新词都已完成，今日打卡成功！');
@@ -6217,12 +6358,14 @@
         reviewSetup = {list:snapshot, direct:false, mode:selectedMode, order:selectedOrder, layout:selectedStudyLayout};
         studySession = null;
         showStudyOptions(selectedMode, selectedOrder, selectedStudyLayout);
+        offerPractice();
       };
       prompt.showModal();
     }
 
     document.getElementById('study-finished').addEventListener('click', () => {
       if (reviewSetup && !validateStudyTarget()) return;
+      if (studySession) forgetPractice(studySession.list,studySession.reviewing);
       studySession = null;
       showPage(modePage);
     });
@@ -6283,6 +6426,8 @@
       studySession.index = index;
       studySession.showAnswer = false;
       renderSingleStudyCard();
+      studySession.started = true;
+      savePractice();
       if (!reduceMotion.matches) prompt.animate([
         {opacity:0, transform:'translateX('+direction*28+'px)'},
         {opacity:0, offset:interrupted.length ? .01 : .25},
@@ -6325,20 +6470,21 @@
       document.getElementById('study-finished').hidden = !last;
     }
 
-    function openStudyPage(reviewList = null) {
+    function openStudyPage(reviewList = null, saved = null) {
       // The selected list remains the completion target throughout the optional review.
       const list = reviewList || currentList;
       if (!list) return;
       if (!Array.isArray(list.words) || !list.words.length) return showModal('这个列表还没有单词');
-      let items = list.words.slice();
-      if (selectedOrder === 'reverse') items = items.slice().reverse();
-      else if (selectedOrder === 'random') {
-        items = items.slice();
-        for (let i = items.length - 1; i > 0; i--) {
+      const positions = saved?.positions || list.words.map((_,i)=>i);
+      if (!saved && selectedOrder === 'reverse') positions.reverse();
+      else if (!saved && selectedOrder === 'random') {
+        for (let i = positions.length - 1; i > 0; i--) {
           const j = Math.floor(Math.random() * (i + 1));
-          [items[i], items[j]] = [items[j], items[i]];
+          [positions[i], positions[j]] = [positions[j], positions[i]];
         }
       }
+      const items = positions.map(i=>list.words[i]);
+      if (!saved) forgetPractice(list,!!reviewList);
       const studyList = document.getElementById('study-list');
       const single = document.getElementById('study-single');
       const finished = document.getElementById('study-finished');
@@ -6347,7 +6493,18 @@
       single.hidden = selectedStudyLayout !== 'card';
       finished.hidden = true;
       studyList.scrollTop = 0;
-      studySession = { list: { ...list }, items, mode: selectedMode, index: 0, showAnswer: false, reviewing:!!reviewList };
+      studySession = { list: { ...list }, items, mode: selectedMode, index:saved?.index || 0,
+        showAnswer:saved?.showAnswer || false, reviewing:!!reviewList, order:selectedOrder,
+        layout:selectedStudyLayout, positions, revealed:new Set(saved?.revealed), started:!!saved,
+        key:practiceKey(), signature:practiceSignature(list) };
+      const session = studySession;
+      const scroller = selectedStudyLayout==='card' ? document.getElementById('card-reading') : studyList;
+      let timer;
+      scroller.onscroll = ()=>{
+        if (studySession!==session) return;
+        clearTimeout(timer);
+        timer = setTimeout(()=>{ if (studySession===session) savePractice(); },150);
+      };
       const next = document.getElementById('study-review-next');
       next.hidden = !reviewList || reviewSetup.direct;
       next.textContent = next.hidden ? '' : '正在复习 · 接下来：'+getListDisplayName(currentList,currentList.type);
@@ -6357,6 +6514,7 @@
         single.appendChild(finished);
         renderSingleStudyCard();
         showPage(studyPage);
+        if (saved) scroller.scrollTop = saved.scroll;
         document.getElementById('card-toggle').focus?.({preventScroll:true});
         return;
       }
@@ -6371,19 +6529,21 @@
         promptDiv.textContent = selectedMode === 'en2zh' ? word.en : word.zh;
         const ansDiv = document.createElement('button');
         ansDiv.type = 'button';
-        ansDiv.setAttribute('aria-expanded','false');
         ansDiv.className = 'study-answer';
-        ansDiv.textContent = '点击显示';
         ansDiv.dataset.answer = selectedMode === 'en2zh' ? word.zh : word.en;
+        function displayAnswer() {
+          const revealed = session.revealed.has(idx);
+          ansDiv.classList.toggle('show',revealed);
+          ansDiv.setAttribute('aria-expanded',String(revealed));
+          ansDiv.textContent = revealed ? ansDiv.dataset.answer : '点击显示';
+        }
+        displayAnswer();
         ansDiv.addEventListener('click', () => {
-          ansDiv.setAttribute('aria-expanded',String(!ansDiv.classList.contains('show')));
-          if (ansDiv.classList.contains('show')) {
-            ansDiv.classList.remove('show');
-            ansDiv.textContent = '点击显示';
-          } else {
-            ansDiv.classList.add('show');
-            ansDiv.textContent = ansDiv.dataset.answer;
-          }
+          if (session!==studySession) return;
+          if (!session.revealed.delete(idx)) session.revealed.add(idx);
+          displayAnswer();
+          session.started = true;
+          savePractice();
         });
         const ghost = createStudyGhost(word, studySession.list);
         row.appendChild(idxSpan);
@@ -6395,6 +6555,7 @@
       studyList.appendChild(finished);
       finished.hidden = false;
       showPage(studyPage);
+      if (saved) studyList.scrollTop = saved.scroll;
     }
 
     let previewState = null;
@@ -6668,7 +6829,13 @@
     document.getElementById('import-back').addEventListener('click', () => showPage(aiPage));
     document.getElementById('ai-back').addEventListener('click', () => showPage(mainPage));
     document.getElementById('mode-back').addEventListener('click', () => reviewSetup ? leaveReview() : showPage(wordbookPage));
-    document.getElementById('study-back').addEventListener('click', () => showPage(modePage));
+    window.addEventListener('pagehide',savePractice);
+    document.addEventListener('visibilitychange',()=>{ if (document.hidden) savePractice(); });
+    document.getElementById('study-back').addEventListener('click', () => {
+      savePractice();
+      studySession = null;
+      showPage(modePage);
+    });
     document.getElementById('preview-back').addEventListener('click',requestPreviewClose);
     document.getElementById('preview-close').addEventListener('click',requestPreviewClose);
     previewPage.addEventListener('cancel',event => {
