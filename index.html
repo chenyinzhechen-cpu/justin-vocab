@@ -700,18 +700,16 @@
     #ai-page .ai-note { margin:8px 0 15px }
     #ai-page .ai-source-heading { margin-bottom:0 }
     #ai-page .ai-source-count { border-radius:8px; min-height:32px }
-    #ai-page .is-generated { border:0 }
     #ai-page #ai-draft-status { margin-left:auto!important; text-align:right }
     #ai-page .ai-status:empty { display:none }
     #ai-page .ai-report-package,#ai-page .ai-report-bubble { padding:0; border:0; background:none; box-shadow:none }
     #ai-page .ai-package-header { border:0; padding-top:6px; gap:6px }
     #ai-page .ai-history-bar { gap:4px; font-variant-numeric:tabular-nums }
     #ai-page .ai-history-indicator { font-size:14px; color:var(--text); text-align:center; min-width:146px }
-    #ai-page :is(.ai-history-bar .ai-btn,#ai-earlier,#copy-ai-output,#save-ai-output,#clear-ai-chat) { background:transparent; border-color:transparent; color:var(--muted); padding-inline:8px }
+    #ai-page :is(.ai-history-bar .ai-btn,#copy-ai-output,#save-ai-output,#clear-ai-chat) { background:transparent; border-color:transparent; color:var(--muted); padding-inline:8px }
     #ai-page .ai-history-bar .ai-btn { width:36px; min-height:36px; border-radius:8px }
-    #ai-page #ai-earlier { font-size:13px }
     #ai-page .secondary:enabled:hover { background:var(--panel-dark); color:var(--text) }
-    #ai-page :is(#ai-earlier,#copy-ai-output,#save-ai-output,.ai-history-bar .ai-btn):enabled:hover { background:var(--panel-dark); color:var(--text) }
+    #ai-page :is(#copy-ai-output,#save-ai-output,.ai-history-bar .ai-btn):enabled:hover { background:var(--panel-dark); color:var(--text) }
     #ai-page :is(#delete-ai-report,#clear-ai-source,#clear-ai-chat):enabled:hover { color:var(--danger); background:color-mix(in srgb,var(--danger) 8%,transparent) }
     #ai-page .ai-report-pair { grid-template-columns:minmax(0,1.12fr) minmax(0,1fr); gap:18px; align-items:stretch }
     #ai-page .ai-report-card,#ai-page .ai-import-card { min-height:0 }
@@ -1962,8 +1960,8 @@
       </div>
       <button id="toggle-rail" type="button" aria-label="收起侧边栏" aria-controls="primary-navigation" aria-expanded="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h18v16H3zM9 4v16M17 9l-3 3 3 3"/></svg></button>
       <div id="release-info">
-        <strong id="app-version">v12.6</strong>
-        <div><span>更新时间</span> <time id="release-time" datetime="2027-01-01T23:34:00Z">2027-01-01 23:34</time></div>
+        <strong id="app-version">v12.7</strong>
+        <div><span>更新时间</span> <time id="release-time" datetime="2027-01-01T23:43:00Z">2027-01-01 23:43</time></div>
       </div>
     </div>
   </aside>
@@ -2268,7 +2266,6 @@
       <section class="ai-report-package">
         <div class="ai-package-header">
           <h3 class="ai-package-title">词汇报告</h3>
-          <button id="ai-earlier" type="button" class="ai-btn secondary" hidden>更早的报告</button>
           <div class="ai-package-controls">
             <div class="ai-history-bar">
               <button id="ai-history-prev" class="ai-btn secondary" type="button" aria-label="上一份" title="上一份"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
@@ -2580,7 +2577,7 @@
         '清空已生成的输入，开始下一批？已保存的报告和单词本不变。': 'Clear the generated input and start a new batch? Saved reports and workbooks will not change.',
         '暂时无法确认微信收件箱是否已同步，请联网后再清空。': 'Could not verify WeChat inbox sync. Reconnect before clearing the input.',
         '生成词汇报告':'Generate a Vocabulary Report', '词汇报告':'Vocabulary reports', '待导入词汇':'Ready to import',
-        '表达与例句':'Vocabulary notes', '更早的报告':'Earlier reports', '显示报告追问':'Show follow-up', '原文':'Original',
+        '表达与例句':'Vocabulary notes', '显示报告追问':'Show follow-up', '原文':'Original',
         '每行一组英中对照，导入前可编辑。':'One English–Chinese pair per line. Edit before importing.',
         '返回':'Back',
         '每行输入一个单词、短语或句子，支持中英文混合。输入较多时会自动分批整理。':'Enter one word, phrase or sentence per line. Larger inputs are processed in batches.',
@@ -3025,6 +3022,7 @@
     let aiChatEnabled = false;
     const AI_HISTORY_KEY = 'aiOrganizerHistory';
     const AI_PAGE_SIZE = 2;
+    const AI_VISIBLE_REPORTS = 3;
     let aiHistory = [];
     let activeAiHistoryIndex = -1;
     let aiGenerating = false;
@@ -7944,9 +7942,10 @@ NO`;
           (entry.createdAt === boundary.data().createdAt && entry.id < boundary.id)) : [];
         aiHistory = mergeReportPages(nextHistory,older);
         if (!snapshot.metadata.fromCache && !snapshot.metadata.hasPendingWrites) {
-          if (!request.paged && (!request.cursor || !older.length)) {
+          if (request.cursor?.id !== boundary?.id) request.paged = false;
+          if (!request.paged) {
             request.cursor = boundary;
-            request.more = full;
+            request.more = full && aiHistory.length < AI_VISIBLE_REPORTS;
           }
           aiSourceDraft.setReport(aiHistory.find(entry => entry.importVerified && entry.sourceItems.length));
         }
@@ -7972,13 +7971,14 @@ NO`;
     function mergeReportPages(first, rest) {
       const entries = new Map();
       for (const entry of [...first,...rest]) if (!entries.has(entry.id)) entries.set(entry.id,entry);
-      return sortAiHistoryEntries([...entries.values()]);
+      return sortAiHistoryEntries([...entries.values()]).slice(0, AI_VISIBLE_REPORTS);
     }
 
     async function loadEarlierReports() {
       const request = aiReportsRequest;
       const active = () => request === aiReportsRequest && auth.currentUser?.uid === request.uid;
-      if (!request?.more || !active() || request.loading || aiGenerating) return;
+      if (!request?.more || !active() || request.loading || aiGenerating || aiHistory.length >= AI_VISIBLE_REPORTS) return;
+      const cursor = request.cursor;
       const selected = aiHistory[activeAiHistoryIndex]?.id;
       const original = latestAiReport;
       const importField = document.getElementById('ai-import-output');
@@ -7988,18 +7988,17 @@ NO`;
       try {
         // Page by document, not just time: reports may share a timestamp.
         const page = await getDocsFromServer(query(getAiReportsRef(request.uid),
-          orderBy('createdAt','desc'),startAfter(request.cursor),limit(AI_PAGE_SIZE)));
-        if (!active()) return;
+          orderBy('createdAt','desc'),startAfter(cursor),limit(1)));
+        if (!active() || request.cursor?.id !== cursor.id || aiHistory.length >= AI_VISIBLE_REPORTS) return;
         request.paged = true;
-        request.more = page.docs.length === AI_PAGE_SIZE;
-        if (page.docs.length) request.cursor = page.docs.at(-1);
+        request.more = false;
         const current = aiHistory[activeAiHistoryIndex]?.id;
         const older = readReportPage(page.docs).filter(entry => !aiHistory.some(item => item.id === entry.id));
         aiHistory = mergeReportPages(aiHistory,older);
         if (current) activeAiHistoryIndex = aiHistory.findIndex(entry => entry.id === current);
         if (aiGenerating || current !== selected || original !== latestAiReport || importField.value !== before) return;
         if (older.length) showAiHistoryEntry(aiHistory.findIndex(entry => entry.id === older[0].id));
-        else if (!request.more) showModal(listText('没有更早的报告了。','No earlier reports.'));
+        else showModal(listText('没有更早的报告了。','No earlier reports.'));
       } catch {
         if (active()) showModal(listText('无法读取更早的报告，请联网后重试。','Could not load earlier reports. Check your connection and retry.'));
       } finally {
@@ -8027,11 +8026,8 @@ NO`;
       const indicator = document.getElementById('ai-history-indicator');
       const prevButton = document.getElementById('ai-history-prev');
       const nextButton = document.getElementById('ai-history-next');
-      const earlier = document.getElementById('ai-earlier');
-      earlier.hidden = !aiReportsRequest?.more;
-      earlier.disabled = aiGenerating || !!aiReportsRequest?.loading;
-      earlier.textContent = aiReportsRequest?.loading ? listText('正在加载…','Loading…') : listText('更早的报告','Earlier reports');
       if (!indicator || !prevButton || !nextButton) return;
+      const canFetch = aiReportsRequest?.more && !aiReportsRequest.loading && aiHistory.length < AI_VISIBLE_REPORTS;
       for (const id of ['copy-ai-output', 'save-ai-output', 'import-ai-output', 'delete-ai-report', 'enable-ai-chat']) {
         document.getElementById(id).disabled = aiGenerating;
       }
@@ -8044,7 +8040,7 @@ NO`;
       }
       if (latestAiReport && activeAiHistoryIndex < 0) {
         indicator.textContent = '本次生成结果（尚未保存）';
-        prevButton.disabled = aiHistory.length === 0;
+        prevButton.disabled = aiHistory.length === 0 && !canFetch;
         nextButton.disabled = true;
         return;
       }
@@ -8056,14 +8052,15 @@ NO`;
       }
       if (aiHistory.length === 0 || activeAiHistoryIndex < 0) {
         indicator.textContent = '暂无历史记录';
-        prevButton.disabled = true;
+        prevButton.disabled = !canFetch;
         nextButton.disabled = true;
         return;
       }
       const entry = aiHistory[activeAiHistoryIndex];
       const date = new Date(entry.createdAt);
       indicator.textContent = Number.isFinite(date.getTime()) ? date.toLocaleString('sv-SE',{year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'}).replace(' ',' · ') : '—';
-      prevButton.disabled = activeAiHistoryIndex >= aiHistory.length - 1;
+      prevButton.disabled = activeAiHistoryIndex >= aiHistory.length - 1 && !canFetch;
+      if (aiReportsRequest?.loading) indicator.textContent = listText('正在加载…','Loading…');
       nextButton.disabled = activeAiHistoryIndex <= 0;
     }
 
@@ -8216,7 +8213,7 @@ NO`;
       await saveAiHistoryEntryToFirebase(entry);
       if (auth.currentUser?.uid !== uid) return;
       // A live snapshot may have already included this entry while the write was pending.
-      aiHistory = [entry, ...aiHistory.filter(item => item.id !== entry.id)];
+      aiHistory = [entry, ...aiHistory.filter(item => item.id !== entry.id)].slice(0, AI_VISIBLE_REPORTS);
       activeAiHistoryIndex = 0;
       persistAiHistory();
     }
@@ -8240,7 +8237,7 @@ NO`;
           importEdited: true,
           sourceItems: Array.isArray(latestSourceItems) ? [...latestSourceItems] : []
         };
-        aiHistory.unshift(entry);
+        aiHistory = [entry, ...aiHistory].slice(0, AI_VISIBLE_REPORTS);
         activeAiHistoryIndex = 0;
         persistAiHistory();
         try {
@@ -9143,8 +9140,8 @@ async function syncSpeakingCaptureBeforeClear(uid) {
 
     document.getElementById('save-ai-output').addEventListener('click', saveCurrentAiHistoryEdit);
 
-    document.getElementById('ai-earlier').addEventListener('click', loadEarlierReports);
     document.getElementById('ai-history-prev').addEventListener('click', () => {
+      if (activeAiHistoryIndex >= aiHistory.length - 1) return loadEarlierReports();
       showAiHistoryEntry(activeAiHistoryIndex + 1);
     });
 
