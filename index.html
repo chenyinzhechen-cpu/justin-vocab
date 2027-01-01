@@ -440,22 +440,24 @@
     }
     .report-item:last-child { margin-bottom: 0; }
     .report-input-section {
-      margin-bottom: 14px;
-      padding: 12px 14px;
-      border: 1px solid var(--soft-border);
-      border-radius: 12px;
-      background: var(--panel-dark);
+      display:flex;
+      align-items:flex-start;
+      gap:14px;
+      margin-bottom:16px;
+      font-size:15px;
+      line-height:1.6;
     }
-    .report-input-section .report-section-title {
-      margin-bottom: 5px;
-      color: var(--muted);
-      font-size: 12px;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
+    .report-original { min-width:0 }
+    .report-original-label {
+      color:var(--muted);
+      font-size:13px;
+      line-height:18px;
+      font-weight:600;
+      margin-bottom:3px;
     }
     .report-input-text {
       margin: 0;
-      color: var(--text);
+      color:var(--text);
       white-space: pre-wrap;
       word-break: break-word;
     }
@@ -469,19 +471,21 @@
       line-height: 1.4;
     }
     .report-number {
-      flex: 0 0 auto;
-      min-width: 30px;
-      height: 30px;
-      border-radius: 999px;
-      background: var(--accent);
-      color: var(--accent-contrast);
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 14px;
-      font-weight: 800;
-      margin-top: -1px;
+      flex:none;
+      align-self:center;
+      display:grid;
+      place-items:center;
+      width:34px;
+      height:34px;
+      border-radius:50%;
+      background:var(--accent);
+      color:var(--accent-contrast);
+      font-size:18px;
+      font-weight:650;
+      line-height:1;
+      font-variant-numeric:lining-nums tabular-nums;
     }
+    .report-number.three-digits { font-size:13px }
     .report-section {
       margin-top: 14px;
       padding-top: 12px;
@@ -716,9 +720,7 @@
     #ai-page #ai-report.empty { padding-top:16px }
     #ai-page .report-item { margin:0; padding:18px 0; background:none; border:0; border-radius:0 }
     #ai-page .report-item+.report-item { border-top:1px solid var(--panel-light) }
-    #ai-page .report-title { font-size:20px; margin-bottom:10px }
-    #ai-page .report-number { color:var(--muted); background:none; font:italic 16px var(--font-display); min-width:22px }
-    #ai-page .report-input-section { padding:0; border:0; background:none }
+    #ai-page .report-title { display:block; text-wrap:balance; font-size:20px; margin-bottom:10px }
     #ai-page #ai-import-output { flex:1 1 auto; height:clamp(245px,35dvh,460px); margin:0; resize:none; overflow-y:auto }
     @media(min-width:1001px) {
       /* Keep follow-up in its own row so it never stretches the notes. */
@@ -1960,8 +1962,8 @@
       </div>
       <button id="toggle-rail" type="button" aria-label="收起侧边栏" aria-controls="primary-navigation" aria-expanded="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h18v16H3zM9 4v16M17 9l-3 3 3 3"/></svg></button>
       <div id="release-info">
-        <strong id="app-version">v12.5</strong>
-        <div><span>更新时间</span> <time id="release-time" datetime="2027-01-01T16:21:00Z">2027-01-01 16:21</time></div>
+        <strong id="app-version">v12.6</strong>
+        <div><span>更新时间</span> <time id="release-time" datetime="2027-01-01T23:34:00Z">2027-01-01 23:34</time></div>
       </div>
     </div>
   </aside>
@@ -2578,7 +2580,7 @@
         '清空已生成的输入，开始下一批？已保存的报告和单词本不变。': 'Clear the generated input and start a new batch? Saved reports and workbooks will not change.',
         '暂时无法确认微信收件箱是否已同步，请联网后再清空。': 'Could not verify WeChat inbox sync. Reconnect before clearing the input.',
         '生成词汇报告':'Generate a Vocabulary Report', '词汇报告':'Vocabulary reports', '待导入词汇':'Ready to import',
-        '表达与例句':'Vocabulary notes', '更早的报告':'Earlier reports', '显示报告追问':'Show follow-up',
+        '表达与例句':'Vocabulary notes', '更早的报告':'Earlier reports', '显示报告追问':'Show follow-up', '原文':'Original',
         '每行一组英中对照，导入前可编辑。':'One English–Chinese pair per line. Edit before importing.',
         '返回':'Back',
         '每行输入一个单词、短语或句子，支持中英文混合。输入较多时会自动分批整理。':'Enter one word, phrase or sentence per line. Larger inputs are processed in batches.',
@@ -8291,10 +8293,10 @@ NO`;
         const originalInput = shouldTrustReportInputs ? (generatedInput || sourceInputs[index] || '') : (sourceInputs[index] || generatedInput);
         const contentSections = sections.filter(section => section.title.toLowerCase() !== 'input');
         const inputHtml = originalInput ? `
-          <section class="report-input-section">
-            <div class="report-section-title">Input</div>
+          <div class="report-original">
+            <div class="report-original-label">原文</div>
             <p class="report-input-text">${escapeHtml(originalInput)}</p>
-          </section>
+          </div>
         ` : '';
         const sectionsHtml = contentSections.length > 0
           ? contentSections.map(section => `
@@ -8306,9 +8308,11 @@ NO`;
           : `<div class="report-text-block">${escapeHtml(withoutTitle)}</div>`;
         return `
           <article class="report-item">
-            ${inputHtml}
+            <div class="report-input-section">
+              <span class="report-number${index >= 99 ? ' three-digits' : ''}">${index + 1}</span>
+              ${inputHtml}
+            </div>
             <div class="report-title">
-              <span class="report-number">${index + 1}</span>
               <span>${escapeHtml(title)}</span>
             </div>
             ${sectionsHtml}
